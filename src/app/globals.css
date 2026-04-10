@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --azul-marino: #1B3A6B;
+  --rojo-patrio: #C41E3A;
+  --dorado: #C9A84C;
+  --blanco: #FFFFFF;
+  --gris-50: #F9FAFB;
+  --gris-100: #F3F4F6;
+  --gris-200: #E5E7EB;
+  --gris-300: #D1D5DB;
+  --gris-400: #9CA3AF;
+  --gris-500: #6B7280;
+  --gris-600: #4B5563;
+  --gris-700: #374151;
+  --gris-800: #1F2937;
+  --gris-900: #111827;
+  --background: var(--blanco);
+  --foreground: var(--gris-900);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-azul-marino: var(--azul-marino);
+  --color-rojo-patrio: var(--rojo-patrio);
+  --color-dorado: var(--dorado);
+  --color-gris-50: var(--gris-50);
+  --color-gris-100: var(--gris-100);
+  --color-gris-200: var(--gris-200);
+  --color-gris-300: var(--gris-300);
+  --color-gris-400: var(--gris-400);
+  --color-gris-500: var(--gris-500);
+  --color-gris-600: var(--gris-600);
+  --color-gris-700: var(--gris-700);
+  --color-gris-800: var(--gris-800);
+  --color-gris-900: var(--gris-900);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Prevent text selection on watermarked previews */
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Focus styles for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--azul-marino);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

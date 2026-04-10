@@ -1,0 +1,105 @@
+"use client";
+
+import { Suspense } from "react";
+import { useParams, useSearchParams, useRouter } from "next/navigation";
+import { useState } from "react";
+import { FormularioWizard } from "@/components/FormularioWizard";
+import { formularioDemandaAlimentos } from "@/config/formularios/demanda-alimentos";
+import { formularioDenunciaMP } from "@/config/formularios/denuncia-mp";
+import { formularioDivorcioVoluntario } from "@/config/formularios/divorcio-voluntario";
+import type { CampoFormulario } from "@/types/formulario";
+import Link from "next/link";
+
+const formulariosMap: Record<string, CampoFormulario[]> = {
+  demanda_alimentos: formularioDemandaAlimentos,
+  denuncia_mp: formularioDenunciaMP,
+  divorcio_voluntario: formularioDivorcioVoluntario,
+};
+
+function FormularioContent() {
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const tipo = (params.tipo as string).replace(/-/g, "_");
+  const estado = searchParams.get("estado") || "";
+  const [cargando, setCargando] = useState(false);
+  const [errorGeneral, setErrorGeneral] = useState("");
+
+  const campos = formulariosMap[tipo];
+
+  if (!campos) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold text-gris-900 mb-4">
+          Formulario no disponible
+        </h1>
+        <Link
+          href="/"
+          className="text-azul-marino font-medium hover:underline"
+        >
+          &larr; Volver al inicio
+        </Link>
+      </div>
+    );
+  }
+
+  async function handleSubmit(datos: Record<string, string>) {
+    setCargando(true);
+    setErrorGeneral("");
+
+    try {
+      const response = await fetch("/api/generar-documento", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tipoEscrito: tipo,
+          estadoRepublica: estado,
+          datosFormulario: datos,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Error al generar el documento");
+      }
+
+      const result = await response.json();
+      router.push(`/vista-previa/${result.documentoId}`);
+    } catch {
+      setErrorGeneral(
+        "Hubo un problema al generar tu documento. Por favor intenta de nuevo."
+      );
+      setCargando(false);
+    }
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-8 md:py-12">
+      <Link
+        href={`/escribir/${(params.tipo as string)}`}
+        className="inline-flex items-center text-sm text-gris-500 hover:text-azul-marino mb-6 transition-colors"
+      >
+        &larr; Volver
+      </Link>
+
+      {errorGeneral && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+          <p className="text-sm text-red-800">{errorGeneral}</p>
+        </div>
+      )}
+
+      <FormularioWizard
+        campos={campos}
+        onSubmit={handleSubmit}
+        cargando={cargando}
+      />
+    </div>
+  );
+}
+
+export default function FormularioPage() {
+  return (
+    <Suspense fallback={<div className="text-center py-16">Cargando formulario...</div>}>
+      <FormularioContent />
+    </Suspense>
+  );
+}
