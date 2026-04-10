@@ -10,7 +10,7 @@ export function Footer() {
           <div>
             <BrandName size="sm" />
             <p className="mt-3 text-sm text-gris-400">
-              Del pueblo y para el pueblo — tu justicia en tus manos.
+              Del pueblo y para el pueblo — La Justicia en tus manos.
             </p>
           </div>
 
@@ -69,18 +69,39 @@ export function Footer() {
                   Plan para abogados
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/revision-abogado"
+                  className="text-sm text-gris-400 hover:text-white transition-colors"
+                >
+                  Revisión por Abogado
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-gris-700 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-gris-500">
-            &copy; {new Date().getFullYear()} JusticIA para el Pueblo. Todos los
-            derechos reservados.
-          </p>
-          <p className="text-xs text-gris-500">
-            Esta plataforma no sustituye la asesoría de un abogado profesional.
-          </p>
+        <div className="border-t border-gris-700 mt-10 pt-6 space-y-4">
+          <div className="bg-gris-800 rounded-xl p-4">
+            <p className="text-xs text-gris-400 leading-relaxed">
+              <span className="font-semibold text-gris-300">Aviso importante:</span>{" "}
+              Todos los documentos generados en esta plataforma son elaborados por
+              Inteligencia Artificial. Se recomienda que todo documento sea revisado
+              por un abogado con cédula profesional antes de ser presentado ante
+              cualquier autoridad. JusticIA para el Pueblo no se hace responsable del
+              uso que se le dé a los documentos generados. Esta plataforma no
+              sustituye la asesoría de un abogado profesional.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p className="text-xs text-gris-500">
+              &copy; {new Date().getFullYear()} JusticIA para el Pueblo. Todos los
+              derechos reservados.
+            </p>
+            <p className="text-xs text-gris-500">
+              Documentos generados por IA — revisión profesional recomendada.
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -18,7 +18,9 @@ const PRECIO_COMPLEJO = 89900; // $899 MXN
 const PRECIOS: PrecioEscrito[] = [
   // ── Simples ($249 MXN) ─────────────────────────────────
   { tipoEscrito: 'denuncia_mp', precioCentavos: PRECIO_SIMPLE, nivel: 'simple' },
-  { tipoEscrito: 'demanda_alimentos', precioCentavos: PRECIO_SIMPLE, nivel: 'simple' },
+
+  // ── Demanda de alimentos ($499 MXN) ───────────────────
+  { tipoEscrito: 'demanda_alimentos', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
 
   // ── Medios ($499 MXN) ──────────────────────────────────
   { tipoEscrito: 'divorcio_voluntario', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
@@ -33,18 +35,22 @@ const PRECIOS: PrecioEscrito[] = [
   { tipoEscrito: 'recurso_revision_amparo', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
   { tipoEscrito: 'queja', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
   { tipoEscrito: 'querella', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
+  { tipoEscrito: 'amparo_indirecto_laboral', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
 ];
 
 export { PRECIOS };
 
+// Precio de revisión por abogado en centavos MXN ($30 MXN por página)
+export const PRECIO_REVISION_ABOGADO_POR_PAGINA = 3000;
+
 /**
  * Obtiene el precio en centavos MXN para un tipo de escrito.
- * Lanza un error si el tipo de escrito no existe en el catálogo.
+ * Retorna 0 si el tipo de escrito no tiene precio definido (próximamente).
  */
 export function getPrecio(tipoEscrito: string): number {
   const entrada = PRECIOS.find((p) => p.tipoEscrito === tipoEscrito);
   if (!entrada) {
-    throw new Error(`Tipo de escrito no encontrado en catálogo de precios: "${tipoEscrito}"`);
+    return 0;
   }
   return entrada.precioCentavos;
 }

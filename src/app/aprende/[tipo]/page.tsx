@@ -8,7 +8,14 @@ interface PageProps {
   params: Promise<{ tipo: string }>;
 }
 
-const contenidoEducativo: Record<string, { quees: string; cuando: string; donde: string; necesitas: string[] }> = {
+interface ContenidoEducativo {
+  quees: string;
+  cuando: string;
+  donde: string;
+  necesitas: string[];
+}
+
+const contenidoEducativo: Record<string, ContenidoEducativo> = {
   demanda_alimentos: {
     quees:
       "Una demanda de alimentos es un documento legal que presentas ante un juez para pedirle que obligue a otra persona a darte dinero para cubrir tus necesidades básicas: comida, vivienda, ropa, educación y salud.",
@@ -54,6 +61,81 @@ const contenidoEducativo: Record<string, { quees: string; cuando: string; donde:
       "Comprobante de domicilio",
     ],
   },
+  querella: {
+    quees:
+      "Una querella es una denuncia especial para delitos que solo se investigan si tú lo pides. A diferencia de otros delitos que se persiguen de oficio, estos necesitan que tú presentes la queja formalmente.",
+    cuando:
+      "Cuando eres víctima de delitos como amenazas, fraude, abuso de confianza, daño a tu propiedad o difamación.",
+    donde:
+      "En la Fiscalía o Agencia del Ministerio Público más cercana.",
+    necesitas: [
+      "Tu identificación oficial (INE)",
+      "Comprobante de domicilio",
+      "Evidencias del delito: mensajes, recibos, fotos",
+      "Datos del acusado (si los conoces)",
+      "Testigos (si los hay)",
+    ],
+  },
+  contestacion_demanda: {
+    quees:
+      "La contestación de demanda es el documento con el que respondes formalmente cuando alguien te demandó. Es tu oportunidad de dar tu versión de los hechos y defenderte ante el juez.",
+    cuando:
+      "Cuando recibes una notificación del juzgado informándote que alguien presentó una demanda en tu contra. Tienes un plazo para contestar (generalmente 9 días hábiles).",
+    donde:
+      "En el mismo juzgado que te notificó la demanda.",
+    necesitas: [
+      "La copia de la demanda que te notificaron",
+      "Tu identificación oficial (INE)",
+      "Pruebas que respalden tu defensa",
+      "Comprobante de domicilio",
+      "Cualquier documento mencionado en la demanda",
+    ],
+  },
+  amparo_indirecto_penal: {
+    quees:
+      "El amparo indirecto en materia penal es un recurso que presentas ante un Juez de Distrito federal para proteger tus derechos cuando una autoridad penal actúa de forma injusta.",
+    cuando:
+      "Cuando una autoridad penal (juez, ministerio público, policía) viola tus derechos: detención ilegal, auto de vinculación injusto, negativa a otorgar libertad, etc.",
+    donde:
+      "En el Juzgado de Distrito en Materia Penal que corresponda a tu domicilio o al lugar de los hechos.",
+    necesitas: [
+      "Tu identificación oficial (INE)",
+      "Copia del acto que reclamas (orden de aprehensión, auto de vinculación, etc.)",
+      "Constancia de notificación (si aplica)",
+      "Pruebas de la violación a tus derechos",
+      "Comprobante de domicilio",
+    ],
+  },
+  amparo_indirecto_familiar: {
+    quees:
+      "El amparo indirecto en materia familiar protege tus derechos cuando un juez familiar o una autoridad toma una decisión que viola tus garantías constitucionales en asuntos de familia.",
+    cuando:
+      "Cuando un juez familiar dicta una resolución que consideras injusta sobre custodia, pensión alimenticia, visitas, o cualquier asunto de familia que afecte tus derechos.",
+    donde:
+      "En el Juzgado de Distrito en Materia Civil que corresponda.",
+    necesitas: [
+      "Tu identificación oficial (INE)",
+      "Copia de la resolución que reclamas",
+      "Constancia de notificación de la resolución",
+      "Pruebas de la violación a tus derechos",
+      "Expediente o número de caso familiar",
+    ],
+  },
+  amparo_indirecto_laboral: {
+    quees:
+      "El amparo indirecto en materia laboral protege tus derechos como trabajador cuando una autoridad del trabajo (Junta de Conciliación, tribunal laboral) o tu patrón, con apoyo de alguna autoridad, viola tus garantías.",
+    cuando:
+      "Cuando te despiden injustamente con apoyo de autoridades, una Junta de Conciliación no respeta el procedimiento, o cualquier autoridad laboral viola tus derechos.",
+    donde:
+      "En el Juzgado de Distrito en Materia de Trabajo que corresponda.",
+    necesitas: [
+      "Tu identificación oficial (INE)",
+      "Contrato de trabajo o recibos de nómina",
+      "Copia de la resolución o acto que reclamas",
+      "Pruebas de la relación laboral",
+      "Comprobante de domicilio",
+    ],
+  },
 };
 
 export default async function AprendeTipoPage({ params }: PageProps) {
@@ -66,7 +148,8 @@ export default async function AprendeTipoPage({ params }: PageProps) {
     notFound();
   }
 
-  const precio = formatPrecioMXN(getPrecio(escrito.id));
+  const precioRaw = getPrecio(escrito.id);
+  const precio = precioRaw > 0 ? formatPrecioMXN(precioRaw) : null;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 md:py-12">
@@ -135,7 +218,7 @@ export default async function AprendeTipoPage({ params }: PageProps) {
             href={`/escribir/${tipo}`}
             className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-azul-marino text-white font-semibold hover:bg-azul-marino/90 transition-colors min-h-[48px]"
           >
-            Crear mi documento por {precio}
+            Crear mi documento{precio ? ` por ${precio}` : ""}
           </Link>
         </div>
       )}

@@ -30,7 +30,9 @@ export function EscritoCard({
         <div className="text-4xl mb-3">{icono}</div>
         <h3 className="text-lg font-semibold text-gris-700 mb-1">{nombre}</h3>
         <p className="text-sm text-gris-500 mb-4">{descripcion}</p>
-        <div className="text-sm font-medium text-gris-400">{precio}</div>
+        {precio && precio !== "$0 MXN" && (
+          <div className="text-sm font-medium text-gris-400">{precio}</div>
+        )}
       </Card>
     );
   }

@@ -11,7 +11,7 @@ const preguntasFrecuentes: PreguntaFAQ[] = [
   {
     pregunta: "¿Necesito abogado para presentar este documento?",
     respuesta:
-      "En muchos casos no. Hay documentos que puedes presentar tú mismo(a), como una denuncia ante el Ministerio Público o una demanda de alimentos. Sin embargo, para trámites más complejos como un amparo, te recomendamos consultar con un abogado. Tu documento generado aquí te sirve como base correcta.",
+      "En muchos casos no. Hay documentos que puedes presentar tú mismo(a), como una denuncia ante el Ministerio Público o una demanda de alimentos. Sin embargo, para trámites más complejos como un amparo, te recomendamos consultar con un abogado. Tu documento generado aquí te sirve como base. Si prefieres, puedes pedir el apoyo de nuestros Abogados Especialistas para que te asesoren (con costo adicional).",
   },
   {
     pregunta: "¿Dónde presento el documento que generé?",

@@ -4,7 +4,7 @@ export interface TipoEscrito {
   id: string;
   nombre: string;
   descripcion: string;
-  materia: 'familiar' | 'penal' | 'civil' | 'amparo';
+  materia: 'familiar' | 'penal' | 'civil' | 'amparo' | 'fiscal' | 'administrativo' | 'electoral' | 'laboral';
   fase: 1 | 2 | 3;
   icono: string;
   videoId: string;
@@ -47,17 +47,17 @@ export const ESCRITOS: TipoEscrito[] = [
     disponible: true,
   },
 
-  // ── Fase 2 ──────────────────────────────────────────────
+  // ── Fase 2 (ahora disponibles) ──────────────────────────
   {
     id: 'querella',
     nombre: 'Querella penal',
     descripcion:
       'Presenta una queja formal por delitos que solo se persiguen cuando tú lo pides, como amenazas o fraude.',
     materia: 'penal',
-    fase: 2,
+    fase: 1,
     icono: '⚖️',
     videoId: 'VIDEO_QUERELLA',
-    disponible: false,
+    disponible: true,
   },
   {
     id: 'contestacion_demanda',
@@ -65,10 +65,10 @@ export const ESCRITOS: TipoEscrito[] = [
     descripcion:
       'Si alguien te demandó, este documento es tu respuesta ante el juez para defenderte con tus argumentos.',
     materia: 'civil',
-    fase: 2,
+    fase: 1,
     icono: '📋',
     videoId: 'VIDEO_CONTESTACION_DEMANDA',
-    disponible: false,
+    disponible: true,
   },
   {
     id: 'amparo_indirecto_penal',
@@ -76,10 +76,10 @@ export const ESCRITOS: TipoEscrito[] = [
     descripcion:
       'Protege tus derechos cuando una autoridad los viola en un proceso penal. Es como pedir ayuda a un juez federal.',
     materia: 'amparo',
-    fase: 2,
+    fase: 1,
     icono: '🏛️',
     videoId: 'VIDEO_AMPARO_INDIRECTO_PENAL',
-    disponible: false,
+    disponible: true,
   },
   {
     id: 'amparo_indirecto_familiar',
@@ -87,9 +87,110 @@ export const ESCRITOS: TipoEscrito[] = [
     descripcion:
       'Protege tus derechos cuando una autoridad los viola en un caso de familia. Es como pedir ayuda a un juez federal.',
     materia: 'amparo',
-    fase: 2,
+    fase: 1,
     icono: '👨‍👩‍👧',
     videoId: 'VIDEO_AMPARO_INDIRECTO_FAMILIAR',
+    disponible: true,
+  },
+  {
+    id: 'amparo_indirecto_laboral',
+    nombre: 'Amparo indirecto (laboral)',
+    descripcion:
+      'Protege tus derechos laborales cuando una autoridad actúa de forma injusta en tu caso de trabajo.',
+    materia: 'amparo',
+    fase: 1,
+    icono: '👷',
+    videoId: 'VIDEO_AMPARO_INDIRECTO_LABORAL',
+    disponible: true,
+  },
+
+  // ── Fase 2 (próximamente) ─────────────────────────────
+  {
+    id: 'amparo_directo_civil',
+    nombre: 'Amparo directo (civil)',
+    descripcion:
+      'Recurso contra sentencias definitivas en materia civil. Protege tus derechos ante el Tribunal Colegiado.',
+    materia: 'amparo',
+    fase: 2,
+    icono: '🏛️',
+    videoId: 'VIDEO_AMPARO_DIRECTO_CIVIL',
+    disponible: false,
+  },
+  {
+    id: 'amparo_directo_penal',
+    nombre: 'Amparo directo (penal)',
+    descripcion:
+      'Recurso contra sentencias definitivas en materia penal. Protege tus derechos ante el Tribunal Colegiado.',
+    materia: 'amparo',
+    fase: 2,
+    icono: '⚖️',
+    videoId: 'VIDEO_AMPARO_DIRECTO_PENAL',
+    disponible: false,
+  },
+  {
+    id: 'amparo_directo_laboral',
+    nombre: 'Amparo directo (laboral)',
+    descripcion:
+      'Recurso contra laudos o resoluciones definitivas en materia de trabajo.',
+    materia: 'amparo',
+    fase: 2,
+    icono: '👷',
+    videoId: 'VIDEO_AMPARO_DIRECTO_LABORAL',
+    disponible: false,
+  },
+  {
+    id: 'amparo_directo_fiscal',
+    nombre: 'Amparo directo (fiscal)',
+    descripcion:
+      'Recurso contra sentencias definitivas en materia fiscal emitidas por tribunales administrativos.',
+    materia: 'amparo',
+    fase: 2,
+    icono: '💰',
+    videoId: 'VIDEO_AMPARO_DIRECTO_FISCAL',
+    disponible: false,
+  },
+  {
+    id: 'amparo_indirecto_fiscal',
+    nombre: 'Amparo indirecto (fiscal)',
+    descripcion:
+      'Protege tus derechos cuando el SAT u otra autoridad fiscal viola tus garantías.',
+    materia: 'amparo',
+    fase: 2,
+    icono: '🧾',
+    videoId: 'VIDEO_AMPARO_INDIRECTO_FISCAL',
+    disponible: false,
+  },
+  {
+    id: 'procesos_fiscales',
+    nombre: 'Procesos fiscales',
+    descripcion:
+      'Documentos para controversias con el SAT, impugnación de créditos fiscales y recursos administrativos tributarios.',
+    materia: 'fiscal',
+    fase: 2,
+    icono: '📊',
+    videoId: 'VIDEO_PROCESOS_FISCALES',
+    disponible: false,
+  },
+  {
+    id: 'procesos_administrativos',
+    nombre: 'Procesos administrativos',
+    descripcion:
+      'Documentos para impugnar actos de autoridades administrativas federales, estatales o municipales.',
+    materia: 'administrativo',
+    fase: 2,
+    icono: '🏢',
+    videoId: 'VIDEO_PROCESOS_ADMINISTRATIVOS',
+    disponible: false,
+  },
+  {
+    id: 'procesos_electorales',
+    nombre: 'Procesos electorales',
+    descripcion:
+      'Documentos para impugnar actos relacionados con procesos electorales y derechos político-electorales.',
+    materia: 'electoral',
+    fase: 2,
+    icono: '🗳️',
+    videoId: 'VIDEO_PROCESOS_ELECTORALES',
     disponible: false,
   },
 ];

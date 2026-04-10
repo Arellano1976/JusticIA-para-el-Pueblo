@@ -8,6 +8,7 @@ import { MobileNav } from "./MobileNav";
 const navLinks = [
   { href: "/", label: "Inicio" },
   { href: "/aprende", label: "Aprende" },
+  { href: "/revision-abogado", label: "Revisión por Abogado" },
   { href: "/abogados", label: "Plan Abogados" },
   { href: "/mis-documentos", label: "Mis documentos" },
 ];

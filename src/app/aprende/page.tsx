@@ -19,7 +19,54 @@ const explicaciones: Record<string, string> = {
     "Un recurso especial para proteger tus derechos cuando una autoridad penal actúa de forma injusta o viola tus garantías.",
   amparo_indirecto_familiar:
     "Un recurso para proteger tus derechos familiares cuando un juez toma una decisión que consideras injusta.",
+  amparo_indirecto_laboral:
+    "Protege tus derechos laborales cuando una autoridad del trabajo actúa de forma injusta o viola tus garantías.",
 };
+
+interface AmparoSubtipo {
+  id: string;
+  nombre: string;
+  icono: string;
+  descripcion: string;
+}
+
+const amparoIndirectoSubtipos: AmparoSubtipo[] = [
+  {
+    id: "amparo-laboral",
+    nombre: "Amparo indirecto laboral",
+    icono: "👷",
+    descripcion:
+      "Cuando te despidieron injustamente, no te pagan tu salario o prestaciones, o una Junta de Conciliación viola tus derechos como trabajador, puedes pedir un amparo para proteger tus derechos laborales ante un Juez de Distrito.",
+  },
+  {
+    id: "amparo-ordenes-aprehension",
+    nombre: "Amparo contra órdenes de aprehensión",
+    icono: "🚔",
+    descripcion:
+      "Si existe una orden de aprehensión en tu contra que consideras injusta o que se dictó sin cumplir los requisitos legales, puedes pedir un amparo para que un Juez Federal revise si esa orden es legal. Este amparo busca proteger tu libertad personal.",
+  },
+  {
+    id: "amparo-foto-infracciones",
+    nombre: "Amparo contra foto infracciones",
+    icono: "📸",
+    descripcion:
+      "Si te llegó una multa de tránsito por foto infracción que consideras injusta (no eras tú quien manejaba, la foto no es clara, no te notificaron correctamente), puedes tramitar un amparo. Muchas foto infracciones violan el derecho de audiencia porque no te permiten defenderte antes de cobrarte.",
+  },
+  {
+    id: "amparo-atencion-medica",
+    nombre: "Amparo por atención médica",
+    icono: "🏥",
+    descripcion:
+      "Cuando el IMSS, ISSSTE u otra institución de salud pública te niega atención médica, medicamentos, cirugías o tratamientos que necesitas, puedes pedir un amparo. El derecho a la salud está protegido por la Constitución y las instituciones están obligadas a darte atención.",
+  },
+  {
+    id: "amparo-multas",
+    nombre: "Amparo contra multas",
+    icono: "💸",
+    descripcion:
+      "Si una autoridad (SAT, municipio, tránsito, etc.) te impuso una multa que consideras excesiva, ilegal o que no cumple con el procedimiento correcto, puedes pedir un amparo. La Constitución prohíbe las multas excesivas y exige que toda multa siga un proceso legal donde puedas defenderte.",
+  },
+];
 
 export default function AprendePage() {
   return (
@@ -55,6 +102,35 @@ export default function AprendePage() {
           </Card>
         ))}
       </div>
+
+      {/* Amparo Indirecto - Casos especiales */}
+      <section className="mb-16">
+        <h2 className="text-xl md:text-2xl font-bold text-gris-900 mb-2">
+          Amparo indirecto — Casos más comunes
+        </h2>
+        <p className="text-gris-600 mb-6">
+          El amparo es tu herramienta más poderosa para defenderte cuando una
+          autoridad viola tus derechos. Aquí te explicamos los casos más
+          frecuentes.
+        </p>
+        <div className="space-y-4">
+          {amparoIndirectoSubtipos.map((subtipo) => (
+            <Card key={subtipo.id}>
+              <div className="flex items-start gap-4">
+                <span className="text-3xl flex-shrink-0">{subtipo.icono}</span>
+                <div>
+                  <h3 className="font-semibold text-azul-marino mb-2">
+                    {subtipo.nombre}
+                  </h3>
+                  <p className="text-sm text-gris-600 leading-relaxed">
+                    {subtipo.descripcion}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
 
       {/* FAQ */}
       <section className="mb-16">

@@ -18,7 +18,7 @@ export default function HomePage() {
             <span className="text-white"> para el Pueblo</span>
           </h1>
           <p className="text-lg md:text-xl text-blue-100 mb-2 max-w-2xl mx-auto">
-            Del pueblo y para el pueblo — tu justicia en tus manos
+            Del pueblo y para el pueblo — La Justicia en tus manos
           </p>
           <p className="text-base text-blue-200 max-w-xl mx-auto mb-8">
             Genera documentos legales correctos sin necesidad de abogado.
@@ -53,7 +53,7 @@ export default function HomePage() {
               {
                 paso: "1",
                 titulo: "Elige tu documento",
-                desc: "Selecciona qué necesitas: pensión alimenticia, denuncia, divorcio y más.",
+                desc: "Selecciona qué necesitas: Pensión alimenticia, Denuncia, Divorcio, Amparo y más.",
               },
               {
                 paso: "2",
@@ -90,18 +90,21 @@ export default function HomePage() {
             Elige el tipo de documento que necesitas. Te guiamos paso a paso.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {escritosFase1.map((escrito) => (
-              <EscritoCard
-                key={escrito.id}
-                id={escrito.id}
-                nombre={escrito.nombre}
-                descripcion={escrito.descripcion}
-                icono={escrito.icono}
-                precio={formatPrecioMXN(getPrecio(escrito.id))}
-                disponible={escrito.disponible}
-              />
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+            {escritosFase1.map((escrito) => {
+              const precio = getPrecio(escrito.id);
+              return (
+                <EscritoCard
+                  key={escrito.id}
+                  id={escrito.id}
+                  nombre={escrito.nombre}
+                  descripcion={escrito.descripcion}
+                  icono={escrito.icono}
+                  precio={precio > 0 ? formatPrecioMXN(precio) : ""}
+                  disponible={escrito.disponible}
+                />
+              );
+            })}
           </div>
 
           {escritosFase2.length > 0 && (
@@ -110,17 +113,20 @@ export default function HomePage() {
                 Próximamente disponibles
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {escritosFase2.map((escrito) => (
-                  <EscritoCard
-                    key={escrito.id}
-                    id={escrito.id}
-                    nombre={escrito.nombre}
-                    descripcion={escrito.descripcion}
-                    icono={escrito.icono}
-                    precio={formatPrecioMXN(getPrecio(escrito.id))}
-                    disponible={escrito.disponible}
-                  />
-                ))}
+                {escritosFase2.map((escrito) => {
+                  const precio = getPrecio(escrito.id);
+                  return (
+                    <EscritoCard
+                      key={escrito.id}
+                      id={escrito.id}
+                      nombre={escrito.nombre}
+                      descripcion={escrito.descripcion}
+                      icono={escrito.icono}
+                      precio={precio > 0 ? formatPrecioMXN(precio) : ""}
+                      disponible={escrito.disponible}
+                    />
+                  );
+                })}
               </div>
             </>
           )}
@@ -143,6 +149,52 @@ export default function HomePage() {
           >
             Ir a la sección Aprende
           </Link>
+        </div>
+      </section>
+
+      {/* Revisión por Abogado */}
+      <section className="py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white border-2 border-dorado rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center gap-8">
+            <div className="flex-1">
+              <div className="inline-flex items-center gap-2 bg-dorado/10 text-dorado px-3 py-1 rounded-full text-xs font-semibold mb-4">
+                Nuevo servicio
+              </div>
+              <h2 className="text-2xl md:text-3xl font-bold text-gris-900 mb-3">
+                Revisión por Abogado
+              </h2>
+              <p className="text-gris-600 mb-4">
+                ¿Quieres que un abogado humano, con cédula profesional, revise tu
+                documento antes de presentarlo? Por solo <strong>$30 MXN por
+                página</strong>, un especialista verifica que todo esté correcto.
+              </p>
+              <ul className="space-y-2 mb-6">
+                <li className="flex items-center gap-2 text-sm text-gris-700">
+                  <span className="text-dorado">&#10003;</span>
+                  Abogado titulado con cédula profesional
+                </li>
+                <li className="flex items-center gap-2 text-sm text-gris-700">
+                  <span className="text-dorado">&#10003;</span>
+                  Respuesta en máximo 48 horas hábiles
+                </li>
+                <li className="flex items-center gap-2 text-sm text-gris-700">
+                  <span className="text-dorado">&#10003;</span>
+                  Correcciones incluidas sin costo extra
+                </li>
+              </ul>
+              <Link
+                href="/revision-abogado"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-dorado text-azul-marino font-semibold hover:bg-dorado/90 transition-colors min-h-[48px]"
+              >
+                Conocer más &rarr;
+              </Link>
+            </div>
+            <div className="text-center">
+              <div className="text-6xl mb-2">&#128101;</div>
+              <div className="text-3xl font-bold text-azul-marino">$30</div>
+              <div className="text-sm text-gris-500">MXN / página</div>
+            </div>
+          </div>
         </div>
       </section>
 
