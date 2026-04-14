@@ -9,6 +9,7 @@ import { formularioDenunciaMP } from "@/config/formularios/denuncia-mp";
 import { formularioDivorcioVoluntario } from "@/config/formularios/divorcio-voluntario";
 import { formularioQuerella } from "@/config/formularios/querella";
 import { formularioContestacionDemanda } from "@/config/formularios/contestacion-demanda";
+import { formularioPensionAdultoMayor } from "@/config/formularios/pension-adulto-mayor";
 import { formularioAmparoIndirectoPenal } from "@/config/formularios/amparo-indirecto-penal";
 import { formularioAmparoIndirectoFamiliar } from "@/config/formularios/amparo-indirecto-familiar";
 import { formularioAmparoIndirectoLaboral } from "@/config/formularios/amparo-indirecto-laboral";
@@ -22,6 +23,7 @@ const formulariosMap: Record<string, CampoFormulario[]> = {
   divorcio_voluntario: formularioDivorcioVoluntario,
   querella: formularioQuerella,
   contestacion_demanda: formularioContestacionDemanda,
+  pension_adulto_mayor: formularioPensionAdultoMayor,
   // Módulo B — Abogados
   amparo_indirecto_penal: formularioAmparoIndirectoPenal,
   amparo_indirecto_familiar: formularioAmparoIndirectoFamiliar,

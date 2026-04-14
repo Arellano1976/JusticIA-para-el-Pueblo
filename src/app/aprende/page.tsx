@@ -21,6 +21,8 @@ const explicaciones: Record<string, string> = {
     "Un recurso para proteger tus derechos familiares cuando un juez toma una decisión que consideras injusta.",
   amparo_indirecto_laboral:
     "Protege tus derechos laborales cuando una autoridad del trabajo actúa de forma injusta o viola tus garantías.",
+  pension_adulto_mayor:
+    "Si tienes 60 años o más y tus hijos no te apoyan económicamente, la ley los obliga a darte una pensión. Este documento le pide al juez que ordene esa pensión a tu favor.",
 };
 
 interface AmparoSubtipo {

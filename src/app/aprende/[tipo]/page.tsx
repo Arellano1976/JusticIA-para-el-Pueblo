@@ -136,6 +136,23 @@ const contenidoEducativo: Record<string, ContenidoEducativo> = {
       "Comprobante de domicilio",
     ],
   },
+  pension_adulto_mayor: {
+    quees:
+      "La pensión alimenticia para adulto mayor es un derecho que tienen las personas de 60 años o más para recibir apoyo económico de sus hijos u otros familiares. La ley reconoce a los adultos mayores como un grupo vulnerable con protección especial, y obliga a los hijos a sostener a sus padres cuando éstos no pueden mantenerse por sí mismos.",
+    cuando:
+      "Cuando tienes 60 años o más y tus hijos o familiares se niegan a apoyarte económicamente, te sacaron de tu casa, no te dan dinero para comida o medicinas, o simplemente te abandonaron. También aplica cuando recibes una pensión del gobierno (IMSS, ISSSTE, Bienestar) pero no te alcanza para cubrir tus necesidades básicas.",
+    donde:
+      "En el Juzgado Familiar de tu distrito judicial. Si no puedes ir personalmente por tu edad o estado de salud, puedes pedir que alguien de tu confianza te represente, o solicitar que el juzgado te atienda en tu domicilio.",
+    necesitas: [
+      "Tu identificación oficial (INE) o credencial del INAPAM",
+      "Acta de nacimiento tuya (acredita tu edad)",
+      "Actas de nacimiento de tus hijos (acreditan el parentesco)",
+      "Constancia del IMSS o ISSSTE si recibes pensión",
+      "Recetas médicas y comprobantes de gastos en medicamentos",
+      "Comprobante de domicilio",
+      "Cualquier prueba de que tus hijos tienen ingresos (si la tienes)",
+    ],
+  },
 };
 
 export default async function AprendeTipoPage({ params }: PageProps) {

@@ -10,6 +10,7 @@ import { getPromptDenunciaMP } from '@/config/prompts/denuncia-mp';
 import { getPromptQuerella } from '@/config/prompts/querella';
 import { getPromptDivorcioVoluntario } from '@/config/prompts/divorcio-voluntario';
 import { getPromptContestacionDemanda } from '@/config/prompts/contestacion-demanda';
+import { getPromptPensionAdultoMayor } from '@/config/prompts/pension-adulto-mayor';
 // Módulo B — Escritos con argumentación técnica (abogados)
 import { getPromptAmparoIndirectoPenal } from '@/config/prompts/amparo-indirecto-penal';
 import { getPromptAmparoIndirectoFamiliar } from '@/config/prompts/amparo-indirecto-familiar';
@@ -257,6 +258,7 @@ const PROMPT_BUILDERS_A: Record<string, PromptBuilder> = {
   querella: getPromptQuerella,
   divorcio_voluntario: getPromptDivorcioVoluntario,
   contestacion_demanda: getPromptContestacionDemanda,
+  pension_adulto_mayor: getPromptPensionAdultoMayor,
 };
 
 // Módulo B: escritos con argumentación técnica (abogados)
@@ -445,6 +447,10 @@ const CAMPOS_REQUERIDOS: Record<string, string[]> = {
   amparo_indirecto_laboral: [
     'nombre_quejoso', 'autoridad_responsable',
     'acto_reclamado', 'antecedentes',
+  ],
+  pension_adulto_mayor: [
+    'nombre_promovente', 'nombre_demandado', 'relacion',
+    'domicilio_promovente', 'necesidades', 'hechos',
   ],
 };
 

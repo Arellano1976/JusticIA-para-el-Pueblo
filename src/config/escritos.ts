@@ -103,6 +103,17 @@ export const ESCRITOS: TipoEscrito[] = [
     videoId: 'VIDEO_AMPARO_INDIRECTO_LABORAL',
     disponible: true,
   },
+  {
+    id: 'pension_adulto_mayor',
+    nombre: 'Pensión alimenticia (adulto mayor)',
+    descripcion:
+      'Si tienes 60 años o más y tus hijos no te apoyan económicamente, puedes pedirle al juez que los obligue a darte una pensión.',
+    materia: 'familiar',
+    fase: 1,
+    icono: '👴',
+    videoId: 'VIDEO_PENSION_ADULTO_MAYOR',
+    disponible: true,
+  },
 
   // ── Fase 2 (próximamente) ─────────────────────────────
   {
