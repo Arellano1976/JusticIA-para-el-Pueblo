@@ -17,6 +17,7 @@ export interface Database {
           plan: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho: string | null;
           stripe_customer: string | null;
+          usuario_portal_judicial: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -27,6 +28,7 @@ export interface Database {
           plan?: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho?: string | null;
           stripe_customer?: string | null;
+          usuario_portal_judicial?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -37,6 +39,7 @@ export interface Database {
           plan?: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho?: string | null;
           stripe_customer?: string | null;
+          usuario_portal_judicial?: string | null;
           created_at?: string;
           updated_at?: string;
         };

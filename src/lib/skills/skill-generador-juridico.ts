@@ -1,14 +1,19 @@
 // ══════════════════════════════════════════════════════════════
 // Generador Jurídico — Pipeline de 4 pasos
-// Implementa Skills 4 + 5A + 6 del Proyecto Precedentes
+// Implementa Skills 4 + 5A + 5B + 5C + 6 del Proyecto Precedentes
 // ══════════════════════════════════════════════════════════════
 
 import { getEstadoById } from '@/config/estados-mexico';
+// Módulo A — Escritos sin argumentación técnica (ciudadanos)
 import { getPromptDemandaAlimentos } from '@/config/prompts/demanda-alimentos';
 import { getPromptDenunciaMP } from '@/config/prompts/denuncia-mp';
 import { getPromptQuerella } from '@/config/prompts/querella';
 import { getPromptDivorcioVoluntario } from '@/config/prompts/divorcio-voluntario';
 import { getPromptContestacionDemanda } from '@/config/prompts/contestacion-demanda';
+// Módulo B — Escritos con argumentación técnica (abogados)
+import { getPromptAmparoIndirectoPenal } from '@/config/prompts/amparo-indirecto-penal';
+import { getPromptAmparoIndirectoFamiliar } from '@/config/prompts/amparo-indirecto-familiar';
+import { getPromptAmparoIndirectoLaboral } from '@/config/prompts/amparo-indirecto-laboral';
 
 // ─── Interfaces ──────────────────────────────────────────────
 
@@ -234,7 +239,7 @@ export function clasificarEscrito(
 }
 
 // ══════════════════════════════════════════════════════════════
-// PASO 2 — SKILL 5A: CONSTRUIR PROMPT SEGÚN MÓDULO
+// PASO 2 — SKILL 5A/5B: CONSTRUIR PROMPT SEGÚN MÓDULO
 // ══════════════════════════════════════════════════════════════
 
 type PromptBuilder = (
@@ -245,7 +250,8 @@ type PromptBuilder = (
   usaCNCPF: boolean
 ) => string;
 
-const PROMPT_BUILDERS: Record<string, PromptBuilder> = {
+// Módulo A: escritos sin argumentación técnica (ciudadanos)
+const PROMPT_BUILDERS_A: Record<string, PromptBuilder> = {
   demanda_alimentos: getPromptDemandaAlimentos,
   denuncia_mp: getPromptDenunciaMP,
   querella: getPromptQuerella,
@@ -253,9 +259,23 @@ const PROMPT_BUILDERS: Record<string, PromptBuilder> = {
   contestacion_demanda: getPromptContestacionDemanda,
 };
 
+// Módulo B: escritos con argumentación técnica (abogados)
+// Conceptos de violación (amparo) o agravios (apelación/revisión/queja)
+const PROMPT_BUILDERS_B: Record<string, PromptBuilder> = {
+  amparo_indirecto_penal: getPromptAmparoIndirectoPenal,
+  amparo_indirecto_familiar: getPromptAmparoIndirectoFamiliar,
+  amparo_indirecto_laboral: getPromptAmparoIndirectoLaboral,
+};
+
+// Unificado: primero busca en B (si aplica), luego en A
+const PROMPT_BUILDERS: Record<string, PromptBuilder> = {
+  ...PROMPT_BUILDERS_A,
+  ...PROMPT_BUILDERS_B,
+};
+
 /**
  * PASO 2: Construye el prompt completo seleccionando el builder
- * correcto según tipo de escrito e inyectando la clasificación.
+ * correcto según tipo de escrito, módulo (A/B) y plan del usuario.
  */
 export function construirPrompt(datos: DatosDocumento): string {
   const clasificacion = clasificarEscrito(
@@ -264,10 +284,15 @@ export function construirPrompt(datos: DatosDocumento): string {
     datos.planUsuario ?? 'gratuito'
   );
 
-  const builder = PROMPT_BUILDERS[datos.tipoEscrito];
-
+  // Seleccionar builder según módulo
+  let builder: PromptBuilder | undefined;
+  if (clasificacion.modulo === 'B') {
+    builder = PROMPT_BUILDERS_B[datos.tipoEscrito];
+  }
   if (!builder) {
-    // Fallback genérico para tipos sin prompt específico
+    builder = PROMPT_BUILDERS_A[datos.tipoEscrito];
+  }
+  if (!builder) {
     return construirPromptGenerico(datos, clasificacion);
   }
 
@@ -286,8 +311,49 @@ En el proemio, después del domicilio para notificaciones, incluir:
 "Asimismo, señalo como medio de notificación electrónica el Portal de Servicios en Línea del Poder Judicial, bajo el usuario '${datos.usuarioPortalJudicial}', de conformidad con lo dispuesto en la legislación procesal aplicable."`;
   }
 
+  // ── SKILL 5C: Refuerzo de Derecho Comparado (CourtListener) ──
+  // Solo se activa para Módulo B, DESPUÉS de construir el argumento
+  // desde fuentes mexicanas. Es complementario y subordinado.
+  if (clasificacion.modulo === 'B') {
+    prompt += INSTRUCCION_DERECHO_COMPARADO;
+  }
+
   return prompt;
 }
+
+// ── Skill 5C — Instrucción de Derecho Comparado ─────────────
+// Complementario y subordinado al argumento mexicano.
+// Protocolo anti-invención estricto.
+const INSTRUCCION_DERECHO_COMPARADO = `
+
+════════════════════════════════════════════════════
+INSTRUCCIÓN COMPLEMENTARIA — DERECHO COMPARADO (Skill 5C)
+════════════════════════════════════════════════════
+
+DESPUÉS de construir todos los conceptos de violación desde fuentes
+mexicanas (SJF, legislación nacional, jurisprudencia de la SCJN y
+Tribunales Colegiados), puedes COMPLEMENTAR la argumentación con
+referencias de derecho comparado del common law estadounidense, SOLO
+si conoces con certeza precedentes relevantes.
+
+REGLAS ESTRICTAS DE DERECHO COMPARADO:
+1. Las fuentes primarias SIEMPRE son mexicanas: Constitución, Ley de
+   Amparo, CNPP, jurisprudencia del SJF, tesis de la SCJN.
+2. El derecho comparado es SUBORDINADO — nunca puede ser el único
+   fundamento de un concepto de violación.
+3. PROTOCOLO ANTI-INVENCIÓN: Si no conoces con certeza un caso o
+   precedente del common law, NO lo inventes. NO fabriques nombres
+   de casos, citas, ni números de expediente. Si no tienes certeza,
+   simplemente omite la referencia comparada.
+4. Cuando incluyas derecho comparado, usa el formato:
+   "A mayor abundamiento, y en calidad de derecho comparado, resulta
+   ilustrativo el criterio sostenido en [caso], en el que [tribunal]
+   resolvió que [principio]. Este criterio es consistente con la
+   posición adoptada por la jurisprudencia mexicana en el sentido
+   de que [conexión con el argumento mexicano]."
+5. Ubicar las referencias de derecho comparado AL FINAL de cada
+   concepto de violación, después del argumento mexicano completo,
+   nunca antes ni en sustitución del argumento nacional.`;
 
 function construirPromptGenerico(datos: DatosDocumento, clasificacion: Clasificacion): string {
   const datosSerializados = Object.entries(datos.datosFormulario)
