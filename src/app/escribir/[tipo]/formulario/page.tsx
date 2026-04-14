@@ -7,6 +7,8 @@ import { FormularioWizard } from "@/components/FormularioWizard";
 import { formularioDemandaAlimentos } from "@/config/formularios/demanda-alimentos";
 import { formularioDenunciaMP } from "@/config/formularios/denuncia-mp";
 import { formularioDivorcioVoluntario } from "@/config/formularios/divorcio-voluntario";
+import { formularioQuerella } from "@/config/formularios/querella";
+import { formularioContestacionDemanda } from "@/config/formularios/contestacion-demanda";
 import type { CampoFormulario } from "@/types/formulario";
 import Link from "next/link";
 
@@ -14,6 +16,8 @@ const formulariosMap: Record<string, CampoFormulario[]> = {
   demanda_alimentos: formularioDemandaAlimentos,
   denuncia_mp: formularioDenunciaMP,
   divorcio_voluntario: formularioDivorcioVoluntario,
+  querella: formularioQuerella,
+  contestacion_demanda: formularioContestacionDemanda,
 };
 
 function FormularioContent() {

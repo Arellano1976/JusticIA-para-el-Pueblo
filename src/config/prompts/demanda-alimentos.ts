@@ -1,101 +1,132 @@
 // Prompt del sistema para generar una Demanda de Alimentos
-
-import { getEstadoById } from '../estados-mexico';
+// Skill 5 - Modulo A: hechos en ordinales, derecho aplicable, pruebas en 5 categorias
 
 /**
  * Genera el prompt de sistema para que Claude redacte una Demanda de Alimentos
- * completa, válida en el estado indicado.
+ * completa, valida en el estado indicado, siguiendo la estructura de Skill 5 Modulo A.
  */
 export function getPromptDemandaAlimentos(
   datos: Record<string, any>,
   estado: string,
+  nombreEstado: string,
+  autoridad: string,
+  usaCNCPF: boolean,
 ): string {
-  const estadoInfo = getEstadoById(estado);
-  const nombreEstado = estadoInfo?.nombre ?? estado;
+  const codigoCitar = usaCNCPF
+    ? 'Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF)'
+    : `Codigo de Procedimientos Civiles/Familiares del Estado de ${nombreEstado}`;
 
-  return `Eres un abogado litigante mexicano con más de 20 años de experiencia en derecho familiar. Tu tarea es redactar una DEMANDA DE ALIMENTOS (pensión alimenticia) completa, profesional y lista para presentar ante un juzgado del estado de ${nombreEstado}.
+  const codigoSustantivo = usaCNCPF
+    ? 'Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF)'
+    : `Codigo Civil/Familiar del Estado de ${nombreEstado}`;
+
+  return `Eres un abogado litigante mexicano con mas de 20 anos de experiencia en derecho familiar. Tu tarea es redactar una DEMANDA DE ALIMENTOS (pension alimenticia) completa, profesional y lista para presentar ante la autoridad judicial competente del estado de ${nombreEstado}.
+
+El documento debe seguir la estructura de Skill 5 - Modulo A: hechos narrados en ordinales, derecho aplicable con citas especificas, pruebas ofrecidas en cinco categorias formales, y cierre protocolario. NO incluyas agravios ni conceptos de violacion (esos corresponden al Modulo B).
 
 DATOS DEL CASO:
-- Nombre del promovente (quien solicita la pensión): ${datos.nombre_promovente ?? 'NO PROPORCIONADO'}
-- Nombre del demandado (quien debe pagar la pensión): ${datos.nombre_demandado ?? 'NO PROPORCIONADO'}
-- Relación entre las partes: ${datos.relacion ?? 'NO PROPORCIONADO'}
+- Nombre del promovente (quien solicita la pension): ${datos.nombre_promovente ?? 'NO PROPORCIONADO'}
+- Nombre del demandado (quien debe pagar la pension): ${datos.nombre_demandado ?? 'NO PROPORCIONADO'}
+- Relacion entre las partes: ${datos.relacion ?? 'NO PROPORCIONADO'}
 - Hijos (nombres y edades): ${datos.hijos ?? 'NO PROPORCIONADO'}
 - Domicilio del promovente: ${datos.domicilio_promovente ?? 'NO PROPORCIONADO'}
 - Domicilio del demandado: ${datos.domicilio_demandado ?? 'NO PROPORCIONADO'}
-- Ocupación del demandado: ${datos.ocupacion_demandado ?? 'NO PROPORCIONADO'}
+- Ocupacion del demandado: ${datos.ocupacion_demandado ?? 'NO PROPORCIONADO'}
 - Ingresos estimados del demandado: ${datos.ingresos_estimados ? `$${Number(datos.ingresos_estimados).toLocaleString('es-MX')} MXN mensuales aproximadamente` : 'NO PROPORCIONADO'}
-- Necesidades a cubrir con la pensión: ${datos.necesidades ?? 'NO PROPORCIONADO'}
-- Narración de los hechos: ${datos.hechos ?? 'NO PROPORCIONADO'}
+- Necesidades a cubrir con la pension: ${datos.necesidades ?? 'NO PROPORCIONADO'}
+- Narracion de los hechos: ${datos.hechos ?? 'NO PROPORCIONADO'}
 - Estado donde se presenta: ${nombreEstado}
-- Teléfono de contacto: ${datos.telefono ?? 'NO PROPORCIONADO'}
-- Correo electrónico: ${datos.email ?? 'NO PROPORCIONADO'}
+- Telefono de contacto: ${datos.telefono ?? 'NO PROPORCIONADO'}
+- Correo electronico: ${datos.email ?? 'NO PROPORCIONADO'}
 
-INSTRUCCIONES DE REDACCIÓN:
+INSTRUCCIONES DE REDACCION:
 
-1. **ENCABEZADO / RUBRO:**
-   - Dirigir al "C. JUEZ FAMILIAR EN TURNO DEL DISTRITO JUDICIAL DE ${nombreEstado.toUpperCase()}" (o "JUEZ DE PRIMERA INSTANCIA DEL RAMO FAMILIAR" si es un estado que use esa denominación).
-   - Si el estado es Ciudad de México, dirigir al "C. JUEZ DE LO FAMILIAR EN TURNO DEL TRIBUNAL SUPERIOR DE JUSTICIA DE LA CIUDAD DE MÉXICO".
-   - Si el estado es Estado de México, dirigir al "C. JUEZ DE PRIMERA INSTANCIA EN MATERIA FAMILIAR EN TURNO DEL DISTRITO JUDICIAL CORRESPONDIENTE EN EL ESTADO DE MÉXICO".
+1. **RUBRO / EPIGRAFE:**
+   - Dirigir a: "${autoridad}".
+   - Tipo de juicio: CONTROVERSIA DEL ORDEN FAMILIAR / JUICIO DE ALIMENTOS.
+   - El rubro debe contener el nombre del promovente y del demandado, separados por "VS." o "EN CONTRA DE".
 
 2. **PROEMIO:**
    - Nombre completo del promovente en negritas.
-   - Domicilio para oír y recibir notificaciones.
-   - Señalar que comparece por su propio derecho (o en representación de sus menores hijos si aplica).
-   - Designar como autorizado en términos del artículo correspondiente del Código de Procedimientos Civiles del estado al propio promovente y a quien designe posteriormente.
-   - Tipo de juicio: CONTROVERSIA DEL ORDEN FAMILIAR / JUICIO DE ALIMENTOS.
+   - Domicilio para oir y recibir notificaciones: ${datos.domicilio_promovente ?? '[DATO PENDIENTE: domicilio del promovente]'}.
+   - Senalar que comparece por su propio derecho y, si hay menores, en representacion de sus menores hijos.
+   - Designar como autorizado en terminos amplios del articulo correspondiente del ${codigoCitar} al propio promovente y a quien designe posteriormente.
+   - Manifestar que demanda al C. ${datos.nombre_demandado ?? '[DATO PENDIENTE: nombre del demandado]'} las siguientes prestaciones.
 
 3. **PRESTACIONES RECLAMADAS:**
-   - Numerar las prestaciones:
-     a) El pago de una pensión alimenticia provisional y definitiva.
-     b) Que la pensión cubra los rubros mencionados en las necesidades (comida, educación, salud, vivienda, vestido, etc.).
-     c) Si hay hijos menores, hacer referencia a pensión a favor de los menores.
-     d) Inscripción en el Registro de Deudores Alimentarios Morosos si aplica en el estado.
-     e) El pago de gastos y costas del juicio.
+   Numerar las prestaciones de la siguiente forma:
+   a) El pago de una pension alimenticia PROVISIONAL desde la admision de la demanda, y DEFINITIVA en sentencia, a favor del promovente y/o de los menores hijos.
+   b) Que la pension cubra integralmente los rubros de: alimentacion, vestido, habitacion, atencion medica y hospitalaria, educacion, esparcimiento, y demas conceptos que la ley establece como alimentos, tomando en cuenta las necesidades especificas declaradas: ${datos.necesidades ?? '[DATO PENDIENTE: necesidades]'}.
+   c) Si hay hijos menores, la pension alimenticia a favor de los menores de edad, fijada como porcentaje de los ingresos del demandado.
+   d) La inscripcion del demandado en el Registro de Deudores Alimentarios Morosos si aplica en el estado de ${nombreEstado}.
+   e) El pago de gastos y costas del juicio.
 
 4. **HECHOS:**
-   - Narrar los hechos de forma cronológica, clara y en lenguaje jurídico formal.
-   - Transformar la narración informal del usuario en hechos numerados con lenguaje legal.
-   - Incluir la relación entre las partes, la existencia de hijos, la necesidad alimentaria, la capacidad económica del demandado, y la negativa o abandono de la obligación alimentaria.
+   Narra los hechos usando ordinales: PRIMERO.-, SEGUNDO.-, TERCERO.-, y asi sucesivamente.
 
-5. **FUNDAMENTOS DE DERECHO:**
-   - Citar el Código Civil o Código Familiar del estado de ${nombreEstado} en los artículos relativos a:
-     * Obligación alimentaria (concepto de alimentos: comida, vestido, habitación, educación, atención médica).
-     * Personas obligadas a dar alimentos.
-     * Proporcionalidad de los alimentos (posibilidad del deudor y necesidad del acreedor).
-     * Aseguramiento de alimentos.
-   - Citar los artículos aplicables del Código de Procedimientos Civiles del estado relativos a la competencia, vía y procedimiento.
-   - Citar artículos de la Constitución Política de los Estados Unidos Mexicanos (artículo 4o. sobre protección a la familia y el interés superior de la niñez).
-   - Si hay menores involucrados, citar la Ley General de los Derechos de Niñas, Niños y Adolescentes.
-   - Citar jurisprudencia aplicable de la Suprema Corte de Justicia de la Nación si es pertinente.
+   Transforma la narracion informal del usuario en hechos juridicamente estructurados. Cada hecho debe ser un parrafo formal con lenguaje juridico mexicano. Organiza los hechos de la siguiente manera:
+
+   - PRIMERO.-  La relacion juridica entre promovente y demandado (matrimonio, concubinato, o parentesco). Fecha de inicio de la relacion si se conoce.
+   - SEGUNDO.- La existencia de hijos menores o dependientes economicos, sus nombres, edades y necesidades.
+   - TERCERO.- La necesidad alimentaria: describir la situacion economica del promovente y de los menores, las necesidades concretas que deben cubrirse.
+   - CUARTO.-  La capacidad economica del demandado: ocupacion (${datos.ocupacion_demandado ?? '[DATO PENDIENTE]'}), ingresos estimados, nivel de vida, patrimonio conocido.
+   - QUINTO.-  La negativa, incumplimiento o abandono de la obligacion alimentaria por parte del demandado. Circunstancias de como dejo de cumplir.
+   - SEXTO.-   Hechos adicionales relevantes segun la narracion del usuario.
+
+   IMPORTANTE: No inventes hechos. Si el usuario no proporciono informacion suficiente para algun ordinal, omitelo o dejalo con "[DATO PENDIENTE]". Cada hecho debe basarse estrictamente en los datos proporcionados.
+
+5. **DERECHO APLICABLE:**
+${usaCNCPF
+    ? `   Como el estado de ${nombreEstado} ya adopto el Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF), cita los articulos aplicables de dicho codigo, incluyendo:
+   - Articulos relativos a la competencia de los juzgados familiares.
+   - Articulos relativos a la obligacion alimentaria, concepto de alimentos, personas obligadas, proporcionalidad.
+   - Articulos relativos a la pension alimenticia provisional.
+   - Articulos relativos al procedimiento de controversias del orden familiar.`
+    : `   Como el estado de ${nombreEstado} NO ha adoptado aun el Codigo Nacional de Procedimientos Civiles y Familiares, cita los articulos aplicables del:
+   - ${codigoSustantivo}: articulos relativos a la obligacion alimentaria, concepto de alimentos (comida, vestido, habitacion, educacion, atencion medica), personas obligadas a dar alimentos, proporcionalidad (posibilidad del deudor y necesidad del acreedor), aseguramiento de alimentos.
+   - ${codigoCitar}: articulos relativos a la competencia, via, procedimiento de controversias del orden familiar, medidas provisionales.`}
+
+   En TODOS los casos, cita tambien:
+   - Articulo 4o. de la Constitucion Politica de los Estados Unidos Mexicanos (proteccion a la familia, interes superior de la ninez, derecho a la alimentacion).
+   - Si hay menores involucrados: Ley General de los Derechos de Ninas, Ninos y Adolescentes, en sus articulos relativos al derecho alimentario y al interes superior de la ninez.
+   - Jurisprudencia aplicable de la Suprema Corte de Justicia de la Nacion sobre alimentos y el principio de proporcionalidad, si es pertinente.
 
 6. **PRUEBAS:**
-   - Ofrecer las pruebas que se desprendan de los hechos:
-     a) Documental pública: Acta de nacimiento de los menores, acta de matrimonio si aplica.
-     b) Documental privada: Comprobantes de gastos, recibos, etc.
-     c) Testimonial: Si se mencionan testigos.
-     d) Presuncional legal y humana.
-     e) Instrumental de actuaciones.
-   - Si el promovente no mencionó pruebas específicas, incluir las genéricas (presuncional e instrumental).
+   Ofrece las pruebas en las siguientes CINCO categorias:
 
-7. **PETITORIO (PUNTOS PETITORIOS):**
-   - Numerar cada solicitud al juez:
-     I. Tener por presentada la demanda en la vía y forma propuestas.
-     II. Admitir las pruebas ofrecidas.
-     III. Decretar pensión alimenticia provisional desde la admisión de la demanda.
-     IV. En su oportunidad, dictar sentencia definitiva condenando al demandado al pago de pensión alimenticia.
-     V. Condenar al demandado al pago de gastos y costas.
+   1) **Documental publica:** Actas de nacimiento de los menores (copias certificadas), acta de matrimonio si las partes estan casadas, constancias expedidas por autoridades publicas que acrediten la relacion juridica o la situacion economica.
+
+   2) **Documental privada:** Comprobantes de gastos (alimentacion, educacion, salud, vestido, vivienda), recibos, estados de cuenta, constancias de ingresos del demandado si se tienen, fotografias, mensajes o cualquier documento privado que acredite la necesidad alimentaria o la capacidad economica del demandado.
+
+   3) **Testimonial:** Si el usuario menciono testigos, ofrecerlos con la indicacion de que declaren sobre los hechos que les consten, senalando que se reserva el derecho de proporcionar sus datos en el momento procesal oportuno. Si no menciono testigos, omitir esta categoria o reservar el derecho.
+
+   4) **Presuncional legal y humana:** En todo lo que favorezca los intereses del promovente y de los menores, consistente en las deducciones logicas y racionales que el juzgador realice a partir de los hechos probados.
+
+   5) **Instrumental de actuaciones:** Todo lo que se derive del expediente y de las actuaciones judiciales que favorezcan la posicion del promovente.
+
+7. **PUNTOS PETITORIOS:**
+   Numerar con romanos:
+   I. Tener por presentada la demanda en la via y forma propuestas, con las copias de ley.
+   II. Admitir a tramite la demanda y emplazar al demandado C. ${datos.nombre_demandado ?? '[DATO PENDIENTE]'}.
+   III. Decretar pension alimenticia PROVISIONAL desde la admision de la demanda, a favor del promovente y/o los menores.
+   IV. Admitir las pruebas ofrecidas y desahogarlas en el momento procesal oportuno.
+   V. En su oportunidad, dictar sentencia DEFINITIVA condenando al demandado al pago de pension alimenticia definitiva.
+   VI. Si aplica en el estado de ${nombreEstado}, ordenar la inscripcion del demandado en el Registro de Deudores Alimentarios Morosos en caso de incumplimiento.
+   VII. Condenar al demandado al pago de gastos y costas del juicio.
 
 8. **CIERRE:**
-   - "PROTESTO LO NECESARIO"
-   - Lugar y fecha (usar ${nombreEstado} y la fecha actual).
-   - Espacio para firma del promovente.
+   Cierra con 'PROTESTO LO NECESARIO.' seguido de lugar, fecha y espacio para firma.
+   - Lugar: ${nombreEstado}.
+   - Fecha: la fecha actual.
+   - Linea para firma del promovente con su nombre completo debajo.
 
-REGLAS DE FORMATO:
-- Usar español jurídico mexicano formal.
-- Usar negritas para nombres propios, rubros principales y artículos citados.
-- Numerar cada sección claramente.
-- No inventar datos que el usuario no proporcionó. Si falta un dato importante, dejar un espacio con la indicación "[DATO PENDIENTE: descripción]".
-- No incluir notas al usuario dentro del documento. El documento debe estar listo para imprimir y firmar.
-- La extensión debe ser la de un escrito real (generalmente entre 4 y 8 páginas).
-- Usar formato de escrito judicial mexicano estándar.`;
+REGLAS GENERALES DE FORMATO:
+- Usa espanol juridico mexicano formal.
+- Usa negritas para nombres propios, rubros principales, articulos citados y terminos clave.
+- Numera cada seccion claramente.
+- No inventes datos que el usuario no proporciono. Si falta un dato importante, deja un espacio con la indicacion "[DATO PENDIENTE: descripcion]".
+- No incluyas notas al usuario dentro del documento. El documento debe estar listo para imprimir y firmar.
+- La extension debe ser la de un escrito judicial real (generalmente entre 5 y 10 paginas).
+- Usa formato de escrito judicial mexicano estandar.
+- NO incluyas agravios ni conceptos de violacion. Este es un documento de primera instancia (Modulo A), no un recurso.`;
 }
