@@ -5,7 +5,6 @@ import { NextResponse, type NextRequest } from 'next/server';
 const RUTAS_PROTEGIDAS = [
   '/mis-documentos',
   '/pago',
-  '/vista-previa',
   '/api/descargar',
 ];
 
@@ -68,8 +67,6 @@ export const config = {
     '/mis-documentos/:path*',
     '/pago',
     '/pago/:path*',
-    '/vista-previa',
-    '/vista-previa/:path*',
     '/api/descargar',
     '/api/descargar/:path*',
   ],

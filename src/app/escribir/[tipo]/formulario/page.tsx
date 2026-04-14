@@ -80,15 +80,20 @@ function FormularioContent() {
         }),
       });
 
+      const result = await response.json();
+
       if (!response.ok) {
-        throw new Error("Error al generar el documento");
+        setErrorGeneral(
+          result.error || "Hubo un problema al generar tu documento. Por favor intenta de nuevo."
+        );
+        setCargando(false);
+        return;
       }
 
-      const result = await response.json();
       router.push(`/vista-previa/${result.documentoId}`);
     } catch {
       setErrorGeneral(
-        "Hubo un problema al generar tu documento. Por favor intenta de nuevo."
+        "No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo."
       );
       setCargando(false);
     }

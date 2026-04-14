@@ -48,7 +48,7 @@ export interface Database {
       documentos: {
         Row: {
           id: string;
-          usuario_id: string;
+          usuario_id: string | null;
           tipo_escrito: string;
           estado_republica: string;
           estado: 'borrador' | 'generado' | 'pagado' | 'descargado';
@@ -63,7 +63,7 @@ export interface Database {
         };
         Insert: {
           id?: string;
-          usuario_id: string;
+          usuario_id?: string | null;
           tipo_escrito: string;
           estado_republica: string;
           estado?: 'borrador' | 'generado' | 'pagado' | 'descargado';
