@@ -90,6 +90,26 @@ function FormularioContent() {
         return;
       }
 
+      // Store generated text in localStorage so vista-previa can show it
+      // even if the database save failed
+      if (result.textoGenerado) {
+        try {
+          localStorage.setItem(
+            `doc_${result.documentoId}`,
+            JSON.stringify({
+              id: result.documentoId,
+              tipo_escrito: tipo,
+              texto_generado: result.textoGenerado,
+              precio_cobrado: result.precioCobrado || 0,
+              estado: "generado",
+              guardadoEnBD: result.guardadoEnBD,
+            })
+          );
+        } catch {
+          // localStorage might be full or unavailable — continue anyway
+        }
+      }
+
       router.push(`/vista-previa/${result.documentoId}`);
     } catch {
       setErrorGeneral(

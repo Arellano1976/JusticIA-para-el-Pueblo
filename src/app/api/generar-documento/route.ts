@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { anthropic } from "@/lib/anthropic/client";
-import { createClient } from "@/lib/supabase/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
   construirPrompt,
   procesarRespuestaIA,
@@ -21,12 +19,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check auth — optional for generation (user can preview without login)
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
     // Validar campos requeridos
     const validacion = validarRequisitos(tipoEscrito, datosFormulario);
     if (!validacion.valido) {
@@ -38,16 +30,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── PASO 1: Clasificar (Skill 4) ──────────────────────
-    const planUsuario = "gratuito"; // Default; will read from DB when user is logged in
-
-    // ── PASO 2: Construir prompt (Skill 5A/5B) ───────────
-    const prompt = construirPrompt({
-      tipoEscrito,
-      estadoRepublica,
-      datosFormulario,
-      planUsuario,
-    });
+    // ── PASO 1 + 2: Clasificar y construir prompt ─────────
+    const planUsuario = "gratuito";
+    let prompt: string;
+    try {
+      prompt = construirPrompt({
+        tipoEscrito,
+        estadoRepublica,
+        datosFormulario,
+        planUsuario,
+      });
+    } catch (promptError: any) {
+      console.error("Error building prompt:", promptError?.message);
+      return NextResponse.json(
+        { error: `Error al preparar el documento: ${promptError?.message}` },
+        { status: 500 }
+      );
+    }
 
     // ── PASO 3: Generar con IA (Anthropic API) ────────────
     let respuestaTexto = "";
@@ -61,9 +60,23 @@ export async function POST(request: NextRequest) {
       respuestaTexto =
         message.content[0].type === "text" ? message.content[0].text : "";
     } catch (aiError: any) {
-      console.error("Anthropic API error:", aiError?.message || aiError);
+      const errorMsg = aiError?.message || String(aiError);
+      console.error("Anthropic API error:", errorMsg);
+
+      if (errorMsg.includes("auth") || errorMsg.includes("API key") || errorMsg.includes("401")) {
+        return NextResponse.json(
+          { error: "La API key de Anthropic no es válida. Revisa tu archivo .env.local." },
+          { status: 502 }
+        );
+      }
+      if (errorMsg.includes("model")) {
+        return NextResponse.json(
+          { error: "El modelo de IA solicitado no está disponible. Contacta soporte." },
+          { status: 502 }
+        );
+      }
       return NextResponse.json(
-        { error: "Error al generar el documento con IA. Verifica tu API key." },
+        { error: `Error al conectar con la IA: ${errorMsg}` },
         { status: 502 }
       );
     }
@@ -75,57 +88,61 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── PASO 4: Procesar respuesta (Skills 6+7) ──────────
+    // ── PASO 4: Procesar respuesta ────────────────────────
     const documentoGenerado = procesarRespuestaIA(respuestaTexto);
-
-    // Guardar en base de datos
     const precio = getPrecio(tipoEscrito);
 
-    // Use admin client to bypass RLS — document belongs to user if logged in,
-    // or to a placeholder if not. This allows preview without auth.
-    const admin = supabaseAdmin as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    // ── Intentar guardar en Supabase (opcional) ───────────
+    let documentoId: string | null = null;
+    try {
+      const { createClient } = await import("@/lib/supabase/server");
+      const supabase = await createClient();
+      const { data: { user } } = await supabase.auth.getUser();
 
-    const insertData: Record<string, any> = {
-      tipo_escrito: tipoEscrito,
-      estado_republica: estadoRepublica,
-      estado: "generado",
-      datos_formulario: datosFormulario,
-      texto_generado: documentoGenerado.textoCompleto,
-      precio_cobrado: precio,
-    };
+      const { supabaseAdmin } = await import("@/lib/supabase/admin");
+      const admin = supabaseAdmin as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-    // If user is authenticated, associate the document with them
-    if (user) {
-      insertData.usuario_id = user.id;
+      const insertData: Record<string, any> = {
+        tipo_escrito: tipoEscrito,
+        estado_republica: estadoRepublica,
+        estado: "generado",
+        datos_formulario: datosFormulario,
+        texto_generado: documentoGenerado.textoCompleto,
+        precio_cobrado: precio,
+      };
+
+      if (user) {
+        insertData.usuario_id = user.id;
+      }
+
+      const { data: doc, error: dbError } = await admin
+        .from("documentos")
+        .insert(insertData)
+        .select("id")
+        .single();
+
+      if (!dbError && doc) {
+        documentoId = doc.id;
+      } else {
+        console.error("DB save failed (non-blocking):", dbError?.message);
+      }
+    } catch (dbErr: any) {
+      console.error("DB connection failed (non-blocking):", dbErr?.message);
     }
 
-    const { data: documento, error: dbError } = await admin
-      .from("documentos")
-      .insert(insertData)
-      .select("id")
-      .single();
-
-    if (dbError) {
-      console.error("Supabase insert error:", dbError);
-      // If DB save fails, still return the generated text so user can see preview
-      // Generate a temporary ID
-      const tempId = crypto.randomUUID();
-      return NextResponse.json({
-        documentoId: tempId,
-        textoGenerado: documentoGenerado.textoCompleto,
-        guardado: false,
-        exito: true,
-      });
-    }
-
+    // Return the generated text always — the frontend will store it
     return NextResponse.json({
-      documentoId: documento.id,
+      documentoId: documentoId || crypto.randomUUID(),
+      textoGenerado: documentoGenerado.textoCompleto,
+      tipoEscrito,
+      precioCobrado: precio,
+      guardadoEnBD: !!documentoId,
       exito: true,
     });
   } catch (error: any) {
-    console.error("Error generating document:", error?.message || error);
+    console.error("Unhandled error in generar-documento:", error?.message || error);
     return NextResponse.json(
-      { error: "Error interno del servidor. Intenta de nuevo." },
+      { error: `Error inesperado: ${error?.message || "Intenta de nuevo."}` },
       { status: 500 }
     );
   }
@@ -139,31 +156,25 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "ID requerido." }, { status: 400 });
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Try to load from Supabase
+  try {
+    const { supabaseAdmin } = await import("@/lib/supabase/admin");
+    const admin = supabaseAdmin as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const { data: documento } = await admin
+      .from("documentos")
+      .select("id, tipo_escrito, texto_generado, precio_cobrado, estado")
+      .eq("id", id)
+      .single();
 
-  // Try to get document — if user is logged in, filter by user_id
-  // If not logged in, try to get by ID only (for preview)
-  const admin = supabaseAdmin as any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  let query = admin
-    .from("documentos")
-    .select("id, tipo_escrito, texto_generado, precio_cobrado, estado")
-    .eq("id", id);
-
-  if (user) {
-    query = query.eq("usuario_id", user.id);
+    if (documento) {
+      return NextResponse.json(documento);
+    }
+  } catch {
+    // DB not available — frontend will use localStorage
   }
 
-  const { data: documento } = await query.single();
-
-  if (!documento) {
-    return NextResponse.json(
-      { error: "Documento no encontrado." },
-      { status: 404 }
-    );
-  }
-
-  return NextResponse.json(documento);
+  return NextResponse.json(
+    { error: "Documento no encontrado en la base de datos." },
+    { status: 404 }
+  );
 }

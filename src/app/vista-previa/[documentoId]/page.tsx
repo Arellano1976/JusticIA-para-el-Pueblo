@@ -12,6 +12,7 @@ interface DocumentoPreview {
   texto_generado: string;
   precio_cobrado: number;
   estado: string;
+  guardadoEnBD?: boolean;
 }
 
 export default function VistaPreviaPage() {
@@ -23,14 +24,45 @@ export default function VistaPreviaPage() {
 
   useEffect(() => {
     async function cargarDocumento() {
+      // First try localStorage (always available, even if DB failed)
+      try {
+        const cached = localStorage.getItem(`doc_${documentoId}`);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed.texto_generado) {
+            setDocumento(parsed);
+            setCargando(false);
+
+            // Also try to load from API in background (might have fresher data)
+            try {
+              const res = await fetch(`/api/generar-documento?id=${documentoId}`);
+              if (res.ok) {
+                const data = await res.json();
+                if (data.texto_generado) {
+                  setDocumento(data);
+                }
+              }
+            } catch {
+              // API failed but we already have localStorage data — no problem
+            }
+            return;
+          }
+        }
+      } catch {
+        // localStorage not available
+      }
+
+      // Fallback: try API directly
       try {
         const res = await fetch(`/api/generar-documento?id=${documentoId}`);
         if (res.ok) {
           const data = await res.json();
-          setDocumento(data);
+          if (data.texto_generado) {
+            setDocumento(data);
+          }
         }
       } catch {
-        // Error loading document
+        // Both localStorage and API failed
       } finally {
         setCargando(false);
       }
@@ -55,8 +87,11 @@ export default function VistaPreviaPage() {
         <h1 className="text-2xl font-bold text-gris-900 mb-4">
           Documento no encontrado
         </h1>
+        <p className="text-gris-600 mb-6">
+          Es posible que el documento haya expirado o que haya un problema de conexión.
+        </p>
         <Link href="/" className="text-azul-marino font-medium hover:underline">
-          &larr; Volver al inicio
+          &larr; Volver al inicio y generar otro
         </Link>
       </div>
     );
@@ -89,7 +124,7 @@ export default function VistaPreviaPage() {
           tamano="lg"
           onClick={() => router.push(`/pago/${documentoId}`)}
         >
-          Descargar por {precioFormateado} &rarr;
+          {precioFormateado ? `Descargar por ${precioFormateado}` : "Descargar documento"} &rarr;
         </Button>
         <p className="text-xs text-gris-400 mt-3">
           Recibes archivo Word editable + PDF listo para imprimir
