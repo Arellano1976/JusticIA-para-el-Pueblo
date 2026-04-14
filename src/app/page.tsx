@@ -205,9 +205,9 @@ export default function HomePage() {
             ¿Eres abogado(a)?
           </h2>
           <p className="text-blue-100 mb-8 max-w-xl mx-auto">
-            Con el Plan Abogados generas documentos ilimitados por $499 MXN al
-            mes. Incluye tu logo en cada documento y accede al historial
-            completo.
+            Desde $350 MXN al mes con el Plan Platino (20 documentos) o $499
+            MXN con el Plan Diamante (documentos ilimitados). Incluye tu logo
+            en cada documento y accede al historial completo.
           </p>
           <Link
             href="/abogados"

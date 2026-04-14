@@ -18,6 +18,7 @@ export function FormularioWizard({
   onSubmit,
   cargando = false,
 }: FormularioWizardProps) {
+  const [avisoAceptado, setAvisoAceptado] = useState(false);
   const [pasoActual, setPasoActual] = useState(0);
   const [datos, setDatos] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -55,6 +56,76 @@ export function FormularioWizard({
       e.preventDefault();
       handleSiguiente();
     }
+  }
+
+  if (!avisoAceptado) {
+    return (
+      <div className="w-full max-w-lg mx-auto">
+        <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 md:p-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#D97706"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <h2 className="text-lg font-bold text-amber-900">
+              Aviso importante antes de continuar
+            </h2>
+          </div>
+
+          <div className="space-y-4 mb-6">
+            <p className="text-sm text-amber-800 leading-relaxed">
+              El documento que estás a punto de generar es elaborado por{" "}
+              <strong>Inteligencia Artificial</strong>. Si bien nuestro sistema
+              está diseñado para producir documentos con el formato y contenido
+              legal correcto, <strong>te recomendamos que el documento sea
+              revisado por un abogado con cédula profesional</strong> antes de
+              presentarlo ante cualquier autoridad.
+            </p>
+
+            <p className="text-sm text-amber-800 leading-relaxed">
+              <strong>JusticIA para el Pueblo no se hace responsable</strong> del
+              uso que se le dé a los documentos generados ni de las
+              consecuencias legales que pudieran derivarse de su presentación sin
+              la debida revisión profesional. Al continuar, aceptas que
+              comprendes esta recomendación.
+            </p>
+
+            <div className="bg-white/60 rounded-xl p-4 border border-amber-200">
+              <p className="text-sm text-amber-900 font-medium mb-1">
+                ¿Sabías que puedes solicitar que un abogado revise tu documento?
+              </p>
+              <p className="text-xs text-amber-700">
+                Por solo $30 MXN por página, un abogado titulado con cédula
+                profesional revisará y corregirá tu documento. También ofrecemos
+                asesoría virtual por $200 MXN (45 minutos).
+              </p>
+            </div>
+          </div>
+
+          <Button
+            variante="primario"
+            tamano="lg"
+            fullWidth
+            onClick={() => setAvisoAceptado(true)}
+          >
+            Entendido, quiero continuar
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
