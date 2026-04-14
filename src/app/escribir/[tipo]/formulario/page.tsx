@@ -10,6 +10,10 @@ import { formularioDivorcioVoluntario } from "@/config/formularios/divorcio-volu
 import { formularioQuerella } from "@/config/formularios/querella";
 import { formularioContestacionDemanda } from "@/config/formularios/contestacion-demanda";
 import { formularioPensionAdultoMayor } from "@/config/formularios/pension-adulto-mayor";
+import { formularioGuardaCustodia } from "@/config/formularios/guarda-custodia";
+import { formularioRecursoApelacion } from "@/config/formularios/recurso-apelacion";
+import { formularioRecursoRevisionAmparo } from "@/config/formularios/recurso-revision-amparo";
+import { formularioRecursoQueja } from "@/config/formularios/recurso-queja";
 import { formularioAmparoIndirectoPenal } from "@/config/formularios/amparo-indirecto-penal";
 import { formularioAmparoIndirectoFamiliar } from "@/config/formularios/amparo-indirecto-familiar";
 import { formularioAmparoIndirectoLaboral } from "@/config/formularios/amparo-indirecto-laboral";
@@ -24,10 +28,14 @@ const formulariosMap: Record<string, CampoFormulario[]> = {
   querella: formularioQuerella,
   contestacion_demanda: formularioContestacionDemanda,
   pension_adulto_mayor: formularioPensionAdultoMayor,
+  guardia_custodia: formularioGuardaCustodia,
   // Módulo B — Abogados
   amparo_indirecto_penal: formularioAmparoIndirectoPenal,
   amparo_indirecto_familiar: formularioAmparoIndirectoFamiliar,
   amparo_indirecto_laboral: formularioAmparoIndirectoLaboral,
+  recurso_apelacion: formularioRecursoApelacion,
+  recurso_revision_amparo: formularioRecursoRevisionAmparo,
+  queja: formularioRecursoQueja,
 };
 
 function FormularioContent() {

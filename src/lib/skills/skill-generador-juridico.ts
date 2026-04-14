@@ -11,10 +11,14 @@ import { getPromptQuerella } from '@/config/prompts/querella';
 import { getPromptDivorcioVoluntario } from '@/config/prompts/divorcio-voluntario';
 import { getPromptContestacionDemanda } from '@/config/prompts/contestacion-demanda';
 import { getPromptPensionAdultoMayor } from '@/config/prompts/pension-adulto-mayor';
+import { getPromptGuardaCustodia } from '@/config/prompts/guarda-custodia';
 // Módulo B — Escritos con argumentación técnica (abogados)
 import { getPromptAmparoIndirectoPenal } from '@/config/prompts/amparo-indirecto-penal';
 import { getPromptAmparoIndirectoFamiliar } from '@/config/prompts/amparo-indirecto-familiar';
 import { getPromptAmparoIndirectoLaboral } from '@/config/prompts/amparo-indirecto-laboral';
+import { getPromptRecursoApelacion } from '@/config/prompts/recurso-apelacion';
+import { getPromptRecursoRevisionAmparo } from '@/config/prompts/recurso-revision-amparo';
+import { getPromptRecursoQueja } from '@/config/prompts/recurso-queja';
 
 // ─── Interfaces ──────────────────────────────────────────────
 
@@ -259,6 +263,7 @@ const PROMPT_BUILDERS_A: Record<string, PromptBuilder> = {
   divorcio_voluntario: getPromptDivorcioVoluntario,
   contestacion_demanda: getPromptContestacionDemanda,
   pension_adulto_mayor: getPromptPensionAdultoMayor,
+  guardia_custodia: getPromptGuardaCustodia,
 };
 
 // Módulo B: escritos con argumentación técnica (abogados)
@@ -267,6 +272,9 @@ const PROMPT_BUILDERS_B: Record<string, PromptBuilder> = {
   amparo_indirecto_penal: getPromptAmparoIndirectoPenal,
   amparo_indirecto_familiar: getPromptAmparoIndirectoFamiliar,
   amparo_indirecto_laboral: getPromptAmparoIndirectoLaboral,
+  recurso_apelacion: getPromptRecursoApelacion,
+  recurso_revision_amparo: getPromptRecursoRevisionAmparo,
+  queja: getPromptRecursoQueja,
 };
 
 // Unificado: primero busca en B (si aplica), luego en A
@@ -451,6 +459,22 @@ const CAMPOS_REQUERIDOS: Record<string, string[]> = {
   pension_adulto_mayor: [
     'nombre_promovente', 'nombre_demandado', 'relacion',
     'domicilio_promovente', 'necesidades', 'hechos',
+  ],
+  guardia_custodia: [
+    'nombre_promovente', 'nombre_demandado', 'hijos',
+    'domicilio_promovente', 'motivos', 'hechos',
+  ],
+  recurso_apelacion: [
+    'nombre_apelante', 'autoridad_que_dicto',
+    'acto_apelado', 'agravios_principales',
+  ],
+  recurso_revision_amparo: [
+    'nombre_recurrente', 'juzgado_distrito',
+    'numero_amparo', 'sentencia_recurrida', 'agravios_principales',
+  ],
+  queja: [
+    'nombre_recurrente', 'autoridad_que_dicto',
+    'acto_recurrido', 'agravios_principales',
   ],
 };
 

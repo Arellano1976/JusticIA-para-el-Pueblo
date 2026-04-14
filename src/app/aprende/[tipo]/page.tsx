@@ -136,6 +136,67 @@ const contenidoEducativo: Record<string, ContenidoEducativo> = {
       "Comprobante de domicilio",
     ],
   },
+  guardia_custodia: {
+    quees:
+      "La guarda y custodia es el derecho y la obligación de un padre o madre de tener a sus hijos viviendo con ellos, cuidarlos, alimentarlos, educarlos y protegerlos. Cuando los padres se separan, el juez decide con quién vivirán los hijos, siempre buscando lo mejor para los niños.",
+    cuando:
+      "Cuando te separaste de tu pareja y necesitas que un juez determine legalmente que tus hijos vivan contigo. También cuando el otro padre/madre no cuida bien a los niños, los pone en riesgo, o no respeta los acuerdos de convivencia.",
+    donde:
+      "En el Juzgado Familiar de tu distrito judicial.",
+    necesitas: [
+      "Tu identificación oficial (INE)",
+      "Actas de nacimiento de tus hijos",
+      "Acta de matrimonio o prueba de concubinato (si aplica)",
+      "Comprobante de domicilio",
+      "Comprobantes de que tú cuidas a los hijos (recibos escolares, médicos)",
+      "Cualquier prueba de riesgo si lo hay (denuncias, fotos, mensajes)",
+    ],
+  },
+  recurso_apelacion: {
+    quees:
+      "La apelación es un recurso legal que te permite pedirle a un tribunal superior que revise una sentencia o resolución de un juez de primera instancia cuando consideras que se equivocó. Es como pedir una 'segunda opinión' judicial.",
+    cuando:
+      "Cuando un juez dictó una sentencia o resolución en tu contra y consideras que cometió errores: no valoró tus pruebas, aplicó mal la ley, no escuchó tus argumentos, o la resolución es injusta.",
+    donde:
+      "Se presenta ante el mismo juzgado que dictó la resolución, pero lo resuelve el Tribunal Superior de Justicia (Sala Civil, Penal o Familiar según la materia).",
+    necesitas: [
+      "Copia de la sentencia o resolución que impugnas",
+      "Constancia de notificación (para calcular el plazo)",
+      "Número de expediente",
+      "Identificación oficial",
+      "Argumentos claros de por qué la resolución es incorrecta",
+    ],
+  },
+  recurso_revision_amparo: {
+    quees:
+      "El recurso de revisión en amparo es el medio para impugnar la sentencia de un Juzgado de Distrito ante un Tribunal Colegiado de Circuito. Si el Juez de Distrito negó tu amparo o lo concedió de forma insuficiente, la revisión te permite que un tribunal superior lo revise.",
+    cuando:
+      "Cuando el Juzgado de Distrito negó tu amparo, lo sobreseyó, o lo concedió para efectos que no resuelven tu problema. El plazo es de 10 días hábiles después de que te notifiquen la sentencia.",
+    donde:
+      "Se presenta ante el mismo Juzgado de Distrito que dictó la sentencia, pero lo resuelve el Tribunal Colegiado de Circuito competente.",
+    necesitas: [
+      "Copia de la sentencia del Juzgado de Distrito",
+      "Número de expediente de amparo",
+      "Constancia de notificación",
+      "Identificación oficial",
+      "Argumentos técnicos (agravios) de por qué la sentencia es incorrecta",
+    ],
+  },
+  queja: {
+    quees:
+      "El recurso de queja es un medio de impugnación especial dentro del juicio de amparo. Sirve para combatir decisiones procesales específicas que no pueden ser apeladas ni revisadas por otra vía: desechamientos, decisiones sobre suspensión, excesos o defectos en el cumplimiento de sentencias.",
+    cuando:
+      "Cuando te desechan la demanda de amparo, te niegan o revocan la suspensión, o la autoridad no cumple correctamente la sentencia de amparo. El plazo es muy corto: 5 días hábiles.",
+    donde:
+      "Se presenta ante el Tribunal Colegiado de Circuito competente.",
+    necesitas: [
+      "Copia del auto o resolución que impugnas",
+      "Número de expediente de amparo",
+      "Constancia de notificación",
+      "Identificación oficial",
+      "Argumentos de por qué la resolución es incorrecta",
+    ],
+  },
   pension_adulto_mayor: {
     quees:
       "La pensión alimenticia para adulto mayor es un derecho que tienen las personas de 60 años o más para recibir apoyo económico de sus hijos u otros familiares. La ley reconoce a los adultos mayores como un grupo vulnerable con protección especial, y obliga a los hijos a sostener a sus padres cuando éstos no pueden mantenerse por sí mismos.",
