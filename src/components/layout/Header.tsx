@@ -10,6 +10,7 @@ const navLinks = [
   { href: "/aprende", label: "Aprende" },
   { href: "/revision-abogado", label: "Revisión por Abogado" },
   { href: "/abogados", label: "Plan Abogados" },
+  { href: "/dashboard", label: "Panel Abogados" },
   { href: "/mis-documentos", label: "Mis documentos" },
 ];
 

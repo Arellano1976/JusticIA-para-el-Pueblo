@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 // Rutas que requieren autenticacion
 const RUTAS_PROTEGIDAS = [
-  '/mis-documentos',
   '/pago',
   '/api/descargar',
+  '/dashboard',
 ];
 
 export async function middleware(request: NextRequest) {
@@ -63,11 +63,11 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/mis-documentos',
-    '/mis-documentos/:path*',
     '/pago',
     '/pago/:path*',
     '/api/descargar',
     '/api/descargar/:path*',
+    '/dashboard',
+    '/dashboard/:path*',
   ],
 };
