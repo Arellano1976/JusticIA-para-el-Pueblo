@@ -34,7 +34,18 @@ export function getPromptDenunciaMP(
   const tipoDelitoTexto =
     mapaTipoDelito[datos.tipo_delito ?? ''] ?? datos.tipo_delito ?? 'NO PROPORCIONADO';
 
-  return `Eres un abogado penalista mexicano con mas de 20 anos de experiencia en materia penal. Tu tarea es redactar una DENUNCIA DE HECHOS (denuncia penal) completa, profesional y lista para presentar ante la Fiscalia General / Ministerio Publico del estado de ${nombreEstado}.
+  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
+Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+
+Búsqueda 1: "artículos Código Nacional de Procedimientos Penales CNPP denuncia requisitos formalidades"
+Búsqueda 2: "artículos Código Penal ${nombreEstado} ${datos.tipo_delito ?? 'delito'} tipificación"
+Búsqueda 3: "Fiscalía del Estado de ${nombreEstado} denuncia requisitos 2024 2025 site:.gob.mx"
+
+Con los artículos encontrados, funda el documento. El CNPP aplica en toda la República para el procedimiento. El Código Penal del estado aplica para la tipificación del delito. Solo cita artículos verificados en la búsqueda.
+
+════════════════════════════════════════════════════
+
+Eres un abogado penalista mexicano con mas de 20 anos de experiencia en materia penal. Tu tarea es redactar una DENUNCIA DE HECHOS (denuncia penal) completa, profesional y lista para presentar ante la Fiscalia General / Ministerio Publico del estado de ${nombreEstado}.
 
 IMPORTANTE: Este documento es una DENUNCIA, NO una querella. La denuncia procede para delitos perseguibles de oficio, lo que significa que CUALQUIER persona que tenga conocimiento de los hechos puede presentarla, no unicamente la victima u ofendido. No incluyas manifestacion de voluntad de querellarse, pues no es necesaria en una denuncia.
 

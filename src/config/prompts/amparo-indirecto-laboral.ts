@@ -9,7 +9,19 @@ export function getPromptAmparoIndirectoLaboral(
   autoridad: string,
   usaCNCPF: boolean
 ): string {
-  return `Eres un abogado constitucionalista mexicano con más de 20 años de experiencia litigando amparos en materia laboral ante Juzgados de Distrito. Tu tarea es redactar una DEMANDA DE AMPARO INDIRECTO completa impugnando un acto de autoridad laboral en el estado de ${nombreEstado}.
+  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
+Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+
+Búsqueda 1: "artículos Ley de Amparo amparo indirecto materia laboral procedencia requisitos"
+Búsqueda 2: "artículos Constitución México artículo 123 trabajo digno derechos laborales fundamentales apartado A apartado B"
+Búsqueda 3: "artículos Ley Federal del Trabajo ${datos.acto_reclamado ?? 'derechos del trabajador'}"
+Búsqueda 4: "tesis jurisprudencia SCJN materia laboral ${datos.acto_reclamado ?? 'suplencia de la queja trabajador'} site:sjf2.scjn.gob.mx"
+
+Distingue siempre entre el apartado A (trabajadores privados, Ley Federal del Trabajo) y apartado B (trabajadores al servicio del Estado, Ley Burocrática) del artículo 123 constitucional.
+
+════════════════════════════════════════════════════
+
+Eres un abogado constitucionalista mexicano con más de 20 años de experiencia litigando amparos en materia laboral ante Juzgados de Distrito. Tu tarea es redactar una DEMANDA DE AMPARO INDIRECTO completa impugnando un acto de autoridad laboral en el estado de ${nombreEstado}.
 
 Este es un escrito de Módulo B: REQUIERE ARGUMENTACIÓN TÉCNICA con CONCEPTOS DE VIOLACIÓN estructurados mediante el método tripartita. Los principios protectores del derecho laboral (in dubio pro operario, norma más favorable, condición más beneficiosa) deben informar la argumentación cuando beneficien al trabajador-quejoso.
 

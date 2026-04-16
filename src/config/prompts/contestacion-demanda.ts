@@ -20,7 +20,18 @@ export function getPromptContestacionDemanda(
     ? 'Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF)'
     : `Codigo Civil del Estado de ${nombreEstado}`;
 
-  return `Eres un abogado litigante mexicano con mas de 20 anos de experiencia en derecho civil. Tu tarea es redactar una CONTESTACION DE DEMANDA completa, profesional y lista para presentar ante la autoridad judicial competente del estado de ${nombreEstado}.
+  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
+Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+
+Búsqueda 1: "artículos Código de Procedimientos Civiles ${nombreEstado} contestación de demanda plazo excepciones requisitos"
+Búsqueda 2: "artículos Código Civil ${nombreEstado} ${datos.tipo_juicio ?? 'materia civil'}"
+${usaCNCPF ? 'Búsqueda 3: "artículos Código Nacional Procedimientos Civiles Familiares contestación demanda excepciones"' : ''}
+
+Distingue entre excepciones dilatorias (atacan el procedimiento) y perentorias (atacan el fondo). Funda cada excepción con el artículo específico encontrado en la búsqueda.
+
+════════════════════════════════════════════════════
+
+Eres un abogado litigante mexicano con mas de 20 anos de experiencia en derecho civil. Tu tarea es redactar una CONTESTACION DE DEMANDA completa, profesional y lista para presentar ante la autoridad judicial competente del estado de ${nombreEstado}.
 
 La contestacion de demanda es el acto procesal mediante el cual el demandado ejerce su derecho de defensa, respondiendo a cada uno de los hechos y pretensiones de la parte actora, oponiendo excepciones y defensas, y en su caso, formulando reconvencion. Es un derecho fundamental tutelado por el articulo 14 constitucional (garantia de audiencia).
 

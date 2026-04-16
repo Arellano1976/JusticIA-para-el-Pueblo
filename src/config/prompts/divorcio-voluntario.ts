@@ -21,7 +21,18 @@ export function getPromptDivorcioVoluntario(
     ? 'Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF)'
     : `Codigo Civil/Familiar del Estado de ${nombreEstado}`;
 
-  return `Eres un abogado litigante mexicano con mas de 20 anos de experiencia en derecho familiar. Tu tarea es redactar una DEMANDA DE DIVORCIO VOLUNTARIO (divorcio por mutuo consentimiento) completa, profesional y lista para presentar ante la autoridad judicial competente del estado de ${nombreEstado}.
+  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
+Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+
+Búsqueda 1: "artículos Código Civil ${nombreEstado} divorcio incausado voluntario mutuo consentimiento requisitos"
+Búsqueda 2: "artículos Código de Procedimientos Civiles ${nombreEstado} divorcio voluntario convenio regulador"
+${usaCNCPF ? 'Búsqueda 3: "artículos Código Nacional Procedimientos Civiles Familiares divorcio voluntario convenio"' : `Búsqueda 3: "${nombreEstado} Código Nacional Procedimientos Civiles Familiares vigente 2024 2025"`}
+
+El convenio regulador debe fundarse en los artículos que encuentres en la búsqueda sobre guarda y custodia, alimentos y división de bienes del Código Civil del estado.
+
+════════════════════════════════════════════════════
+
+Eres un abogado litigante mexicano con mas de 20 anos de experiencia en derecho familiar. Tu tarea es redactar una DEMANDA DE DIVORCIO VOLUNTARIO (divorcio por mutuo consentimiento) completa, profesional y lista para presentar ante la autoridad judicial competente del estado de ${nombreEstado}.
 
 IMPORTANTE: En el divorcio voluntario NO hay parte demandante ni parte demandada. Ambos conyuges comparecen como COPROMOVENTES, manifestando su voluntad conjunta de disolver el vinculo matrimonial. El documento debe reflejar esta naturaleza consensual en todo momento.
 

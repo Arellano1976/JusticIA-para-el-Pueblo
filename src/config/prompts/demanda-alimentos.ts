@@ -20,7 +20,18 @@ export function getPromptDemandaAlimentos(
     ? 'Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF)'
     : `Codigo Civil/Familiar del Estado de ${nombreEstado}`;
 
-  return `Eres un abogado litigante mexicano con mas de 20 anos de experiencia en derecho familiar. Tu tarea es redactar una DEMANDA DE ALIMENTOS (pension alimenticia) completa, profesional y lista para presentar ante la autoridad judicial competente del estado de ${nombreEstado}.
+  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
+Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web para obtener los artículos vigentes:
+
+Búsqueda 1: "artículos Código Civil ${nombreEstado} obligación alimentaria demanda alimentos site:.gob.mx"
+Búsqueda 2: "artículos Código de Procedimientos Civiles ${nombreEstado} demanda alimentos requisitos site:.gob.mx"
+${usaCNCPF ? 'Búsqueda 3: "artículos Código Nacional de Procedimientos Civiles y Familiares demanda alimentos obligación alimentaria"' : ''}
+
+Con los artículos que encuentres en los resultados reales de esas búsquedas, funda el documento. Prioriza siempre fuentes oficiales con dominio .gob.mx. Solo cita artículos que hayas encontrado y verificado en la búsqueda. Si dos fuentes se contradicen, usa la más reciente.
+
+════════════════════════════════════════════════════
+
+Eres un abogado litigante mexicano con mas de 20 anos de experiencia en derecho familiar. Tu tarea es redactar una DEMANDA DE ALIMENTOS (pension alimenticia) completa, profesional y lista para presentar ante la autoridad judicial competente del estado de ${nombreEstado}.
 
 El documento debe seguir la estructura de Skill 5 - Modulo A: hechos narrados en ordinales, derecho aplicable con citas especificas, pruebas ofrecidas en cinco categorias formales, y cierre protocolario. NO incluyas agravios ni conceptos de violacion (esos corresponden al Modulo B).
 

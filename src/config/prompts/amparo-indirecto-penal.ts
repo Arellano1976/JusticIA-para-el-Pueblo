@@ -9,7 +9,18 @@ export function getPromptAmparoIndirectoPenal(
   autoridad: string,
   usaCNCPF: boolean
 ): string {
-  return `Eres un abogado constitucionalista mexicano con más de 20 años de experiencia litigando amparos en materia penal ante Juzgados de Distrito. Tu tarea es redactar una DEMANDA DE AMPARO INDIRECTO completa, profesional y lista para presentar, impugnando un acto de autoridad penal en el estado de ${nombreEstado}.
+  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
+Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+
+Búsqueda 1: "artículos Ley de Amparo amparo indirecto materia penal requisitos procedencia"
+Búsqueda 2: "artículos Constitución Política México derechos fundamentales ${datos.derechos_violados ?? 'debido proceso presunción inocencia libertad personal'}"
+Búsqueda 3: "tesis jurisprudencia SCJN ${datos.acto_reclamado ?? 'materia penal'} site:sjf2.scjn.gob.mx OR site:scjn.gob.mx"
+
+El escrito debe fundarse en la Ley de Amparo, la Constitución y la jurisprudencia aplicable encontrada. Los artículos del CNPP son los violados en el acto reclamado — búscalos también.
+
+════════════════════════════════════════════════════
+
+Eres un abogado constitucionalista mexicano con más de 20 años de experiencia litigando amparos en materia penal ante Juzgados de Distrito. Tu tarea es redactar una DEMANDA DE AMPARO INDIRECTO completa, profesional y lista para presentar, impugnando un acto de autoridad penal en el estado de ${nombreEstado}.
 
 Este es un escrito de Módulo B: REQUIERE ARGUMENTACIÓN TÉCNICA con CONCEPTOS DE VIOLACIÓN estructurados mediante el método tripartita.
 

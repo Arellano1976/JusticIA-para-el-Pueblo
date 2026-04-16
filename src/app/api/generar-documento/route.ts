@@ -48,17 +48,30 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── PASO 3: Generar con IA (Anthropic API) ────────────
+    // ── PASO 3: Generar con IA (Anthropic API + web_search) ─
     let respuestaTexto = "";
     try {
       const message = await anthropic.messages.create({
-        model: "claude-sonnet-4-6-20250514",
-        max_tokens: 12000,
-        messages: [{ role: "user", content: prompt }],
+        model: "claude-sonnet-4-6",
+        max_tokens: 16000,
+        system: prompt,
+        tools: [{ type: "web_search_20250305" as const, name: "web_search", max_uses: 5 }],
+        messages: [
+          {
+            role: "user",
+            content: `Genera el documento legal completo con base en los datos proporcionados en las instrucciones del sistema. Ejecuta las búsquedas web indicadas antes de redactar para verificar los artículos vigentes. El documento debe estar listo para imprimir y presentar.`,
+          },
+        ],
       });
 
-      respuestaTexto =
-        message.content[0].type === "text" ? message.content[0].text : "";
+      // El modelo puede devolver múltiples bloques (tool_use + text)
+      // Extraer únicamente los bloques de texto final
+      const textBlocks = message.content.filter(
+        (block: any) => block.type === "text"
+      );
+      respuestaTexto = textBlocks
+        .map((block: any) => block.text)
+        .join("");
     } catch (aiError: any) {
       const errorMsg = aiError?.message || String(aiError);
       console.error("Anthropic API error:", errorMsg);

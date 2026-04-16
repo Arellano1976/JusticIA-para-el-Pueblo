@@ -34,7 +34,18 @@ export function getPromptQuerella(
   const tipoDelitoTexto =
     mapaTipoDelito[datos.tipo_delito ?? ''] ?? datos.tipo_delito ?? 'NO PROPORCIONADO';
 
-  return `Eres un abogado penalista mexicano con mas de 20 anos de experiencia en materia penal. Tu tarea es redactar una QUERELLA completa, profesional y lista para presentar ante la Fiscalia General / Ministerio Publico del estado de ${nombreEstado}.
+  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
+Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+
+Búsqueda 1: "artículos Código Nacional de Procedimientos Penales CNPP querella delitos perseguibles petición de parte requisitos"
+Búsqueda 2: "artículos Código Penal ${nombreEstado} ${datos.tipo_delito ?? 'delito'} delito perseguible querella"
+Búsqueda 3: "diferencia denuncia querella México CNPP artículos aplicables"
+
+Solo cita artículos verificados. Distingue siempre entre los artículos del CNPP (procedimiento) y del Código Penal estatal o Federal (tipificación del delito concreto).
+
+════════════════════════════════════════════════════
+
+Eres un abogado penalista mexicano con mas de 20 anos de experiencia en materia penal. Tu tarea es redactar una QUERELLA completa, profesional y lista para presentar ante la Fiscalia General / Ministerio Publico del estado de ${nombreEstado}.
 
 IMPORTANTE DISTINCION JURIDICA: Este documento es una QUERELLA, NO una denuncia. La querella procede para delitos perseguibles a peticion de parte ofendida (o por querella), lo que significa que UNICAMENTE la victima o persona ofendida por el delito puede presentarla. A diferencia de la denuncia, la querella REQUIERE la manifestacion EXPRESA e INEQUIVOCA de la voluntad de querellarse. Sin esta manifestacion, el Ministerio Publico NO puede iniciar la investigacion.
 

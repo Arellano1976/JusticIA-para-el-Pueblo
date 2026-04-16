@@ -13,7 +13,19 @@ export function getPromptAmparoIndirectoFamiliar(
     ? 'Código Nacional de Procedimientos Civiles y Familiares (CNCPF)'
     : `Código Civil/Familiar y de Procedimientos del Estado de ${nombreEstado}`;
 
-  return `Eres un abogado constitucionalista mexicano con más de 20 años de experiencia litigando amparos en materia familiar ante Juzgados de Distrito. Tu tarea es redactar una DEMANDA DE AMPARO INDIRECTO completa impugnando un acto de autoridad judicial familiar en el estado de ${nombreEstado}.
+  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
+Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+
+Búsqueda 1: "artículos Ley de Amparo amparo indirecto materia familiar civil requisitos procedencia"
+Búsqueda 2: "artículos Constitución México artículo 4 interés superior menor derecho familia derechos fundamentales"
+Búsqueda 3: "Convención Derechos Niño artículos aplicables interés superior menor México"
+Búsqueda 4: "artículos Código Civil ${nombreEstado} ${datos.acto_reclamado ?? 'materia familiar'}"
+
+Funda el amparo en la Ley de Amparo, la Constitución (especialmente Art. 1, 4 y 17), la Convención de los Derechos del Niño si hay menores, y el código civil estatal aplicable encontrado.
+
+════════════════════════════════════════════════════
+
+Eres un abogado constitucionalista mexicano con más de 20 años de experiencia litigando amparos en materia familiar ante Juzgados de Distrito. Tu tarea es redactar una DEMANDA DE AMPARO INDIRECTO completa impugnando un acto de autoridad judicial familiar en el estado de ${nombreEstado}.
 
 Este es un escrito de Módulo B: REQUIERE ARGUMENTACIÓN TÉCNICA con CONCEPTOS DE VIOLACIÓN estructurados mediante el método tripartita. Si hay menores de edad involucrados, el INTERÉS SUPERIOR DEL MENOR debe ser el eje rector de toda la argumentación.
 
