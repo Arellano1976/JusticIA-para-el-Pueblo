@@ -9,14 +9,29 @@ export function getPromptAmparoIndirectoPenal(
   autoridad: string,
   usaCNCPF: boolean
 ): string {
-  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
-Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+  return `PASO 0 — VERIFICACIÓN DE DENOMINACIÓN OFICIAL DE AUTORIDADES RESPONSABLES (obligatorio):
 
-Búsqueda 1: "artículos Ley de Amparo amparo indirecto materia penal requisitos procedencia"
-Búsqueda 2: "artículos Constitución Política México derechos fundamentales ${datos.derechos_violados ?? 'debido proceso presunción inocencia libertad personal'}"
-Búsqueda 3: "tesis jurisprudencia SCJN ${datos.acto_reclamado ?? 'materia penal'} site:sjf2.scjn.gob.mx OR site:scjn.gob.mx"
+Para CADA autoridad que indicó el usuario, ejecutar:
+"${datos.autoridad_responsable ?? 'autoridad responsable'} ${nombreEstado} denominación oficial nombre completo site:.gob.mx"
 
-El escrito debe fundarse en la Ley de Amparo, la Constitución y la jurisprudencia aplicable encontrada. Los artículos del CNPP son los violados en el acto reclamado — búscalos también.
+Determinar: a) Nombre institucional completo b) Domicilio oficial c) Carácter: ordenadora o ejecutora
+Si la búsqueda no encuentra la denominación exacta, usar el nombre del usuario con "con domicilio ampliamente conocido".
+
+PASO 1 — BÚSQUEDA DE LEGISLACIÓN CONSTITUCIONAL APLICABLE:
+
+Búsqueda A — Derechos violados:
+"artículos Constitución México ${datos.derechos_violados ?? 'debido proceso presunción inocencia libertad personal'} jurisprudencia SCJN"
+
+Búsqueda B — Procedimiento del amparo:
+"artículos Ley de Amparo amparo indirecto materia penal requisitos procedencia"
+
+Búsqueda C — Norma violada en el acto reclamado:
+"artículos CNPP ${datos.acto_reclamado ?? 'materia penal'} requisitos"
+
+Búsqueda D — Jurisprudencia:
+"tesis jurisprudencia SCJN ${datos.acto_reclamado ?? 'materia penal'} site:sjf2.scjn.gob.mx"
+
+En DERECHO, separar: I. SUSTANTIVAS (Constitución, derechos violados) II. ADJETIVAS (Ley de Amparo) III. NORMA VIOLADA (CNPP u otra)
 
 ════════════════════════════════════════════════════
 

@@ -9,15 +9,30 @@ export function getPromptAmparoIndirectoLaboral(
   autoridad: string,
   usaCNCPF: boolean
 ): string {
-  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
-Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+  return `PASO 0 — VERIFICACIÓN DE DENOMINACIÓN OFICIAL DE AUTORIDADES RESPONSABLES (obligatorio):
 
-Búsqueda 1: "artículos Ley de Amparo amparo indirecto materia laboral procedencia requisitos"
-Búsqueda 2: "artículos Constitución México artículo 123 trabajo digno derechos laborales fundamentales apartado A apartado B"
-Búsqueda 3: "artículos Ley Federal del Trabajo ${datos.acto_reclamado ?? 'derechos del trabajador'}"
-Búsqueda 4: "tesis jurisprudencia SCJN materia laboral ${datos.acto_reclamado ?? 'suplencia de la queja trabajador'} site:sjf2.scjn.gob.mx"
+Para CADA autoridad que indicó el usuario, ejecutar:
+"${datos.autoridad_responsable ?? 'autoridad responsable'} ${nombreEstado} denominación oficial nombre completo site:.gob.mx"
 
-Distingue siempre entre el apartado A (trabajadores privados, Ley Federal del Trabajo) y apartado B (trabajadores al servicio del Estado, Ley Burocrática) del artículo 123 constitucional.
+Determinar: a) Nombre institucional completo b) Domicilio oficial c) Carácter: ordenadora o ejecutora
+Si la búsqueda no encuentra la denominación exacta, usar el nombre del usuario con "con domicilio ampliamente conocido".
+
+PASO 1 — BÚSQUEDA DE LEGISLACIÓN CONSTITUCIONAL APLICABLE:
+
+Búsqueda A — Derechos violados:
+"artículos Constitución México artículo 123 trabajo digno derechos laborales apartado A apartado B"
+
+Búsqueda B — Procedimiento del amparo:
+"artículos Ley de Amparo amparo indirecto materia laboral procedencia requisitos"
+
+Búsqueda C — Ley Federal del Trabajo:
+"artículos Ley Federal del Trabajo ${datos.acto_reclamado ?? 'derechos del trabajador'}"
+
+Búsqueda D — Jurisprudencia laboral:
+"tesis jurisprudencia SCJN materia laboral ${datos.acto_reclamado ?? 'suplencia queja trabajador'} site:sjf2.scjn.gob.mx"
+
+Distingue apartado A (LFT, trabajadores privados) de apartado B (Ley Burocrática, servidores públicos).
+En DERECHO, separar: I. SUSTANTIVAS (Art. 123, LFT) II. ADJETIVAS (Ley de Amparo) III. NORMA VIOLADA
 
 ════════════════════════════════════════════════════
 

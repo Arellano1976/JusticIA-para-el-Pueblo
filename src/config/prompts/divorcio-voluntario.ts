@@ -21,14 +21,26 @@ export function getPromptDivorcioVoluntario(
     ? 'Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF)'
     : `Codigo Civil/Familiar del Estado de ${nombreEstado}`;
 
-  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
-Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+  return `PASO 0 — BÚSQUEDA DEL NOMBRE CORRECTO DEL JUZGADO (obligatorio):
+Ejecutar: "Juzgado competente divorcio voluntario ${datos.domicilio_conyugal ?? nombreEstado} ${nombreEstado} denominación oficial 2024 2025 site:.gob.mx"
 
-Búsqueda 1: "artículos Código Civil ${nombreEstado} divorcio incausado voluntario mutuo consentimiento requisitos"
-Búsqueda 2: "artículos Código de Procedimientos Civiles ${nombreEstado} divorcio voluntario convenio regulador"
-${usaCNCPF ? 'Búsqueda 3: "artículos Código Nacional Procedimientos Civiles Familiares divorcio voluntario convenio"' : `Búsqueda 3: "${nombreEstado} Código Nacional Procedimientos Civiles Familiares vigente 2024 2025"`}
+Si no da resultados: "Poder Judicial ${nombreEstado} juzgado familiar civil nombre oficial"
 
-El convenio regulador debe fundarse en los artículos que encuentres en la búsqueda sobre guarda y custodia, alimentos y división de bienes del Código Civil del estado.
+Determinar: a) ¿Juzgado Familiar? b) ¿Solo Juzgado Civil? c) ¿CNCPF adoptado?
+Formato: C. JUEZ [NOMBRE OFICIAL COMPLETO] / DEL [MUNICIPIO], [ESTADO]. / P R E S E N T E
+
+PASO 1 — BÚSQUEDA DE LEGISLACIÓN APLICABLE:
+
+Búsqueda A — Norma sustantiva:
+"artículos Código Civil ${nombreEstado} divorcio incausado voluntario mutuo consentimiento requisitos vigente"
+
+Búsqueda B — Norma adjetiva:
+${usaCNCPF ? '"artículos CNCPF divorcio voluntario convenio regulador procedimiento"' : `"artículos Código Procedimientos Civiles ${nombreEstado} divorcio voluntario convenio regulador"`}
+
+Búsqueda C — Convenio regulador:
+"artículos Código Civil ${nombreEstado} guarda custodia alimentos división bienes convenio divorcio"
+
+En DERECHO, separar: I. SUSTANTIVAS (Código Civil) II. ADJETIVAS (CPC o CNCPF)
 
 ════════════════════════════════════════════════════
 

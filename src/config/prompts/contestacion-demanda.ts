@@ -20,14 +20,17 @@ export function getPromptContestacionDemanda(
     ? 'Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF)'
     : `Codigo Civil del Estado de ${nombreEstado}`;
 
-  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
-Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+  return `PASO 1 — BÚSQUEDA DE LEGISLACIÓN CIVIL APLICABLE:
 
-Búsqueda 1: "artículos Código de Procedimientos Civiles ${nombreEstado} contestación de demanda plazo excepciones requisitos"
-Búsqueda 2: "artículos Código Civil ${nombreEstado} ${datos.tipo_juicio ?? 'materia civil'}"
-${usaCNCPF ? 'Búsqueda 3: "artículos Código Nacional Procedimientos Civiles Familiares contestación demanda excepciones"' : ''}
+Búsqueda A — Norma sustantiva:
+"artículos Código Civil ${nombreEstado} ${datos.tipo_juicio ?? 'materia civil'} vigente"
 
-Distingue entre excepciones dilatorias (atacan el procedimiento) y perentorias (atacan el fondo). Funda cada excepción con el artículo específico encontrado en la búsqueda.
+Búsqueda B — Norma adjetiva:
+Primero verificar: "${nombreEstado} Código Nacional Procedimientos Civiles Familiares vigente adoptado 2024 2025"
+${usaCNCPF ? '"artículos CNCPF contestación demanda excepciones plazo requisitos"' : `"artículos Código Procedimientos Civiles ${nombreEstado} contestación demanda excepciones plazo requisitos"`}
+
+En DERECHO, separar: I. SUSTANTIVAS (Código Civil) II. ADJETIVAS (CPC o CNCPF)
+Distingue excepciones dilatorias (procedimiento) de perentorias (fondo).
 
 ════════════════════════════════════════════════════
 

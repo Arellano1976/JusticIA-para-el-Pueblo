@@ -34,14 +34,32 @@ export function getPromptQuerella(
   const tipoDelitoTexto =
     mapaTipoDelito[datos.tipo_delito ?? ''] ?? datos.tipo_delito ?? 'NO PROPORCIONADO';
 
-  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
-Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+  return `PASO 0 — IDENTIFICACIÓN DE LA AUTORIDAD RECEPTORA (obligatorio):
 
-Búsqueda 1: "artículos Código Nacional de Procedimientos Penales CNPP querella delitos perseguibles petición de parte requisitos"
-Búsqueda 2: "artículos Código Penal ${nombreEstado} ${datos.tipo_delito ?? 'delito'} delito perseguible querella"
-Búsqueda 3: "diferencia denuncia querella México CNPP artículos aplicables"
+REGLA POR DEFECTO — TODAS LAS QUERELLAS:
+Ejecutar: "Fiscalía General del Estado de ${nombreEstado} denominación oficial nombre completo site:.gob.mx"
 
-Solo cita artículos verificados. Distingue siempre entre los artículos del CNPP (procedimiento) y del Código Penal estatal o Federal (tipificación del delito concreto).
+Formato:
+C. FISCAL GENERAL DEL ESTADO DE ${nombreEstado.toUpperCase()}
+[NOMBRE OFICIAL COMPLETO DE LA BÚSQUEDA]
+P R E S E N T E
+
+EXCEPCIÓN — DELITOS FUERO FEDERAL:
+Ejecutar: "FGR Fiscalía General República ${nombreEstado} oficina delegación site:fgr.org.mx"
+Dirigir a: C. FISCAL GENERAL DE LA REPÚBLICA / P R E S E N T E
+
+PASO 1 — BÚSQUEDA DE LEGISLACIÓN PENAL APLICABLE:
+
+Búsqueda A — Norma sustantiva:
+"artículos Código Penal ${nombreEstado} ${datos.tipo_delito ?? 'delito'} delito perseguible querella"
+
+Búsqueda B — Norma adjetiva:
+"artículos CNPP Código Nacional Procedimientos Penales querella delitos perseguibles petición de parte requisitos"
+
+Búsqueda C — Distinción denuncia/querella:
+"diferencia denuncia querella México CNPP artículos aplicables"
+
+En DERECHO, separar: I. SUSTANTIVAS (Código Penal) II. ADJETIVAS (CNPP)
 
 ════════════════════════════════════════════════════
 

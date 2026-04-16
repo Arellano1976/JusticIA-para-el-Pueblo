@@ -13,15 +13,29 @@ export function getPromptAmparoIndirectoFamiliar(
     ? 'Código Nacional de Procedimientos Civiles y Familiares (CNCPF)'
     : `Código Civil/Familiar y de Procedimientos del Estado de ${nombreEstado}`;
 
-  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
-Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+  return `PASO 0 — VERIFICACIÓN DE DENOMINACIÓN OFICIAL DE AUTORIDADES RESPONSABLES (obligatorio):
 
-Búsqueda 1: "artículos Ley de Amparo amparo indirecto materia familiar civil requisitos procedencia"
-Búsqueda 2: "artículos Constitución México artículo 4 interés superior menor derecho familia derechos fundamentales"
-Búsqueda 3: "Convención Derechos Niño artículos aplicables interés superior menor México"
-Búsqueda 4: "artículos Código Civil ${nombreEstado} ${datos.acto_reclamado ?? 'materia familiar'}"
+Para CADA autoridad que indicó el usuario, ejecutar:
+"${datos.autoridad_responsable ?? 'autoridad responsable'} ${nombreEstado} denominación oficial nombre completo site:.gob.mx"
 
-Funda el amparo en la Ley de Amparo, la Constitución (especialmente Art. 1, 4 y 17), la Convención de los Derechos del Niño si hay menores, y el código civil estatal aplicable encontrado.
+Determinar: a) Nombre institucional completo b) Domicilio oficial c) Carácter: ordenadora o ejecutora
+Si la búsqueda no encuentra la denominación exacta, usar el nombre del usuario con "con domicilio ampliamente conocido".
+
+PASO 1 — BÚSQUEDA DE LEGISLACIÓN CONSTITUCIONAL APLICABLE:
+
+Búsqueda A — Derechos violados:
+"artículos Constitución México artículo 4 interés superior menor derecho familia derechos fundamentales"
+
+Búsqueda B — Procedimiento del amparo:
+"artículos Ley de Amparo amparo indirecto materia familiar civil requisitos procedencia"
+
+Búsqueda C — Convención Derechos del Niño:
+"Convención Derechos Niño artículos aplicables interés superior menor México"
+
+Búsqueda D — Norma violada:
+"artículos Código Civil ${nombreEstado} ${datos.acto_reclamado ?? 'materia familiar'}"
+
+En DERECHO, separar: I. SUSTANTIVAS (Constitución Art. 4, CDN) II. ADJETIVAS (Ley de Amparo) III. NORMA VIOLADA (Código Civil estatal)
 
 ════════════════════════════════════════════════════
 

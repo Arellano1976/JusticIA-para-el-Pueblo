@@ -20,14 +20,35 @@ export function getPromptDemandaAlimentos(
     ? 'Codigo Nacional de Procedimientos Civiles y Familiares (CNCPF)'
     : `Codigo Civil/Familiar del Estado de ${nombreEstado}`;
 
-  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
-Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web para obtener los artículos vigentes:
+  return `PASO 0 — BÚSQUEDA DEL NOMBRE CORRECTO DEL JUZGADO (obligatorio):
+Antes de redactar cualquier parte del documento, ejecuta esta búsqueda:
 
-Búsqueda 1: "artículos Código Civil ${nombreEstado} obligación alimentaria demanda alimentos site:.gob.mx"
-Búsqueda 2: "artículos Código de Procedimientos Civiles ${nombreEstado} demanda alimentos requisitos site:.gob.mx"
-${usaCNCPF ? 'Búsqueda 3: "artículos Código Nacional de Procedimientos Civiles y Familiares demanda alimentos obligación alimentaria"' : ''}
+"Juzgado competente demanda de alimentos ${datos.domicilio_promovente ?? nombreEstado} ${nombreEstado} denominación oficial 2024 2025 site:.gob.mx"
 
-Con los artículos que encuentres en los resultados reales de esas búsquedas, funda el documento. Prioriza siempre fuentes oficiales con dominio .gob.mx. Solo cita artículos que hayas encontrado y verificado en la búsqueda. Si dos fuentes se contradicen, usa la más reciente.
+Si no da resultados, ejecutar:
+"Poder Judicial ${nombreEstado} juzgado familiar civil nombre oficial"
+
+Con el resultado, determinar:
+a) ¿El municipio tiene Juzgado de lo Familiar? → Usar ese
+b) ¿No tiene Juzgado Familiar pero sí Juzgado Civil? → Usar ese
+c) ¿El estado adoptó el CNCPF? → Usar 'Juzgado de Proceso Oral Familiar' con la denominación oficial
+
+Usa el nombre completo y oficial encontrado. NUNCA uses un nombre genérico.
+Formato: C. JUEZ [NOMBRE OFICIAL COMPLETO] / DEL [MUNICIPIO], [ESTADO]. / P R E S E N T E
+
+PASO 1 — BÚSQUEDA DE LEGISLACIÓN APLICABLE AL ESTADO:
+
+Búsqueda A — Norma sustantiva:
+"artículos Código Civil ${nombreEstado} obligación alimentaria demanda alimentos vigente"
+
+Búsqueda B — Norma adjetiva:
+Primero verificar: "${nombreEstado} Código Nacional Procedimientos Civiles Familiares vigente adoptado 2024 2025"
+${usaCNCPF ? 'El estado adoptó el CNCPF. Buscar: "artículos CNCPF demanda alimentos procedimiento requisitos"' : `El estado NO ha adoptado el CNCPF. Buscar: "artículos Código Procedimientos Civiles ${nombreEstado} demanda alimentos requisitos"`}
+
+En la sección DERECHO del documento, SIEMPRE separar:
+I. NORMAS SUSTANTIVAS APLICABLES (Código Civil/Familiar — regulan el fondo)
+II. NORMAS ADJETIVAS APLICABLES (Código de Procedimientos o CNCPF — regulan la forma)
+NUNCA mezclar sustantivas y adjetivas. NUNCA citar artículos no verificados en la búsqueda.
 
 ════════════════════════════════════════════════════
 

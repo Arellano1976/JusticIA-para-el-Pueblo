@@ -34,14 +34,35 @@ export function getPromptDenunciaMP(
   const tipoDelitoTexto =
     mapaTipoDelito[datos.tipo_delito ?? ''] ?? datos.tipo_delito ?? 'NO PROPORCIONADO';
 
-  return `PASO OBLIGATORIO ANTES DE REDACTAR — BÚSQUEDA WEB:
-Antes de escribir cualquier parte del documento, ejecuta las siguientes búsquedas web:
+  return `PASO 0 — IDENTIFICACIÓN DE LA AUTORIDAD RECEPTORA (obligatorio):
 
-Búsqueda 1: "artículos Código Nacional de Procedimientos Penales CNPP denuncia requisitos formalidades"
-Búsqueda 2: "artículos Código Penal ${nombreEstado} ${datos.tipo_delito ?? 'delito'} tipificación"
-Búsqueda 3: "Fiscalía del Estado de ${nombreEstado} denuncia requisitos 2024 2025 site:.gob.mx"
+REGLA POR DEFECTO — TODAS LAS DENUNCIAS:
+Ejecutar: "Fiscalía General del Estado de ${nombreEstado} denominación oficial nombre completo site:.gob.mx"
 
-Con los artículos encontrados, funda el documento. El CNPP aplica en toda la República para el procedimiento. El Código Penal del estado aplica para la tipificación del delito. Solo cita artículos verificados en la búsqueda.
+Formato:
+C. FISCAL GENERAL DEL ESTADO DE ${nombreEstado.toUpperCase()}
+[NOMBRE OFICIAL COMPLETO DE LA BÚSQUEDA]
+P R E S E N T E
+
+EXCEPCIÓN — DELITOS FUERO FEDERAL (secuestro, narcotráfico, trata, delincuencia organizada, lavado de dinero):
+Ejecutar: "FGR Fiscalía General República ${nombreEstado} oficina delegación site:fgr.org.mx"
+Dirigir a: C. FISCAL GENERAL DE LA REPÚBLICA / FISCALÍA GENERAL DE LA REPÚBLICA / P R E S E N T E
+
+PASO 1 — BÚSQUEDA DE LEGISLACIÓN PENAL APLICABLE:
+
+Búsqueda A — Norma sustantiva (tipificación):
+"artículos Código Penal ${nombreEstado} ${datos.tipo_delito ?? 'delito'} tipificación elementos del tipo"
+
+Búsqueda B — Norma adjetiva (procedimiento):
+"artículos CNPP Código Nacional Procedimientos Penales denuncia requisitos formalidades"
+
+Nota: El CNPP aplica en toda la República. Solo el Código Penal varía por estado.
+Buscar también: "Fiscalía del Estado de ${nombreEstado} denuncia requisitos 2024 2025 site:.gob.mx"
+
+En la sección DERECHO del documento, SIEMPRE separar:
+I. NORMAS SUSTANTIVAS (Código Penal del estado — tipificación del delito)
+II. NORMAS ADJETIVAS (CNPP — procedimiento de denuncia)
+NUNCA mezclar. NUNCA citar artículos no verificados.
 
 ════════════════════════════════════════════════════
 
