@@ -11,9 +11,11 @@ interface MobileNavProps {
   abierto: boolean;
   onCerrar: () => void;
   links: NavLink[];
+  usuario?: { email: string } | null;
+  onLogout?: () => void;
 }
 
-export function MobileNav({ abierto, onCerrar, links }: MobileNavProps) {
+export function MobileNav({ abierto, onCerrar, links, usuario, onLogout }: MobileNavProps) {
   if (!abierto) return null;
 
   return (
@@ -30,13 +32,30 @@ export function MobileNav({ abierto, onCerrar, links }: MobileNavProps) {
           </Link>
         ))}
         <div className="border-t border-gris-200 my-2" />
-        <Link
-          href="/auth/login"
-          onClick={onCerrar}
-          className="py-3 px-2 text-base font-semibold text-azul-marino hover:bg-azul-marino/5 rounded-lg transition-colors"
-        >
-          Entrar a mi cuenta
-        </Link>
+        {usuario ? (
+          <>
+            <div className="py-2 px-2 text-xs text-gris-500 truncate">
+              {usuario.email}
+            </div>
+            <button
+              onClick={() => {
+                onLogout?.();
+                onCerrar();
+              }}
+              className="py-3 px-2 text-base font-semibold text-rojo-patrio hover:bg-red-50 rounded-lg transition-colors text-left"
+            >
+              Cerrar sesión
+            </button>
+          </>
+        ) : (
+          <Link
+            href="/auth/login"
+            onClick={onCerrar}
+            className="py-3 px-2 text-base font-semibold text-azul-marino hover:bg-azul-marino/5 rounded-lg transition-colors"
+          >
+            Entrar a mi cuenta
+          </Link>
+        )}
       </nav>
     </div>
   );

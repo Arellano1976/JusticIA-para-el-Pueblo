@@ -44,6 +44,7 @@ function FormularioContent() {
   const router = useRouter();
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const estado = searchParams.get("estado") || "";
+  const municipio = searchParams.get("municipio") || "";
   const [cargando, setCargando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
 
@@ -76,7 +77,8 @@ function FormularioContent() {
         body: JSON.stringify({
           tipoEscrito: tipo,
           estadoRepublica: estado,
-          datosFormulario: datos,
+          municipio,
+          datosFormulario: { ...datos, municipio },
         }),
       });
 
