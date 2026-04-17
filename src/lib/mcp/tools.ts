@@ -130,7 +130,7 @@ export async function callMCPTool(
     case "listar_tipos_escritos": {
       const lista = ESCRITOS.map((e) => {
         const precio = getPrecio(e.id) / 100;
-        return `• **${e.titulo}** (${e.id}) — $${precio} MXN`;
+        return `• **${e.nombre}** (${e.id}) — $${precio} MXN`;
       }).join("\n");
       return ok(`📄 Documentos legales disponibles en JusticIA para el Pueblo:\n\n${lista}\n\nPara generar un documento usa la herramienta \`generar_documento\`.`);
     }
