@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe/client";
-import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSession } from "@/lib/auth/session";
+import { isAdmin } from "@/config/admin";
 
 export async function POST(request: NextRequest) {
   try {
-    const { documentoId } = await request.json();
+    const { documentoId, codigoPromo } = await request.json();
 
     if (!documentoId) {
       return NextResponse.json(
@@ -13,12 +15,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const session = await getSession();
 
-    if (!user) {
+    if (!session) {
       return NextResponse.json(
         { error: "Necesitas iniciar sesión." },
         { status: 401 }
@@ -26,11 +25,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Get the document to know the price
-    const { data: documento } = await supabase
+    const { data: documento } = await supabaseAdmin
       .from("documentos")
       .select("id, tipo_escrito, precio_cobrado, estado")
       .eq("id", documentoId)
-      .eq("usuario_id", user.id)
+      .eq("usuario_id", session.userId)
       .single();
 
     if (!documento) {
@@ -40,6 +39,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Admin users: skip Stripe, mark document as paid directly
+    if (isAdmin(session.email)) {
+      await supabaseAdmin
+        .from("documentos")
+        .update({ estado: "pagado", precio_cobrado: 0 })
+        .eq("id", documentoId);
+
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      return NextResponse.json({
+        url: `${appUrl}/pago/exito?documento_id=${documentoId}&admin=true`,
+      });
+    }
+
     if (documento.estado === "pagado" || documento.estado === "descargado") {
       return NextResponse.json(
         { error: "Este documento ya fue pagado." },
@@ -47,16 +59,122 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const precioBase = documento.precio_cobrado || 24900;
+    let precioFinal = precioBase;
+    let codigoPromoData: { id: string; descuento_porcentaje: number } | null = null;
+
+    // Validate and apply promo code if provided
+    if (codigoPromo) {
+      const { data: codigo } = await supabaseAdmin
+        .from("codigos_promocion")
+        .select("*")
+        .eq("codigo", codigoPromo.toUpperCase().trim())
+        .single();
+
+      if (!codigo || !codigo.activo) {
+        return NextResponse.json(
+          { error: "Código promocional no válido." },
+          { status: 400 }
+        );
+      }
+
+      if (codigo.expires_at && new Date(codigo.expires_at) < new Date()) {
+        return NextResponse.json(
+          { error: "El código promocional ha expirado." },
+          { status: 400 }
+        );
+      }
+
+      if (codigo.max_usos !== null && codigo.usos_actuales >= codigo.max_usos) {
+        return NextResponse.json(
+          { error: "El código ha alcanzado su límite de usos." },
+          { status: 400 }
+        );
+      }
+
+      const { data: usoExistente } = await supabaseAdmin
+        .from("usos_codigo")
+        .select("id")
+        .eq("codigo_id", codigo.id)
+        .eq("usuario_id", session.userId)
+        .limit(1);
+
+      if (usoExistente && usoExistente.length > 0) {
+        return NextResponse.json(
+          { error: "Ya has usado este código." },
+          { status: 400 }
+        );
+      }
+
+      if (codigo.solo_primer_documento) {
+        const { data: documentosPagados } = await supabaseAdmin
+          .from("documentos")
+          .select("id")
+          .eq("usuario_id", session.userId)
+          .in("estado", ["pagado", "descargado"])
+          .limit(1);
+
+        if (documentosPagados && documentosPagados.length > 0) {
+          return NextResponse.json(
+            { error: "Este código solo es válido para tu primer documento." },
+            { status: 400 }
+          );
+        }
+      }
+
+      // Apply discount
+      precioFinal = Math.round(precioBase * (1 - codigo.descuento_porcentaje / 100));
+      codigoPromoData = { id: codigo.id, descuento_porcentaje: codigo.descuento_porcentaje };
+
+      // Record the usage and increment counter
+      await supabaseAdmin.from("usos_codigo").insert({
+        codigo_id: codigo.id,
+        usuario_id: session.userId,
+        documento_id: documentoId,
+        descuento_aplicado: codigo.descuento_porcentaje,
+      });
+
+      await supabaseAdmin
+        .from("codigos_promocion")
+        .update({ usos_actuales: codigo.usos_actuales + 1 })
+        .eq("id", codigo.id);
+    }
+
     const nombresEscritos: Record<string, string> = {
       demanda_alimentos: "Demanda de pensión alimenticia",
       denuncia_mp: "Denuncia ante Ministerio Público",
       divorcio_voluntario: "Divorcio voluntario",
+      querella: "Querella penal",
+      contestacion_demanda: "Contestación de demanda civil",
+      amparo_indirecto_penal: "Amparo indirecto (penal)",
+      amparo_indirecto_familiar: "Amparo indirecto (familiar)",
+      amparo_indirecto_laboral: "Amparo indirecto (laboral)",
     };
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
+    // If price is 0 after discount, skip Stripe and mark as paid directly
+    if (precioFinal <= 0) {
+      await supabaseAdmin
+        .from("documentos")
+        .update({ estado: "pagado" })
+        .eq("id", documentoId);
+
+      await supabaseAdmin.from("pagos").insert({
+        documento_id: documentoId,
+        usuario_id: session.userId,
+        monto: 0,
+        estado: "completado",
+        stripe_session: `promo_${codigoPromoData?.id || "free"}`,
+      });
+
+      return NextResponse.json({
+        url: `${appUrl}/pago/exito?documento_id=${documentoId}&session_id=promo_gratis`,
+      });
+    }
+
     // Create Stripe Checkout Session
-    const session = await stripe.checkout.sessions.create({
+    const checkoutSession = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       currency: "mxn",
       line_items: [
@@ -67,10 +185,11 @@ export async function POST(request: NextRequest) {
               name:
                 nombresEscritos[documento.tipo_escrito] ||
                 "Documento legal",
-              description:
-                "Documento legal completo en formato Word y PDF, sin marca de agua.",
+              description: codigoPromoData
+                ? `Documento legal completo (${codigoPromoData.descuento_porcentaje}% de descuento aplicado)`
+                : "Documento legal completo en formato Word y PDF, sin marca de agua.",
             },
-            unit_amount: documento.precio_cobrado || 24900,
+            unit_amount: precioFinal,
           },
           quantity: 1,
         },
@@ -80,25 +199,27 @@ export async function POST(request: NextRequest) {
       cancel_url: `${appUrl}/pago/${documentoId}`,
       metadata: {
         documento_id: documentoId,
-        usuario_id: user.id,
+        usuario_id: session.userId,
+        ...(codigoPromoData ? { codigo_promo_id: codigoPromoData.id } : {}),
       },
-      customer_email: user.email,
+      customer_email: session.email,
     });
 
     // Save payment record
-    await supabase.from("pagos").insert({
+    await supabaseAdmin.from("pagos").insert({
       documento_id: documentoId,
-      usuario_id: user.id,
-      monto: documento.precio_cobrado || 24900,
+      usuario_id: session.userId,
+      monto: precioFinal,
       estado: "pendiente",
-      stripe_session: session.id,
+      stripe_session: checkoutSession.id,
     });
 
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ url: checkoutSession.url });
   } catch (error) {
-    console.error("Error creating checkout session:", error);
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error("Error creating checkout session:", msg, error);
     return NextResponse.json(
-      { error: "Error al crear la sesión de pago." },
+      { error: "Error al crear la sesión de pago.", detalle: msg },
       { status: 500 }
     );
   }
