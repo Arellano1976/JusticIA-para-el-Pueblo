@@ -1,20 +1,60 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BrandName } from "@/components/BrandName";
 import { MobileNav } from "./MobileNav";
+
+interface UsuarioInfo {
+  nombre: string;
+  planNombre: string;
+}
 
 const navLinks = [
   { href: "/", label: "Inicio" },
   { href: "/aprende", label: "Aprende" },
-  { href: "/revision-abogado", label: "Revisión por Abogado" },
+  { href: "/revision-abogado", label: "Revisión por Abogado", badge: "Próximamente" },
   { href: "/abogados", label: "Plan Abogados" },
   { href: "/mis-documentos", label: "Mis documentos" },
+  { href: "/cuenta", label: "Mi cuenta" },
+  { href: "/contacto", label: "Contacto" },
 ];
 
 export function Header() {
+  const router = useRouter();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [usuario, setUsuario] = useState<UsuarioInfo | null>(null);
+
+  useEffect(() => {
+    async function cargarUsuario() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.usuario) {
+            setUsuario({
+              nombre: data.usuario.nombre,
+              planNombre: data.usuario.planNombre,
+            });
+          }
+        }
+      } catch {
+        // Not logged in
+      }
+    }
+    cargarUsuario();
+  }, []);
+
+  async function handleLogout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // ignore
+    }
+    setUsuario(null);
+    window.location.href = "/";
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gris-200">
@@ -30,58 +70,76 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-gris-600 hover:text-azul-marino transition-colors"
+                className="text-sm font-medium text-gris-600 hover:text-azul-marino transition-colors flex items-center gap-1.5"
               >
                 {link.label}
+                {"badge" in link && link.badge && (
+                  <span className="text-[10px] font-semibold bg-dorado/15 text-dorado px-1.5 py-0.5 rounded-full leading-none">
+                    {link.badge}
+                  </span>
+                )}
               </Link>
             ))}
-            <Link
-              href="/auth/login"
-              className="text-sm font-medium text-white bg-azul-marino px-4 py-2 rounded-xl hover:bg-azul-marino/90 transition-colors"
-            >
-              Entrar
-            </Link>
+
+            {usuario ? (
+              <div className="flex items-center gap-3 ml-2">
+                <div className="text-right">
+                  <p className="text-sm font-semibold text-azul-marino leading-tight">
+                    {usuario.nombre}
+                  </p>
+                  <p className="text-[10px] text-gris-500 leading-tight">
+                    {usuario.planNombre}
+                  </p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="text-xs font-medium text-rojo-patrio bg-rojo-patrio/10 px-3 py-1.5 rounded-lg hover:bg-rojo-patrio/20 transition-colors"
+                  title="Cerrar sesión"
+                >
+                  Salir
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/auth/login"
+                className="text-sm font-medium text-white bg-azul-marino px-4 py-2 rounded-xl hover:bg-azul-marino/90 transition-colors"
+              >
+                Entrar
+              </Link>
+            )}
           </nav>
 
           {/* Mobile menu button */}
-          <button
-            onClick={() => setMenuAbierto(!menuAbierto)}
-            className="md:hidden p-2 rounded-lg hover:bg-gris-100 transition-colors"
-            aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
-          >
-            {menuAbierto ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
+          <div className="md:hidden flex items-center gap-2">
+            {usuario && (
+              <div className="text-right mr-1">
+                <p className="text-xs font-semibold text-azul-marino leading-tight">
+                  {usuario.nombre.split(" ")[0]}
+                </p>
+                <p className="text-[9px] text-gris-500 leading-tight">
+                  {usuario.planNombre}
+                </p>
+              </div>
             )}
-          </button>
+            <button
+              onClick={() => setMenuAbierto(!menuAbierto)}
+              className="p-2 rounded-lg hover:bg-gris-100 transition-colors"
+              aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
+            >
+              {menuAbierto ? (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -89,6 +147,8 @@ export function Header() {
         abierto={menuAbierto}
         onCerrar={() => setMenuAbierto(false)}
         links={navLinks}
+        usuario={usuario}
+        onLogout={handleLogout}
       />
     </header>
   );

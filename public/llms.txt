@@ -1,0 +1,87 @@
+# JusticIA para el Pueblo
+
+## ¿Qué es este sitio?
+
+JusticIA para el Pueblo es una plataforma mexicana de acceso a la justicia que permite a personas sin recursos económicos generar documentos legales profesionales (demandas, denuncias, escritos) mediante inteligencia artificial, a un costo accesible.
+
+## Servicios disponibles
+
+Los usuarios pueden solicitar la generación de los siguientes tipos de escritos jurídicos:
+
+- **Demanda de pensión alimenticia** — Para exigir alimentos para hijos menores ante el juzgado de familia correspondiente al estado de la República.
+- **Denuncia ante el Ministerio Público** — Para presentar una denuncia penal por delitos como robo, fraude, lesiones, violencia familiar, entre otros.
+- **Divorcio voluntario** — Para tramitar el divorcio de mutuo acuerdo cuando ambas partes están conformes.
+
+Cada documento se genera con fundamento en la legislación del estado de México que el usuario seleccione, adaptándose a la autoridad competente, el distrito judicial y la normatividad local aplicable.
+
+## API MCP (Model Context Protocol)
+
+Este sitio expone una API MCP sobre JSON-RPC 2.0 para que agentes de inteligencia artificial puedan interactuar con el servicio en nombre de sus usuarios.
+
+### Endpoint
+
+```
+POST https://www.justiciaparaelpueblo.com/api/mcp
+Content-Type: application/json
+Authorization: Bearer <api_key>
+```
+
+### Herramientas disponibles
+
+| Herramienta | Descripción | Requiere auth |
+|---|---|---|
+| `listar_tipos_escritos` | Lista los tipos de documento disponibles con precios | No |
+| `generar_documento` | Genera un documento jurídico con los datos del usuario | Sí |
+| `obtener_estado_documento` | Consulta el estado de un documento (borrador/generado/pagado/descargado) | Sí |
+| `crear_enlace_pago` | Crea un enlace de Stripe Checkout para pagar un documento | Sí |
+| `cobrar_tarjeta_guardada` | Cobra directamente la tarjeta guardada del usuario (sin abrir navegador) | Sí |
+| `obtener_enlace_descarga` | Genera un enlace temporal (15 min) para descargar el documento en Word y PDF | Sí |
+| `obtener_enlace_guardar_tarjeta` | Crea un enlace de Stripe para que el usuario guarde su tarjeta | Sí |
+| `verificar_tarjeta_guardada` | Verifica si el usuario tiene una tarjeta guardada para cobro automático | Sí |
+
+### Autenticación
+
+Las herramientas que requieren autenticación deben incluir el header:
+```
+Authorization: Bearer jpk_live_<key>
+```
+
+Las claves API se generan desde: https://www.justiciaparaelpueblo.com/cuenta
+
+### Flujo típico de un agente
+
+1. Llamar `listar_tipos_escritos` para mostrar opciones al usuario.
+2. Recopilar los datos necesarios del usuario (nombre, estado de la República, datos del caso).
+3. Llamar `generar_documento` con los datos recopilados.
+4. Verificar si hay tarjeta guardada con `verificar_tarjeta_guardada`.
+   - Si hay tarjeta → ofrecer cobro automático con `cobrar_tarjeta_guardada`.
+   - Si no hay tarjeta → enviar enlace de pago con `crear_enlace_pago`.
+5. Una vez pagado, obtener el enlace de descarga con `obtener_enlace_descarga`.
+
+### Ejemplo de llamada
+
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "params": {
+    "name": "listar_tipos_escritos",
+    "arguments": {}
+  },
+  "id": 1
+}
+```
+
+## Información de contacto
+
+- Sitio web: https://www.justiciaparaelpueblo.com
+- Correo: contacto@justiciaparaelpueblo.com
+- Documentación MCP: https://www.justiciaparaelpueblo.com/api/mcp (GET para información del servidor)
+
+## Precios
+
+Los documentos tienen un precio único accesible. Consulta los precios actuales llamando a `listar_tipos_escritos` o visitando el sitio web.
+
+## Jurisdicción
+
+El servicio opera en los 32 estados de la República Mexicana. Cada documento se adapta al estado seleccionado por el usuario.
