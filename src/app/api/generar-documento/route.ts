@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import Anthropic from "@anthropic-ai/sdk";
 import { anthropic } from "@/lib/anthropic/client";
-import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { construirPrompt, procesarRespuestaIA } from "@/lib/skills/skill-generador-juridico";
 import { getPrecio } from "@/config/precios";
+import { getSession } from "@/lib/auth/session";
+import { isAdmin } from "@/config/admin";
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,16 +19,47 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const session = await getSession();
 
-    if (!user) {
+    if (!session) {
       return NextResponse.json(
         { error: "Necesitas iniciar sesión." },
         { status: 401 }
       );
+    }
+
+    // Admin users bypass all subscription/payment checks
+    const esAdmin = isAdmin(session.email);
+
+    // Check subscription status for plan users (skip for admins)
+    const admin = supabaseAdmin as any;
+    const { data: usuario } = await admin
+      .from("usuarios")
+      .select("plan, plan_tipo, documentos_mes_actual, mes_conteo, plan_inicio, plan_fin")
+      .eq("id", session.userId)
+      .single();
+
+    if (usuario && !esAdmin) {
+      const mesActual = new Date().toISOString().slice(0, 7); // "2026-04"
+
+      // Reset counter if new month
+      if (usuario.mes_conteo !== mesActual) {
+        await admin
+          .from("usuarios")
+          .update({ documentos_mes_actual: 0, mes_conteo: mesActual })
+          .eq("id", session.userId);
+        usuario.documentos_mes_actual = 0;
+      }
+
+      // Verify subscription is active for plan users
+      if (usuario.plan_tipo === "mensual" || usuario.plan_tipo === "diamante") {
+        if (usuario.plan_fin && new Date(usuario.plan_fin) < new Date()) {
+          return NextResponse.json(
+            { error: "Tu suscripción ha vencido. Renueva tu plan para continuar." },
+            { status: 403 }
+          );
+        }
+      }
     }
 
     // Build the prompt for the AI
@@ -35,10 +69,36 @@ export async function POST(request: NextRequest) {
       datosFormulario,
     });
 
-    // Call Anthropic API
+    // Selección de modelo según tipo de escrito:
+    // - Documentos simples (denuncia, querella): Haiku 4.5 (menor costo)
+    // - Documentos complejos (alimentos, divorcio, contestación, amparo): Sonnet 4.6
+    const TIPOS_SIMPLES = ["denuncia_mp", "querella"];
+    const esSimple = TIPOS_SIMPLES.includes(tipoEscrito);
+    const esAmparo = tipoEscrito.startsWith("amparo_");
+    const modeloIA = esSimple ? "claude-haiku-4-5-20251001" : "claude-sonnet-4-6";
+    const maxTokens = esAmparo ? 16000 : 12000;
+
     const message = await anthropic.messages.create({
-      model: "claude-sonnet-4-6-20250514",
-      max_tokens: 8000,
+      model: modeloIA,
+      max_tokens: maxTokens,
+      tools: [
+        {
+          type: "web_search_20250305" as const,
+          name: "web_search" as const,
+          // Restringir dominios a fuentes jurídicas mexicanas confiables
+          allowed_domains: [
+            "sjf2.scjn.gob.mx",           // Semanario Judicial de la Federación
+            "legislacion.scjn.gob.mx",      // Legislación federal SCJN
+            "www.diputados.gob.mx",         // Leyes federales vigentes
+            "vlex.com.mx",                  // Base jurídica mexicana
+            "mexico.justia.com",            // Justia México (legislación)
+            "www.gob.mx",                   // Gobierno de México
+            "dof.gob.mx",                   // Diario Oficial de la Federación
+            "congresojal.gob.mx",           // Congreso de Jalisco (ejemplo estatal)
+            "legislacion.edomex.gob.mx",    // Legislación Estado de México
+          ],
+        },
+      ],
       messages: [
         {
           role: "user",
@@ -47,21 +107,25 @@ export async function POST(request: NextRequest) {
       ],
     });
 
-    const respuestaTexto =
-      message.content[0].type === "text" ? message.content[0].text : "";
+    // Extract text from response — with web_search tool, there may be multiple
+    // content blocks (text, web_search_tool_result, etc.). Concatenate all text blocks.
+    const respuestaTexto = message.content
+      .filter((block): block is Anthropic.TextBlock => block.type === "text")
+      .map((block) => block.text)
+      .join("\n\n");
 
     // Process the AI response
     const documentoGenerado = procesarRespuestaIA(respuestaTexto);
 
-    // Save to database
-    const precio = getPrecio(tipoEscrito);
-    const { data: documento, error: dbError } = await supabase
+    // Save to database — admin documents are free and marked as paid immediately
+    const precio = esAdmin ? 0 : getPrecio(tipoEscrito);
+    const { data: documento, error: dbError } = await supabaseAdmin
       .from("documentos")
       .insert({
-        usuario_id: user.id,
+        usuario_id: session.userId,
         tipo_escrito: tipoEscrito,
         estado_republica: estadoRepublica,
-        estado: "generado",
+        estado: esAdmin ? "pagado" : "generado",
         datos_formulario: datosFormulario,
         texto_generado: documentoGenerado.textoCompleto,
         precio_cobrado: precio,
@@ -76,14 +140,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Increment monthly document counter for plan users (skip for admins)
+    if (!esAdmin && usuario && (usuario.plan_tipo === "mensual" || usuario.plan_tipo === "diamante")) {
+      const mesActual = new Date().toISOString().slice(0, 7);
+      await admin
+        .from("usuarios")
+        .update({
+          documentos_mes_actual: (usuario.documentos_mes_actual || 0) + 1,
+          mes_conteo: mesActual,
+        })
+        .eq("id", session.userId);
+    }
+
     return NextResponse.json({
       documentoId: documento.id,
       exito: true,
     });
   } catch (error) {
-    console.error("Error generating document:", error);
+    const msg = error instanceof Error ? error.message : String(error);
+    const stack = error instanceof Error ? error.stack : "";
+    console.error("Error generating document:", msg, stack);
     return NextResponse.json(
-      { error: "Error interno del servidor." },
+      { error: "Error interno del servidor.", detalle: msg },
       { status: 500 }
     );
   }
@@ -97,23 +175,20 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "ID requerido." }, { status: 400 });
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await getSession();
 
-  if (!user) {
+  if (!session) {
     return NextResponse.json(
       { error: "Necesitas iniciar sesión." },
       { status: 401 }
     );
   }
 
-  const { data: documento } = await supabase
+  const { data: documento } = await supabaseAdmin
     .from("documentos")
     .select("id, tipo_escrito, texto_generado, precio_cobrado, estado")
     .eq("id", id)
-    .eq("usuario_id", user.id)
+    .eq("usuario_id", session.userId)
     .single();
 
   if (!documento) {
