@@ -29,7 +29,9 @@ export async function GET(request: NextRequest) {
         });
       }
 
-      return NextResponse.redirect(`${origin}${next}`);
+      // Redirigir a página intermediaria que marca la sesión activa en el navegador
+      const separator = next.includes("?") ? "&" : "?";
+      return NextResponse.redirect(`${origin}/auth/session-ready?next=${encodeURIComponent(next + separator + "oauth=1")}`);
     }
   }
 
