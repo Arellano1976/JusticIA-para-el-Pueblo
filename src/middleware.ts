@@ -1,18 +1,51 @@
-import { createServerClient } from '@supabase/ssr';
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { ADMIN_EMAILS } from "@/config/admin";
 
 // Rutas que requieren autenticacion
 const RUTAS_PROTEGIDAS = [
-  '/mis-documentos',
-  '/pago',
-  '/vista-previa',
-  '/api/descargar',
+  "/mis-documentos",
+  "/pago",
+  "/vista-previa",
+  "/api/descargar",
+  "/api/generar-documento",
+  "/api/analizar-demanda",
+  "/api/mis-documentos",
+  "/api/upgrade-plan",
+  "/api/auth/actualizar-plan",
+  "/api/stripe",
+  "/elegir-plan",
+  "/escribir",
+];
+
+// Rutas exclusivas del administrador
+const RUTAS_ADMIN = [
+  "/admin",
+  "/api/admin",
 ];
 
 export async function middleware(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  const pathname = request.nextUrl.pathname;
+
+  // Excluir webhook de Stripe (lo llaman los servidores de Stripe, no el usuario)
+  if (pathname === "/api/stripe/webhook") {
+    return NextResponse.next();
+  }
+
+  const esRutaAdmin = RUTAS_ADMIN.some(
+    (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`)
+  );
+
+  const esRutaProtegida = RUTAS_PROTEGIDAS.some(
+    (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`)
+  );
+
+  if (!esRutaProtegida && !esRutaAdmin) {
+    return NextResponse.next();
+  }
+
+  // Crear respuesta base y cliente Supabase SSR (refresca la sesión automáticamente)
+  let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,9 +59,7 @@ export async function middleware(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           );
-          supabaseResponse = NextResponse.next({
-            request,
-          });
+          supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
           );
@@ -37,26 +68,36 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  // IMPORTANT: Do not write any logic between createServerClient and
-  // supabase.auth.getUser(). A simple mistake could make it very hard to
-  // debug issues with users being randomly logged out.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Verificar sesión activa
+  const { data: { user } } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
-
-  // Check if the current path is a protected route
-  const esRutaProtegida = RUTAS_PROTEGIDAS.some(
-    (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`)
-  );
-
-  // Redirect unauthenticated users to login
-  if (esRutaProtegida && !user) {
+  if (!user) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        { error: "Necesitas iniciar sesión." },
+        { status: 401 }
+      );
+    }
     const url = request.nextUrl.clone();
-    url.pathname = '/auth/login';
-    url.searchParams.set('redirect', pathname);
+    url.pathname = "/auth/login";
+    url.searchParams.set("redirect", pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
+  }
+
+  // Para rutas admin, verificar que el email sea del administrador
+  if (esRutaAdmin) {
+    const email = user.email ?? "";
+    if (!ADMIN_EMAILS.includes(email.toLowerCase())) {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json(
+          { error: "Acceso denegado. Solo para administradores." },
+          { status: 403 }
+        );
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      return NextResponse.redirect(url);
+    }
   }
 
   return supabaseResponse;
@@ -64,13 +105,24 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/mis-documentos',
-    '/mis-documentos/:path*',
-    '/pago',
-    '/pago/:path*',
-    '/vista-previa',
-    '/vista-previa/:path*',
-    '/api/descargar',
-    '/api/descargar/:path*',
+    "/mis-documentos",
+    "/mis-documentos/:path*",
+    "/pago",
+    "/pago/:path*",
+    "/vista-previa",
+    "/vista-previa/:path*",
+    "/api/descargar",
+    "/api/descargar/:path*",
+    "/api/generar-documento",
+    "/api/analizar-demanda",
+    "/api/mis-documentos",
+    "/api/upgrade-plan",
+    "/api/auth/actualizar-plan",
+    "/api/stripe/:path*",
+    "/elegir-plan",
+    "/escribir/:path*",
+    "/admin",
+    "/admin/:path*",
+    "/api/admin/:path*",
   ],
 };

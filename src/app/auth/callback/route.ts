@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -8,10 +9,25 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
-    if (!error) {
-      // Redirigir al usuario a la página destino después de confirmar
+    if (!error && data.user) {
+      // Asegurar que el usuario exista en la tabla 'usuarios'
+      const { data: existente } = await supabaseAdmin
+        .from("usuarios")
+        .select("id")
+        .eq("id", data.user.id)
+        .single();
+
+      if (!existente) {
+        await supabaseAdmin.from("usuarios").insert({
+          id: data.user.id,
+          email: data.user.email ?? "",
+          nombre: data.user.user_metadata?.nombre ?? data.user.email?.split("@")[0] ?? "Usuario",
+          plan: "gratuito",
+        });
+      }
+
       return NextResponse.redirect(`${origin}${next}`);
     }
   }
