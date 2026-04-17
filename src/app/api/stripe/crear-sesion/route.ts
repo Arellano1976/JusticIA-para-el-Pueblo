@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
         .update({ estado: "pagado", precio_cobrado: 0 })
         .eq("id", documentoId);
 
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      const appUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://www.justiciaparaelpueblo.com";
       return NextResponse.json({
         url: `${appUrl}/pago/exito?documento_id=${documentoId}&admin=true`,
       });
@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
       amparo_indirecto_laboral: "Amparo indirecto (laboral)",
     };
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const appUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://www.justiciaparaelpueblo.com";
 
     // If price is 0 after discount, skip Stripe and mark as paid directly
     if (precioFinal <= 0) {
