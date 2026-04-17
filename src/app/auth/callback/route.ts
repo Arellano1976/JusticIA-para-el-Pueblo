@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
           id: data.user.id,
           email: data.user.email ?? "",
           nombre: data.user.user_metadata?.nombre ?? data.user.email?.split("@")[0] ?? "Usuario",
+          password_hash: "", // Supabase Auth maneja la contraseña
           plan: "gratuito",
         });
       }
