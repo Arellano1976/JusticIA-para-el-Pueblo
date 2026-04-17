@@ -1,22 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-/**
- * Página intermediaria después del login con Google (OAuth).
- * Su única función es marcar la sesión como activa en el navegador
- * (sessionStorage + localStorage "remember_session") y redirigir al destino final.
- *
- * Necesaria porque el callback de Supabase es server-side y no puede
- * acceder a sessionStorage/localStorage del navegador.
- */
-export default function SessionReadyPage() {
+function SessionReadyInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    // Marcar sesión activa (como si hubiera iniciado sesión normalmente)
+    // Marcar sesión activa en el navegador
     sessionStorage.setItem("session_active", "1");
     // Los usuarios de Google/OAuth siempre recuerdan la sesión (es su propia cuenta)
     localStorage.setItem("remember_session", "1");
@@ -34,5 +26,17 @@ export default function SessionReadyPage() {
         <p className="text-sm text-gris-500">Iniciando sesión...</p>
       </div>
     </div>
+  );
+}
+
+export default function SessionReadyPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-azul-marino border-t-transparent rounded-full animate-spin mx-auto" />
+      </div>
+    }>
+      <SessionReadyInner />
+    </Suspense>
   );
 }
