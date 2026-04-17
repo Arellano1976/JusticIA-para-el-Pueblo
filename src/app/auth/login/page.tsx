@@ -12,6 +12,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [recordar, setRecordar] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
@@ -30,6 +31,15 @@ export default function LoginPage() {
       setError("Correo o contraseña incorrectos. Intenta de nuevo.");
       setCargando(false);
       return;
+    }
+
+    // Marcar sesión activa en sessionStorage (se borra al cerrar el navegador)
+    sessionStorage.setItem("session_active", "1");
+    // Si eligió recordar, guardar en localStorage (persiste entre sesiones)
+    if (recordar) {
+      localStorage.setItem("remember_session", "1");
+    } else {
+      localStorage.removeItem("remember_session");
     }
 
     router.push("/mis-documentos");
@@ -104,6 +114,19 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+
+          <div className="flex items-center gap-2">
+            <input
+              id="recordar"
+              type="checkbox"
+              checked={recordar}
+              onChange={(e) => setRecordar(e.target.checked)}
+              className="w-4 h-4 rounded border-gris-300 text-azul-marino cursor-pointer"
+            />
+            <label htmlFor="recordar" className="text-sm text-gris-600 cursor-pointer select-none">
+              Recordar mi sesión
+            </label>
+          </div>
 
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl p-3">
