@@ -1,9 +1,7 @@
 import Stripe from 'stripe';
 
 function createStripeClient(): Stripe {
-  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    typescript: true,
-  });
+  return new Stripe(process.env.STRIPE_SECRET_KEY!);
 }
 
 let _stripe: Stripe | undefined;

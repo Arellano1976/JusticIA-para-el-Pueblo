@@ -122,22 +122,10 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Apply discount
+      // Apply discount — usage is recorded AFTER Stripe session creation to avoid
+      // marking codes as used when payment hasn't started yet.
       precioFinal = Math.round(precioBase * (1 - codigo.descuento_porcentaje / 100));
       codigoPromoData = { id: codigo.id, descuento_porcentaje: codigo.descuento_porcentaje };
-
-      // Record the usage and increment counter
-      await supabaseAdmin.from("usos_codigo").insert({
-        codigo_id: codigo.id,
-        usuario_id: session.userId,
-        documento_id: documentoId,
-        descuento_aplicado: codigo.descuento_porcentaje,
-      });
-
-      await supabaseAdmin
-        .from("codigos_promocion")
-        .update({ usos_actuales: codigo.usos_actuales + 1 })
-        .eq("id", codigo.id);
     }
 
     const nombresEscritos: Record<string, string> = {
@@ -213,6 +201,27 @@ export async function POST(request: NextRequest) {
       estado: "pendiente",
       stripe_session: checkoutSession.id,
     });
+
+    // Record promo code usage AFTER Stripe session is created successfully
+    if (codigoPromoData) {
+      const { data: codigoDB } = await supabaseAdmin
+        .from("codigos_promocion")
+        .select("usos_actuales")
+        .eq("id", codigoPromoData.id)
+        .single();
+
+      await supabaseAdmin.from("usos_codigo").insert({
+        codigo_id: codigoPromoData.id,
+        usuario_id: session.userId,
+        documento_id: documentoId,
+        descuento_aplicado: codigoPromoData.descuento_porcentaje,
+      });
+
+      await supabaseAdmin
+        .from("codigos_promocion")
+        .update({ usos_actuales: (codigoDB?.usos_actuales ?? 0) + 1 })
+        .eq("id", codigoPromoData.id);
+    }
 
     return NextResponse.json({ url: checkoutSession.url });
   } catch (error) {
