@@ -52,8 +52,11 @@ export function Header() {
     } catch {
       // ignore
     }
+    // Limpiar marcas de sesión para que SessionGuard no interfiera
+    sessionStorage.removeItem("session_active");
+    localStorage.removeItem("remember_session");
     setUsuario(null);
-    window.location.href = "/";
+    window.location.href = "/auth/login";
   }
 
   return (

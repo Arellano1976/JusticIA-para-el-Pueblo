@@ -21,29 +21,36 @@ export default function LoginPage() {
     setCargando(true);
     setError("");
 
-    const supabase = createClient();
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const supabase = createClient();
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (authError) {
-      setError("Correo o contraseña incorrectos. Intenta de nuevo.");
+      if (authError) {
+        setError("Correo o contraseña incorrectos. Intenta de nuevo.");
+        setCargando(false);
+        return;
+      }
+
+      // Marcar sesión activa en sessionStorage (se borra al cerrar el navegador)
+      sessionStorage.setItem("session_active", "1");
+      // Si eligió recordar, guardar en localStorage (persiste entre sesiones)
+      if (recordar) {
+        localStorage.setItem("remember_session", "1");
+      } else {
+        localStorage.removeItem("remember_session");
+      }
+
+      // Navegación completa (no router.push) para que el middleware
+      // lea las cookies de Supabase correctamente en la primera carga
+      window.location.href = "/mis-documentos";
+    } catch (err) {
+      console.error("Error en login:", err);
+      setError("Error al conectar con el servidor. Intenta de nuevo.");
       setCargando(false);
-      return;
     }
-
-    // Marcar sesión activa en sessionStorage (se borra al cerrar el navegador)
-    sessionStorage.setItem("session_active", "1");
-    // Si eligió recordar, guardar en localStorage (persiste entre sesiones)
-    if (recordar) {
-      localStorage.setItem("remember_session", "1");
-    } else {
-      localStorage.removeItem("remember_session");
-    }
-
-    router.push("/mis-documentos");
-    router.refresh();
   }
 
   async function handleGoogleLogin() {
