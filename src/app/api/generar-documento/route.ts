@@ -33,11 +33,25 @@ export async function POST(request: NextRequest) {
 
     // Check subscription status for plan users (skip for admins)
     const admin = supabaseAdmin as any;
-    const { data: usuario } = await admin
+    let { data: usuario } = await admin
       .from("usuarios")
       .select("plan, plan_tipo, documentos_mes_actual, mes_conteo, plan_inicio, plan_fin")
       .eq("id", session.userId)
       .single();
+
+    // Safety net: if the user has a Supabase Auth session but no profile row,
+    // create it on the fly so the FK constraint on documentos.usuario_id never fails.
+    if (!usuario) {
+      await admin.from("usuarios").insert({
+        id: session.userId,
+        email: session.email,
+        nombre: session.nombre || session.email.split("@")[0] || "Usuario",
+        password_hash: "",
+        plan: "gratuito",
+        plan_tipo: "gratuito",
+      }).select("plan, plan_tipo, documentos_mes_actual, mes_conteo, plan_inicio, plan_fin").single()
+        .then(({ data }: { data: typeof usuario }) => { usuario = data; });
+    }
 
     if (usuario && !esAdmin) {
       const mesActual = new Date().toISOString().slice(0, 7); // "2026-04"
