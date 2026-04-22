@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Inicializar Resend dentro del handler para evitar errores en build time
+function getResend() {
+  return new Resend(process.env.RESEND_API_KEY);
+}
 
 export async function POST(request: NextRequest) {
+  const resend = getResend();
   try {
     const { nombre, correo, asunto, mensaje } = await request.json();
 

@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+function getResend() {
+  return new Resend(process.env.RESEND_API_KEY);
+}
 
 // Genera folio: año + mes + número secuencial de 4 dígitos
 // Ej: 202604-0001
@@ -27,6 +29,7 @@ async function generarFolioQueja(): Promise<string> {
 }
 
 export async function POST(request: NextRequest) {
+  const resend = getResend();
   try {
     const { nombre, correo, numeroDocumento, descripcion, solucionEsperada } =
       await request.json();
