@@ -14,6 +14,7 @@ export interface Database {
           id: string;
           email: string;
           nombre: string;
+          password_hash: string;
           plan: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho: string | null;
           stripe_customer: string | null;
@@ -24,6 +25,7 @@ export interface Database {
           id?: string;
           email: string;
           nombre: string;
+          password_hash: string;
           plan?: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho?: string | null;
           stripe_customer?: string | null;
@@ -34,6 +36,7 @@ export interface Database {
           id?: string;
           email?: string;
           nombre?: string;
+          password_hash?: string;
           plan?: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho?: string | null;
           stripe_customer?: string | null;
@@ -184,6 +187,133 @@ export interface Database {
           }
         ];
       };
+      codigos_promocion: {
+        Row: {
+          id: string;
+          codigo: string;
+          descuento_porcentaje: number;
+          max_usos: number | null;
+          usos_actuales: number;
+          solo_primer_documento: boolean;
+          activo: boolean;
+          created_at: string;
+          expires_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          codigo: string;
+          descuento_porcentaje: number;
+          max_usos?: number | null;
+          usos_actuales?: number;
+          solo_primer_documento?: boolean;
+          activo?: boolean;
+          created_at?: string;
+          expires_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          codigo?: string;
+          descuento_porcentaje?: number;
+          max_usos?: number | null;
+          usos_actuales?: number;
+          solo_primer_documento?: boolean;
+          activo?: boolean;
+          created_at?: string;
+          expires_at?: string | null;
+        };
+        Relationships: [];
+      };
+      usos_codigo: {
+        Row: {
+          id: string;
+          codigo_id: string;
+          usuario_id: string;
+          documento_id: string;
+          descuento_aplicado: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          codigo_id: string;
+          usuario_id: string;
+          documento_id: string;
+          descuento_aplicado: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          codigo_id?: string;
+          usuario_id?: string;
+          documento_id?: string;
+          descuento_aplicado?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "usos_codigo_codigo_id_fkey";
+            columns: ["codigo_id"];
+            isOneToOne: false;
+            referencedRelation: "codigos_promocion";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "usos_codigo_usuario_id_fkey";
+            columns: ["usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "usuarios";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "usos_codigo_documento_id_fkey";
+            columns: ["documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      quejas: {
+        Row: {
+          id: string;
+          folio: string;
+          nombre: string;
+          correo: string;
+          numero_documento: string | null;
+          descripcion: string;
+          solucion_esperada: string;
+          estado: string;
+          notas_internas: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          folio: string;
+          nombre: string;
+          correo: string;
+          numero_documento?: string | null;
+          descripcion: string;
+          solucion_esperada: string;
+          estado?: string;
+          notas_internas?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          folio?: string;
+          nombre?: string;
+          correo?: string;
+          numero_documento?: string | null;
+          descripcion?: string;
+          solucion_esperada?: string;
+          estado?: string;
+          notas_internas?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -207,3 +337,6 @@ export type Usuarios = Database['public']['Tables']['usuarios']['Row'];
 export type Documentos = Database['public']['Tables']['documentos']['Row'];
 export type Pagos = Database['public']['Tables']['pagos']['Row'];
 export type SuscripcionesAbogados = Database['public']['Tables']['suscripciones_abogados']['Row'];
+export type CodigosPromocion = Database['public']['Tables']['codigos_promocion']['Row'];
+export type UsosCodigo = Database['public']['Tables']['usos_codigo']['Row'];
+export type Quejas = Database['public']['Tables']['quejas']['Row'];

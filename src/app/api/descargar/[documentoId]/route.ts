@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getSession } from "@/lib/auth/session";
 import { generarDocx } from "@/lib/documentos/generar-docx";
 import { generarPdf } from "@/lib/documentos/generar-pdf";
+import { isAdmin } from "@/config/admin";
 import type { Documentos } from "@/types/database";
 
 interface RouteParams {
@@ -14,12 +15,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   const { searchParams } = new URL(request.url);
   const formato = searchParams.get("formato") || "docx";
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await getSession();
 
-  if (!user) {
+  if (!session) {
     return NextResponse.json(
       { error: "Necesitas iniciar sesión." },
       { status: 401 }
@@ -27,11 +25,11 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   }
 
   // Get document and verify ownership + payment
-  const { data } = await supabase
+  const { data } = await supabaseAdmin
     .from("documentos")
     .select("id, tipo_escrito, estado, texto_generado, descargas_count")
     .eq("id", documentoId)
-    .eq("usuario_id", user.id)
+    .eq("usuario_id", session.userId)
     .single();
 
   const documento = data as unknown as Pick<Documentos, "id" | "tipo_escrito" | "estado" | "texto_generado" | "descargas_count"> | null;
@@ -43,7 +41,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     );
   }
 
-  if (documento.estado !== "pagado" && documento.estado !== "descargado") {
+  // Admin users can download without payment
+  if (documento.estado !== "pagado" && documento.estado !== "descargado" && !isAdmin(session.email)) {
     return NextResponse.json(
       { error: "Este documento no ha sido pagado." },
       { status: 403 }

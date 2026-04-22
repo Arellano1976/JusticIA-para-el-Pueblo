@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -19,10 +18,11 @@ const nombresEscritos: Record<string, string> = {
   demanda_alimentos: "Pensión alimenticia",
   denuncia_mp: "Denuncia ante Ministerio Público",
   divorcio_voluntario: "Divorcio voluntario",
-  querella: "Querella",
+  querella: "Querella penal",
   contestacion_demanda: "Contestación de demanda",
   amparo_indirecto_penal: "Amparo indirecto (penal)",
   amparo_indirecto_familiar: "Amparo indirecto (familiar)",
+  amparo_indirecto_laboral: "Amparo indirecto (laboral)",
 };
 
 const estadoBadge: Record<string, { variante: "info" | "exito" | "advertencia" | "neutral"; texto: string }> = {
@@ -46,19 +46,17 @@ export default function MisDocumentosPage() {
 
   useEffect(() => {
     async function cargarDocumentos() {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-
-      if (!user) return;
-
-      const { data } = await supabase
-        .from("documentos")
-        .select("id, tipo_escrito, estado, precio_cobrado, created_at")
-        .eq("usuario_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (data) setDocumentos(data);
-      setCargando(false);
+      try {
+        const res = await fetch("/api/mis-documentos");
+        if (res.ok) {
+          const data = await res.json();
+          setDocumentos(data.documentos || []);
+        }
+      } catch {
+        // Error loading
+      } finally {
+        setCargando(false);
+      }
     }
     cargarDocumentos();
   }, []);
@@ -134,12 +132,19 @@ export default function MisDocumentosPage() {
                           PDF
                         </a>
                       </>
-                    ) : (
+                    ) : doc.estado === "generado" ? (
                       <Link
                         href={`/pago/${doc.id}`}
                         className="px-4 py-2 text-sm font-medium rounded-xl bg-rojo-patrio text-white hover:bg-rojo-patrio/90 transition-colors"
                       >
                         Pagar para descargar
+                      </Link>
+                    ) : (
+                      <Link
+                        href={`/vista-previa/${doc.id}`}
+                        className="px-4 py-2 text-sm font-medium rounded-xl border border-gris-300 text-gris-700 hover:bg-gris-50 transition-colors"
+                      >
+                        Ver documento
                       </Link>
                     )}
                   </div>

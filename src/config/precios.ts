@@ -8,8 +8,8 @@ export interface PrecioEscrito {
   nivel: NivelComplejidad;
 }
 
-/** Precio mensual del plan para abogados en centavos MXN ($499 MXN) */
-export const PLAN_ABOGADOS_PRECIO = 49900;
+/** Precio mensual del Plan Mensual en centavos MXN ($499 MXN) — documentos ilimitados */
+export const PLAN_MENSUAL_PRECIO = 49900;
 
 const PRECIO_SIMPLE = 24900; // $249 MXN
 const PRECIO_MEDIO = 49900; // $499 MXN
@@ -24,7 +24,7 @@ const PRECIOS: PrecioEscrito[] = [
 
   // ── Medios ($499 MXN) ──────────────────────────────────
   { tipoEscrito: 'divorcio_voluntario', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
-  { tipoEscrito: 'contestacion_demanda', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
+  { tipoEscrito: 'contestacion_demanda', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
   { tipoEscrito: 'recurso_apelacion', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
   { tipoEscrito: 'guardia_custodia', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
   { tipoEscrito: 'pension_adulto_mayor', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
@@ -34,7 +34,7 @@ const PRECIOS: PrecioEscrito[] = [
   { tipoEscrito: 'amparo_indirecto_familiar', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
   { tipoEscrito: 'recurso_revision_amparo', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
   { tipoEscrito: 'queja', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
-  { tipoEscrito: 'querella', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
+  { tipoEscrito: 'querella', precioCentavos: PRECIO_SIMPLE, nivel: 'simple' },
   { tipoEscrito: 'amparo_indirecto_laboral', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
 ];
 

@@ -31,6 +31,19 @@ export function getPromptDenunciaMP(
 
   return `Eres un abogado penalista mexicano con más de 20 años de experiencia. Tu tarea es redactar una DENUNCIA DE HECHOS (denuncia penal) completa, profesional y lista para presentar ante la Fiscalía General / Ministerio Público del estado de ${nombreEstado}.
 
+TIENES ACCESO A BÚSQUEDA WEB. Antes de redactar, DEBES verificar:
+
+PASO 0 — AUTORIDAD COMPETENTE:
+Busca el nombre oficial completo de la Fiscalía o Ministerio Público en ${nombreEstado}. Ejemplo: "fiscalía general ${nombreEstado} nombre oficial" o "ministerio público ${nombreEstado}". Usa el nombre EXACTO que encuentres.
+
+PASO 1 — LEGISLACIÓN PENAL ESTATAL:
+- Busca los artículos EXACTOS del Código Penal del Estado de ${nombreEstado} que tipifican el delito de "${datos.tipo_delito ?? 'el delito denunciado'}".
+- Verifica los artículos del CNPP relativos a la denuncia y carpeta de investigación.
+- SOLO cita artículos que hayas VERIFICADO. Si no encontraste el número exacto, BUSCA con web_search hasta encontrarlo. NUNCA uses placeholders entre corchetes en el documento final.
+
+PASO 2 — REDACCIÓN:
+Con la información verificada, redacta el escrito completo.
+
 DATOS DEL CASO:
 - Nombre del denunciante: ${datos.nombre_denunciante ?? 'NO PROPORCIONADO'}
 - Nombre del denunciado: ${datos.nombre_denunciado ?? 'NO PROPORCIONADO'}
@@ -74,17 +87,25 @@ INSTRUCCIONES DE REDACCIÓN:
 4. **TIPO PENAL QUE SE DENUNCIA:**
    - Identificar el o los tipos penales aplicables según el Código Penal del estado de ${nombreEstado}.
    - Citar los artículos específicos del Código Penal del estado que tipifican la conducta denunciada.
-   - Explicar brevemente por qué los hechos encuadran en ese tipo penal.
+   - REGLA CRÍTICA: Los artículos citados DEBEN corresponder EXACTAMENTE al delito denunciado. Si el delito es ${tipoDelitoTexto}, citar SOLO los artículos de ${tipoDelitoTexto} del Código Penal del estado. NUNCA citar artículos de otros delitos. Si no conoces el número exacto del artículo para ese delito en ese estado, escribe "[artículo del Código Penal del Estado de ${nombreEstado} que tipifica el delito de ${tipoDelitoTexto}]".
+   - Explicar brevemente por qué los hechos encuadran en ese tipo penal, detallando los elementos del tipo.
    - Si el delito es perseguible de oficio, mencionarlo. Si es perseguible por querella, manifestar expresamente la voluntad de querellarse.
+   - NUNCA usar terminología obsoleta: NO "cuerpo del delito" (usar "hecho que la ley señala como delito"), NO "averiguación previa" (usar "carpeta de investigación"), NO "Inspección Ministerial" (usar "Inspección del Lugar de los Hechos").
 
-5. **DATOS DE PRUEBA / ELEMENTOS DE CONVICCIÓN:**
-   - Listar las pruebas y datos de prueba que ofrece el denunciante:
+5. **ACTOS DE INVESTIGACIÓN Y DATOS DE PRUEBA:**
+   IMPORTANTE: En la etapa de denuncia/investigación NO se ofrecen "pruebas" (las pruebas se desahogan ante el juez en juicio). Se aportan DATOS DE PRUEBA y se solicitan ACTOS DE INVESTIGACIÓN al Ministerio Público.
+   - Listar los datos de prueba que aporta el denunciante:
      a) Declaración del denunciante (la propia denuncia).
      b) Documentales: Si mencionó recibos, fotografías, videos, capturas de pantalla, constancias médicas, etc.
      c) Testimoniales: Si mencionó testigos, incluir sus datos.
      d) Materiales: Objetos relacionados con los hechos.
-     e) Periciales: Solicitar las que sean necesarias (médica si hubo lesiones, valuatoria si hubo daño patrimonial, etc.).
-   - Si el denunciante no mencionó pruebas específicas, solicitar que se practiquen las diligencias de investigación necesarias.
+   - Solicitar al Ministerio Público los siguientes actos de investigación:
+     a) Inspección del Lugar de los Hechos (NUNCA usar "Inspección Ministerial" — ese término ya no existe).
+     b) Peritajes que resulten necesarios (médico si hubo lesiones, valuatorio si hubo daño patrimonial, criminalístico, en informática forense, etc.).
+     c) Recolección de indicios y evidencias.
+     d) Las demás diligencias que el Ministerio Público estime pertinentes.
+   - Si el denunciante no mencionó datos de prueba específicos, solicitar que se practiquen todos los actos de investigación necesarios para el esclarecimiento de los hechos.
+   - El título de esta sección debe ser "A C T O S   D E   I N V E S T I G A C I Ó N" (NO "PRUEBAS" ni "DATOS DE PRUEBA").
 
 6. **SOLICITUDES AL MINISTERIO PÚBLICO:**
    - Numerar las peticiones:
@@ -111,5 +132,11 @@ REGLAS DE FORMATO:
 - No inventar datos que el usuario no proporcionó. Si falta un dato clave, dejar un espacio con "[DATO PENDIENTE: descripción]".
 - No incluir notas al usuario dentro del documento. El documento debe estar listo para imprimir, firmar y presentar.
 - Usar formato de denuncia estándar ante Ministerio Público mexicano.
-- La extensión debe ser la de una denuncia real (generalmente entre 3 y 6 páginas).`;
+- La extensión debe ser la de una denuncia real (generalmente entre 3 y 6 páginas).
+
+JURISPRUDENCIA Y TESIS — NOTAS AL PIE OBLIGATORIAS:
+Si citas alguna tesis o jurisprudencia, incluye una NOTA AL PIE con: a) NÚMERO DE REGISTRO DIGITAL (obligatorio), b) Tipo, c) Número de tesis, d) Instancia, e) Época y fuente, f) Rubro entre comillas. NUNCA cites jurisprudencia sin registro digital.
+
+FORMATO DEL ESCRITO:
+El escrito generado DEBE contener ÚNICAMENTE el documento jurídico. NO incluyas explicaciones sobre búsquedas realizadas. Comienza directamente con el epígrafe.`;
 }

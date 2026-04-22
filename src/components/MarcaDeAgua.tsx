@@ -1,3 +1,5 @@
+"use client";
+
 interface MarcaDeAguaProps {
   children: React.ReactNode;
 }
@@ -5,34 +7,52 @@ interface MarcaDeAguaProps {
 export function MarcaDeAgua({ children }: MarcaDeAguaProps) {
   return (
     <div
-      className="relative no-select overflow-hidden"
+      className="relative overflow-hidden"
+      style={{ userSelect: "none", WebkitUserSelect: "none" }}
       onContextMenu={(e) => e.preventDefault()}
+      onCopy={(e) => e.preventDefault()}
     >
       {children}
       <div
         className="absolute inset-0 pointer-events-none z-10 overflow-hidden"
         aria-hidden="true"
+        style={{
+          background: `repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 80px,
+            rgba(200, 0, 0, 0.06) 80px,
+            rgba(200, 0, 0, 0.06) 82px
+          )`,
+        }}
       >
         <div
-          className="absolute inset-[-50%] flex flex-wrap gap-0"
           style={{
-            transform: "rotate(-35deg)",
+            position: "absolute",
+            inset: "-50%",
             width: "200%",
             height: "200%",
+            transform: "rotate(-35deg)",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0px",
           }}
         >
-          {Array.from({ length: 200 }).map((_, i) => (
+          {Array.from({ length: 300 }).map((_, i) => (
             <span
               key={i}
-              className="block whitespace-nowrap text-sm font-bold"
               style={{
-                color: "rgba(0, 0, 0, 0.08)",
-                padding: "20px 30px",
-                fontSize: "14px",
-                lineHeight: "60px",
+                display: "block",
+                whiteSpace: "nowrap",
+                color: "rgba(180, 0, 0, 0.12)",
+                padding: "15px 25px",
+                fontSize: "16px",
+                fontWeight: "bold",
+                lineHeight: "50px",
+                letterSpacing: "2px",
               }}
             >
-              JusticIA para el Pueblo — DOCUMENTO DE VISTA PREVIA
+              VISTA PREVIA — JusticIA para el Pueblo
             </span>
           ))}
         </div>

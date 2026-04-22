@@ -13,4 +13,5 @@ export interface CampoFormulario {
   requerido: boolean;
   opciones?: OpcionCampo[];
   placeholder?: string;
+  valorPredefinido?: string;
 }

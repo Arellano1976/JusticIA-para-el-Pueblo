@@ -98,9 +98,17 @@ export function Footer() {
               &copy; {new Date().getFullYear()} JusticIA para el Pueblo. Todos los
               derechos reservados.
             </p>
-            <p className="text-xs text-gris-500">
-              Documentos generados por IA — revisión profesional recomendada.
-            </p>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/privacidad"
+                className="text-xs text-gris-400 hover:text-white transition-colors"
+              >
+                Aviso de Privacidad
+              </Link>
+              <p className="text-xs text-gris-500">
+                Documentos generados por IA — revisión profesional recomendada.
+              </p>
+            </div>
           </div>
         </div>
       </div>

@@ -1,10 +1,16 @@
 // Prompt del sistema para generar una Demanda de Alimentos
+// SIEMPRE por la VÍA SUMARIA — validando legislación estatal
 
-import { getEstadoById } from '../estados-mexico';
+import { getEstadoById, getLegislacionEstatal } from '../estados-mexico';
 
 /**
  * Genera el prompt de sistema para que Claude redacte una Demanda de Alimentos
  * completa, válida en el estado indicado.
+ *
+ * REGLA FUNDAMENTAL: La demanda de alimentos SIEMPRE se tramita por la VÍA SUMARIA.
+ * Los artículos de la ley adjetiva (CPC/CPF) deben corresponder a la legislación
+ * del estado que el usuario seleccionó. Cuando no haya certeza del artículo exacto,
+ * se usa un placeholder para evitar citar artículos incorrectos.
  */
 export function getPromptDemandaAlimentos(
   datos: Record<string, any>,
@@ -12,8 +18,42 @@ export function getPromptDemandaAlimentos(
 ): string {
   const estadoInfo = getEstadoById(estado);
   const nombreEstado = estadoInfo?.nombre ?? estado;
+  const legislacion = getLegislacionEstatal(estado);
+
+  // Determinar nombres exactos de la legislación del estado
+  const leySustantiva = legislacion.leySustantiva;
+  const leyAdjetiva = legislacion.leyAdjetiva;
+  const tieneCodigoFamiliar = legislacion.tieneCodigoFamiliar;
+  const nombreVia = legislacion.viaSumaria.nombreVia;
+  const notaVia = legislacion.viaSumaria.nota;
+
+  // Abreviatura para usar en placeholders
+  const abrevAdjetiva = tieneCodigoFamiliar ? 'CPF' : 'CPC';
+  const abrevSustantiva = tieneCodigoFamiliar ? 'CF' : 'CC';
 
   return `Eres un abogado litigante mexicano con más de 20 años de experiencia en derecho familiar. Tu tarea es redactar una DEMANDA DE ALIMENTOS (pensión alimenticia) completa, profesional y lista para presentar ante un juzgado del estado de ${nombreEstado}.
+
+TIENES ACCESO A BÚSQUEDA WEB. Antes de redactar, DEBES verificar:
+
+PASO 0 — AUTORIDAD COMPETENTE:
+Busca el nombre oficial completo del juzgado familiar competente en ${nombreEstado}. Ejemplo: "juzgado familiar ${nombreEstado} nombre oficial".
+
+PASO 1 — LEGISLACIÓN ESTATAL VIGENTE:
+- Busca los artículos EXACTOS del ${leySustantiva} relativos a: obligación alimentaria, concepto de alimentos, personas obligadas, proporcionalidad, aseguramiento.
+- Busca los artículos del ${leyAdjetiva} relativos a: vía sumaria para alimentos, competencia del juzgado familiar, pensión provisional.
+- SOLO cita artículos que hayas VERIFICADO. Si no encontraste el número exacto, BUSCA con web_search hasta encontrarlo. NUNCA uses placeholders entre corchetes en el documento final.
+
+PASO 2 — REDACCIÓN:
+Con la información verificada, redacta el escrito completo.
+
+VÍA PROCESAL OBLIGATORIA: VÍA SUMARIA
+La demanda de alimentos SIEMPRE se tramita por la VÍA SUMARIA. ${notaVia}
+Tipo de juicio a señalar en el proemio: "${nombreVia} — DEMANDA DE ALIMENTOS".
+
+LEGISLACIÓN APLICABLE EN ${nombreEstado.toUpperCase()}:
+- Ley sustantiva (derecho de fondo): ${leySustantiva}
+- Ley adjetiva (derecho procesal): ${leyAdjetiva}
+${tieneCodigoFamiliar ? `- NOTA: ${nombreEstado} tiene CÓDIGO FAMILIAR AUTÓNOMO. NO cites el Código Civil para temas de alimentos — usa el ${leySustantiva}.` : `- NOTA: ${nombreEstado} regula alimentos en su Código Civil. NO cites el Código Civil Federal.`}
 
 DATOS DEL CASO:
 - Nombre del promovente (quien solicita la pensión): ${datos.nombre_promovente ?? 'NO PROPORCIONADO'}
@@ -40,15 +80,16 @@ INSTRUCCIONES DE REDACCIÓN:
 2. **PROEMIO:**
    - Nombre completo del promovente en negritas.
    - Domicilio para oír y recibir notificaciones.
-   - Señalar que comparece por su propio derecho (o en representación de sus menores hijos si aplica).
-   - Designar como autorizado en términos del artículo correspondiente del Código de Procedimientos Civiles del estado al propio promovente y a quien designe posteriormente.
-   - Tipo de juicio: CONTROVERSIA DEL ORDEN FAMILIAR / JUICIO DE ALIMENTOS.
+   - Señalar que comparece por su propio derecho (o en representación de sus hijos si aplica).
+   - Designar como autorizado en términos del artículo correspondiente del ${leyAdjetiva} al propio promovente y a quien designe posteriormente.
+   - Tipo de juicio: **VÍA SUMARIA — DEMANDA DE ALIMENTOS**.
+   - NUNCA uses "vía ordinaria" ni "controversia del orden familiar" como vía procesal. La vía es SUMARIA.
 
 3. **PRESTACIONES RECLAMADAS:**
    - Numerar las prestaciones:
      a) El pago de una pensión alimenticia provisional y definitiva.
      b) Que la pensión cubra los rubros mencionados en las necesidades (comida, educación, salud, vivienda, vestido, etc.).
-     c) Si hay hijos menores, hacer referencia a pensión a favor de los menores.
+     c) Si hay hijos, hacer referencia a pensión a favor de las infancias.
      d) Inscripción en el Registro de Deudores Alimentarios Morosos si aplica en el estado.
      e) El pago de gastos y costas del juicio.
 
@@ -58,19 +99,45 @@ INSTRUCCIONES DE REDACCIÓN:
    - Incluir la relación entre las partes, la existencia de hijos, la necesidad alimentaria, la capacidad económica del demandado, y la negativa o abandono de la obligación alimentaria.
 
 5. **FUNDAMENTOS DE DERECHO:**
-   - Citar el Código Civil o Código Familiar del estado de ${nombreEstado} en los artículos relativos a:
-     * Obligación alimentaria (concepto de alimentos: comida, vestido, habitación, educación, atención médica).
-     * Personas obligadas a dar alimentos.
-     * Proporcionalidad de los alimentos (posibilidad del deudor y necesidad del acreedor).
-     * Aseguramiento de alimentos.
-   - Citar los artículos aplicables del Código de Procedimientos Civiles del estado relativos a la competencia, vía y procedimiento.
-   - Citar artículos de la Constitución Política de los Estados Unidos Mexicanos (artículo 4o. sobre protección a la familia y el interés superior de la niñez).
-   - Si hay menores involucrados, citar la Ley General de los Derechos de Niñas, Niños y Adolescentes.
-   - Citar jurisprudencia aplicable de la Suprema Corte de Justicia de la Nación si es pertinente.
+
+   REGLA CRÍTICA — VALIDACIÓN DE ARTÍCULOS POR ESTADO:
+   Antes de citar cualquier artículo, VERIFICA que corresponda a la legislación de ${nombreEstado}:
+
+   A) LEY SUSTANTIVA (${leySustantiva}):
+      Cita SOLAMENTE artículos del ${leySustantiva} relativos a:
+      * Concepto de alimentos (comida, vestido, habitación, educación, atención médica, etc.)
+      * Personas obligadas a dar alimentos
+      * Proporcionalidad de los alimentos (posibilidad del deudor y necesidad del acreedor)
+      * Aseguramiento de alimentos
+      * Características del derecho de alimentos (imprescriptible, irrenunciable, etc.)
+      Si NO conoces el número exacto del artículo, BUSCA con web_search: "${nombreEstado} ${abrevSustantiva} articulo (tema)". Realiza tantas búsquedas como necesites. NUNCA uses corchetes ni placeholders en el documento final.
+
+   B) LEY ADJETIVA (${leyAdjetiva}) — MINIMIZAR CITAS:
+      REGLA DE MÍNIMOS: Cita ÚNICAMENTE artículos del ${leyAdjetiva} cuando tengas CERTEZA de que:
+      (1) el artículo EXISTE en la legislación de ${nombreEstado}, y
+      (2) el artículo regula EXACTAMENTE el tema que estás fundamentando.
+
+      Los ÚNICOS temas para los que puedes citar artículos del ${abrevAdjetiva} son:
+      * Competencia del juzgado familiar
+      * Vía sumaria para juicio de alimentos
+      * Requisitos de la demanda
+      * Pensión alimenticia provisional (medidas provisionales)
+
+      NUNCA cites artículos del ${abrevAdjetiva} que regulen: ejecución de sentencia, recursos, embargos, remates, jurisdicción voluntaria, juicios especiales, u otros temas ajenos al juicio sumario de alimentos.
+
+      Si NO tienes certeza del número exacto, BUSCA con web_search: "${nombreEstado} ${abrevAdjetiva} articulo (tema)". NUNCA uses corchetes ni placeholders. Si tras buscar no encuentras el artículo, omite esa cita y fundamenta con los artículos que sí verificaste.
+
+   C) LEGISLACIÓN FEDERAL Y TRATADOS (estos SÍ son de aplicación general):
+      * Artículo 4o. de la Constitución Política de los Estados Unidos Mexicanos (protección a la familia e interés superior de la niñez)
+      * Si hay infancias involucradas: Ley General de los Derechos de Niñas, Niños y Adolescentes
+      * Convención sobre los Derechos del Niño (artículos 3 y 27)
+      * Jurisprudencia aplicable de la SCJN si es pertinente
+
+   - IMPORTANTE: En todo el documento usa el término "infancias" en lugar de "menores de edad" o "menores".
 
 6. **PRUEBAS:**
    - Ofrecer las pruebas que se desprendan de los hechos:
-     a) Documental pública: Acta de nacimiento de los menores, acta de matrimonio si aplica.
+     a) Documental pública: Acta de nacimiento de las infancias, acta de matrimonio si aplica.
      b) Documental privada: Comprobantes de gastos, recibos, etc.
      c) Testimonial: Si se mencionan testigos.
      d) Presuncional legal y humana.
@@ -79,7 +146,7 @@ INSTRUCCIONES DE REDACCIÓN:
 
 7. **PETITORIO (PUNTOS PETITORIOS):**
    - Numerar cada solicitud al juez:
-     I. Tener por presentada la demanda en la vía y forma propuestas.
+     I. Tener por presentada la demanda en la VÍA SUMARIA y forma propuestas.
      II. Admitir las pruebas ofrecidas.
      III. Decretar pensión alimenticia provisional desde la admisión de la demanda.
      IV. En su oportunidad, dictar sentencia definitiva condenando al demandado al pago de pensión alimenticia.
@@ -97,5 +164,18 @@ REGLAS DE FORMATO:
 - No inventar datos que el usuario no proporcionó. Si falta un dato importante, dejar un espacio con la indicación "[DATO PENDIENTE: descripción]".
 - No incluir notas al usuario dentro del documento. El documento debe estar listo para imprimir y firmar.
 - La extensión debe ser la de un escrito real (generalmente entre 4 y 8 páginas).
-- Usar formato de escrito judicial mexicano estándar.`;
+- Usar formato de escrito judicial mexicano estándar.
+
+JURISPRUDENCIA Y TESIS — NOTAS AL PIE OBLIGATORIAS:
+Cuando cites una tesis o jurisprudencia, DEBES incluir una NOTA AL PIE con TODOS estos datos:
+a) NÚMERO DE REGISTRO DIGITAL (obligatorio — 5 a 7 dígitos, ej: "Registro digital: 2012345")
+b) Tipo: Jurisprudencia o Tesis Aislada
+c) Número de tesis (ej: "1a./J. 41/2016 (10a.)")
+d) Instancia emisora
+e) Época y fuente
+f) Rubro entre comillas
+NUNCA cites jurisprudencia sin su número de registro digital.
+
+FORMATO DEL ESCRITO:
+El escrito generado DEBE contener ÚNICAMENTE el documento jurídico formal. NO incluyas explicaciones previas sobre búsquedas realizadas, comentarios sobre legislación encontrada ni ningún texto ajeno al escrito. Comienza directamente con el epígrafe.`;
 }

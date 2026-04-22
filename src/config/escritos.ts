@@ -74,7 +74,7 @@ export const ESCRITOS: TipoEscrito[] = [
     id: 'amparo_indirecto_penal',
     nombre: 'Amparo indirecto (caso penal)',
     descripcion:
-      'Protege tus derechos cuando una autoridad los viola en un proceso penal. Es como pedir ayuda a un juez federal.',
+      'Por el momento solo amparos en contra de Órdenes de Aprehensión. Protege tus derechos pidiendo ayuda a un juez federal.',
     materia: 'amparo',
     fase: 1,
     icono: '🏛️',
@@ -90,7 +90,7 @@ export const ESCRITOS: TipoEscrito[] = [
     fase: 1,
     icono: '👨‍👩‍👧',
     videoId: 'VIDEO_AMPARO_INDIRECTO_FAMILIAR',
-    disponible: true,
+    disponible: false,
   },
   {
     id: 'amparo_indirecto_laboral',
@@ -101,7 +101,7 @@ export const ESCRITOS: TipoEscrito[] = [
     fase: 1,
     icono: '👷',
     videoId: 'VIDEO_AMPARO_INDIRECTO_LABORAL',
-    disponible: true,
+    disponible: false,
   },
 
   // ── Fase 2 (próximamente) ─────────────────────────────

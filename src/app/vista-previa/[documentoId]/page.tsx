@@ -20,14 +20,23 @@ export default function VistaPreviaPage() {
   const documentoId = params.documentoId as string;
   const [documento, setDocumento] = useState<DocumentoPreview | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [esAdmin, setEsAdmin] = useState(false);
+  const [descargando, setDescargando] = useState(false);
 
   useEffect(() => {
     async function cargarDocumento() {
       try {
-        const res = await fetch(`/api/generar-documento?id=${documentoId}`);
-        if (res.ok) {
-          const data = await res.json();
+        const [docRes, meRes] = await Promise.all([
+          fetch(`/api/generar-documento?id=${documentoId}`),
+          fetch("/api/auth/me"),
+        ]);
+        if (docRes.ok) {
+          const data = await docRes.json();
           setDocumento(data);
+        }
+        if (meRes.ok) {
+          const { usuario } = await meRes.json();
+          if (usuario?.esAdmin) setEsAdmin(true);
         }
       } catch {
         // Error loading document
@@ -37,6 +46,27 @@ export default function VistaPreviaPage() {
     }
     cargarDocumento();
   }, [documentoId]);
+
+  async function handleDescargarGratis(formato: "docx" | "pdf") {
+    setDescargando(true);
+    try {
+      const res = await fetch(`/api/descargar/${documentoId}?formato=${formato}`);
+      if (!res.ok) throw new Error("Error al descargar");
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `documento.${formato}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      // Error downloading
+    } finally {
+      setDescargando(false);
+    }
+  }
 
   if (cargando) {
     return (
@@ -80,21 +110,50 @@ export default function VistaPreviaPage() {
 
       <VistaPrevia textoDocumento={documento.texto_generado} />
 
-      <div className="mt-8 bg-white border border-gris-200 rounded-xl p-6 text-center">
-        <p className="text-gris-600 mb-4">
-          Para descargar el documento completo sin marca de agua:
-        </p>
-        <Button
-          variante="primario"
-          tamano="lg"
-          onClick={() => router.push(`/pago/${documentoId}`)}
-        >
-          Descargar por {precioFormateado} &rarr;
-        </Button>
-        <p className="text-xs text-gris-400 mt-3">
-          Recibes archivo Word editable + PDF listo para imprimir
-        </p>
-      </div>
+      {esAdmin ? (
+        <div className="mt-8 bg-white border border-green-200 rounded-xl p-6 text-center">
+          <p className="text-green-700 font-semibold mb-4">
+            Documento gratuito (cuenta administrador)
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Button
+              variante="primario"
+              tamano="lg"
+              onClick={() => handleDescargarGratis("docx")}
+              cargando={descargando}
+            >
+              Descargar gratis (Word)
+            </Button>
+            <Button
+              variante="primario"
+              tamano="lg"
+              onClick={() => handleDescargarGratis("pdf")}
+              cargando={descargando}
+            >
+              Descargar gratis (PDF)
+            </Button>
+          </div>
+          <p className="text-xs text-gris-400 mt-3">
+            Archivo sin marca de agua, listo para usar
+          </p>
+        </div>
+      ) : (
+        <div className="mt-8 bg-white border border-gris-200 rounded-xl p-6 text-center">
+          <p className="text-gris-600 mb-4">
+            Para descargar el documento completo sin marca de agua:
+          </p>
+          <Button
+            variante="primario"
+            tamano="lg"
+            onClick={() => router.push(`/pago/${documentoId}`)}
+          >
+            Descargar por {precioFormateado} &rarr;
+          </Button>
+          <p className="text-xs text-gris-400 mt-3">
+            Recibes archivo Word editable + PDF listo para imprimir
+          </p>
+        </div>
+      )}
     </div>
   );
 }

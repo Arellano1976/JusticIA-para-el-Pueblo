@@ -1,9 +1,18 @@
-import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 
 export default function RevisionAbogadoPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 md:py-16">
+      {/* Próximamente banner */}
+      <div className="mb-8 rounded-2xl border-2 border-dorado bg-dorado/10 px-6 py-4 text-center">
+        <span className="text-lg md:text-xl font-bold text-dorado">
+          Próximamente
+        </span>
+        <p className="text-sm text-gris-600 mt-1">
+          Estamos preparando este servicio. Pronto estará disponible.
+        </p>
+      </div>
+
       <div className="text-center mb-12">
         <h1 className="text-2xl md:text-4xl font-bold text-gris-900 mb-4">
           Servicios profesionales de abogados
@@ -17,7 +26,8 @@ export default function RevisionAbogadoPage() {
       {/* Two service cards side by side */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
         {/* Revisión por Abogado */}
-        <div className="bg-white border-2 border-dorado rounded-2xl p-8">
+        <div className="relative bg-white border-2 border-dorado rounded-2xl p-8 opacity-60 pointer-events-none select-none">
+          <div className="absolute inset-0 bg-white/40 rounded-2xl z-10" />
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 bg-dorado/10 text-dorado px-4 py-1.5 rounded-full text-sm font-semibold mb-4">
               Revisión de documento
@@ -46,16 +56,17 @@ export default function RevisionAbogadoPage() {
             ))}
           </ul>
 
-          <Link
-            href="/auth/registro"
-            className="flex items-center justify-center w-full px-6 py-4 rounded-xl bg-azul-marino text-white font-semibold hover:bg-azul-marino/90 transition-colors min-h-[52px]"
+          <button
+            disabled
+            className="flex items-center justify-center w-full px-6 py-4 rounded-xl bg-gris-300 text-gris-500 font-semibold cursor-not-allowed min-h-[52px]"
           >
             Solicitar revisión
-          </Link>
+          </button>
         </div>
 
         {/* Asesoría Virtual */}
-        <div className="bg-white border-2 border-azul-marino rounded-2xl p-8">
+        <div className="relative bg-white border-2 border-azul-marino rounded-2xl p-8 opacity-60 pointer-events-none select-none">
+          <div className="absolute inset-0 bg-white/40 rounded-2xl z-10" />
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 bg-azul-marino/10 text-azul-marino px-4 py-1.5 rounded-full text-sm font-semibold mb-4">
               Asesoría virtual en vivo
@@ -84,12 +95,12 @@ export default function RevisionAbogadoPage() {
             ))}
           </ul>
 
-          <Link
-            href="/auth/registro"
-            className="flex items-center justify-center w-full px-6 py-4 rounded-xl bg-rojo-patrio text-white font-semibold hover:bg-rojo-patrio/90 transition-colors min-h-[52px]"
+          <button
+            disabled
+            className="flex items-center justify-center w-full px-6 py-4 rounded-xl bg-gris-300 text-gris-500 font-semibold cursor-not-allowed min-h-[52px]"
           >
             Agendar asesoría virtual
-          </Link>
+          </button>
         </div>
       </div>
 

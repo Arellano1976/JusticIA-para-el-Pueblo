@@ -26,18 +26,34 @@ export function FormularioWizard({
   const campoActual = campos[pasoActual];
   const esUltimoPaso = pasoActual === campos.length - 1;
 
+  // Pre-fill with valorPredefinido if available and no user data yet
+  const valorActual = datos[campoActual.id] ?? campoActual.valorPredefinido ?? "";
+
   function handleValor(valor: string) {
     setDatos((prev) => ({ ...prev, [campoActual.id]: valor }));
     setError("");
   }
 
   function handleSiguiente() {
-    if (campoActual.requerido && !datos[campoActual.id]?.trim()) {
+    // Save valorPredefinido if user hasn't typed anything
+    const valorFinal = datos[campoActual.id] ?? campoActual.valorPredefinido ?? "";
+    if (valorFinal && !datos[campoActual.id]) {
+      setDatos((prev) => ({ ...prev, [campoActual.id]: valorFinal }));
+    }
+
+    if (campoActual.requerido && !valorFinal.trim()) {
       setError("Nos faltó este dato — ¿nos lo puedes dar?");
       return;
     }
     if (esUltimoPaso) {
-      onSubmit(datos);
+      // Make sure all predefined values are saved
+      const datosFinales = { ...datos };
+      campos.forEach((c) => {
+        if (c.valorPredefinido && !datosFinales[c.id]) {
+          datosFinales[c.id] = c.valorPredefinido;
+        }
+      });
+      onSubmit(datosFinales);
     } else {
       setPasoActual((prev) => prev + 1);
       setError("");
@@ -153,7 +169,7 @@ export function FormularioWizard({
             <Select
               opciones={campoActual.opciones}
               placeholder={campoActual.placeholder || "Selecciona una opción"}
-              value={datos[campoActual.id] || ""}
+              value={valorActual}
               onChange={(e) => handleValor(e.target.value)}
               error={error}
               required={campoActual.requerido}
@@ -161,7 +177,7 @@ export function FormularioWizard({
           ) : campoActual.tipo === "textarea" ? (
             <div className="w-full">
               <textarea
-                value={datos[campoActual.id] || ""}
+                value={valorActual}
                 onChange={(e) => handleValor(e.target.value)}
                 placeholder={campoActual.placeholder}
                 rows={5}
@@ -189,7 +205,7 @@ export function FormularioWizard({
                       ? "number"
                       : campoActual.tipo
               }
-              value={datos[campoActual.id] || ""}
+              value={valorActual}
               onChange={(e) => handleValor(e.target.value)}
               placeholder={campoActual.placeholder}
               required={campoActual.requerido}

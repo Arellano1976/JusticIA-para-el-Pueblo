@@ -2,97 +2,120 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
+
+function SiguientesPasos() {
+  // Determine document type from URL to show correct instructions
+  const searchParams = useSearchParams();
+  const documentoId = searchParams.get("documento_id") || "";
+
+  // We'll show generic instructions that cover all cases correctly
+  return (
+    <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-left mb-8">
+      <h2 className="text-sm font-semibold text-blue-900 mb-2">¿Y ahora qué sigue?</h2>
+      <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
+        <li>Imprime el documento (de preferencia revísalo con un abogado)</li>
+        <li>Llévalo a la autoridad correspondiente según tu escrito:
+          <ul className="ml-6 mt-1 space-y-0.5 list-disc text-xs text-blue-700">
+            <li>Denuncias/Querellas → Fiscalía o Ministerio Público de tu localidad</li>
+            <li>Demandas/Contestaciones/Divorcios → Juzgado Civil o Familiar de tu estado</li>
+            <li>Amparos indirectos → Juzgado de Distrito en la materia correspondiente (Penal, Civil, Laboral)</li>
+          </ul>
+        </li>
+        <li>Presenta el original + 2 copias para acuse de recibo</li>
+      </ol>
+    </div>
+  );
+}
 
 function PagoExitoContent() {
   const searchParams = useSearchParams();
   const documentoId = searchParams.get("documento_id") || "";
+  const sessionId = searchParams.get("session_id") || "";
+  const [verificando, setVerificando] = useState(true);
+  const [error, setError] = useState("");
+
+  // Verify payment on load and update DB
+  useEffect(() => {
+    async function verificarPago() {
+      if (!documentoId || !sessionId) {
+        setError("Datos de pago incompletos.");
+        setVerificando(false);
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/stripe/verificar-pago", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ documentoId, sessionId }),
+        });
+
+        if (!res.ok) {
+          const data = await res.json();
+          setError(data.error || "Error al verificar el pago.");
+        }
+      } catch {
+        setError("Error de conexión al verificar el pago.");
+      } finally {
+        setVerificando(false);
+      }
+    }
+    verificarPago();
+  }, [documentoId, sessionId]);
+
+  if (verificando) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+        <div className="animate-pulse">
+          <div className="w-20 h-20 bg-gris-200 rounded-full mx-auto mb-6" />
+          <div className="h-8 bg-gris-200 rounded w-48 mx-auto mb-4" />
+          <div className="h-4 bg-gris-100 rounded w-64 mx-auto" />
+        </div>
+        <p className="text-gris-500 mt-4">Verificando tu pago...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-lg mx-auto px-4 py-8 md:py-16 text-center">
       <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#16a34a"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12" />
         </svg>
       </div>
 
       <h1 className="text-2xl md:text-3xl font-bold text-gris-900 mb-2">
-        ¡Pago exitoso!
+        {error ? "Pago recibido" : "¡Pago exitoso!"}
       </h1>
       <p className="text-gris-600 mb-8">
         Tu documento está listo para descargar.
       </p>
+
+      {error && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-6">
+          <p className="text-sm text-yellow-800">{error} Si el problema persiste, contacta soporte.</p>
+        </div>
+      )}
 
       <div className="space-y-3 mb-8">
         <a
           href={`/api/descargar/${documentoId}?formato=docx`}
           className="flex items-center justify-center gap-2 w-full px-6 py-4 rounded-xl bg-azul-marino text-white font-semibold text-lg hover:bg-azul-marino/90 transition-colors min-h-[56px]"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
           Descargar Word (.docx)
         </a>
         <a
           href={`/api/descargar/${documentoId}?formato=pdf`}
           className="flex items-center justify-center gap-2 w-full px-6 py-4 rounded-xl border-2 border-azul-marino text-azul-marino font-semibold text-lg hover:bg-azul-marino/5 transition-colors min-h-[56px]"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
           Descargar PDF
         </a>
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-left mb-8">
-        <h2 className="text-sm font-semibold text-blue-900 mb-2">
-          ¿Y ahora qué sigue?
-        </h2>
-        <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
-          <li>Imprime el documento</li>
-          <li>Llévalo al juzgado o fiscalía de tu localidad</li>
-          <li>Presenta 2 copias + el original</li>
-        </ol>
-      </div>
-
-      <p className="text-xs text-gris-500 mb-6">
-        También te enviamos una copia a tu correo electrónico.
-      </p>
+      <SiguientesPasos />
 
       <Link href="/mis-documentos">
         <Button variante="ghost">Ver en &quot;Mis documentos&quot;</Button>
