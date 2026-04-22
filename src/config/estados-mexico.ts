@@ -22,6 +22,12 @@ export interface LegislacionEstatal {
     nombreVia: string;
     nota: string;
   };
+  /**
+   * Nota crítica sobre artículos de alimentos vigentes en este estado.
+   * Se inyecta directamente en el prompt para evitar que el modelo cite
+   * artículos derogados. Solo presente cuando se conocen los artículos exactos.
+   */
+  articulosAlimentos?: string;
 }
 
 export const ESTADOS_MEXICO: EstadoMexico[] = [
@@ -78,6 +84,7 @@ export const LEGISLACION_POR_ESTADO: Record<string, LegislacionEstatal> = {
       nombreVia: 'Juicio Sumario Civil',
       nota: 'La controversia de alimentos se tramita por la vía sumaria conforme al CPC de Aguascalientes.',
     },
+    articulosAlimentos: 'IMPORTANTE — ARTÍCULOS VIGENTES EN AGUASCALIENTES: Las disposiciones sobre alimentos en el Código Civil del Estado de Aguascalientes se encuentran en el LIBRO TERCERO (Del Derecho Familiar), TÍTULO VI (De los Alimentos), a partir del ARTÍCULO 323. Los artículos 303 y 311 fueron derogados en la reforma al Código Civil. NUNCA cites artículos anteriores al 323 para fundamentar la obligación alimentaria en Aguascalientes.',
   },
   baja_california: {
     leySustantiva: 'Código Civil del Estado de Baja California',

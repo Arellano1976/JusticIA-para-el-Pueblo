@@ -695,8 +695,12 @@ function getInstruccionesEspecificas(tipoEscrito: string, datos?: DatosDocumento
       const abrevAdj = legAlimentos.tieneCodigoFamiliar ? 'CPF' : 'CPC';
       const abrevSust = legAlimentos.tieneCodigoFamiliar ? 'CF' : 'CC';
       const estadoNombre = getEstadoById(estadoRep)?.nombre ?? estadoRep;
+      // Nota crítica de artículos si se conoce la numeración vigente del estado
+      const notaArts = legAlimentos.articulosAlimentos
+        ? `\n⚠️ ALERTA DE ARTÍCULOS — LEER ANTES DE FUNDAMENTAR:\n${legAlimentos.articulosAlimentos}\n`
+        : '';
       return `INSTRUCCIONES ADICIONALES PARA DEMANDA DE ALIMENTOS:
-
+${notaArts}
 VIA PROCESAL OBLIGATORIA: VIA SUMARIA
 - La demanda de alimentos SIEMPRE se tramita por la VIA SUMARIA. ${legAlimentos.viaSumaria.nota}
 - En el proemio senala expresamente: "vengo a promover en la VIA SUMARIA, demanda de alimentos..."
