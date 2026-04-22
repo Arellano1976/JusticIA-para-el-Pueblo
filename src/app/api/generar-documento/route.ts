@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { anthropic } from "@/lib/anthropic/client";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { construirPrompt, procesarRespuestaIA } from "@/lib/skills/skill-generador-juridico";
+import { construirPromptConDrive, procesarRespuestaIA } from "@/lib/skills/skill-generador-juridico";
 import { getPrecio } from "@/config/precios";
 import { getSession } from "@/lib/auth/session";
 import { isAdmin } from "@/config/admin";
@@ -76,12 +76,28 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Build the prompt for the AI
-    const prompt = construirPrompt({
+    // Build the prompt for the AI — tries Google Drive first, falls back to web_search
+    const { prompt, tieneContextoDrive } = await construirPromptConDrive({
       tipoEscrito,
       estadoRepublica,
       datosFormulario,
+      planUsuario: "gratuito",
     });
+
+    // Si Drive proporcionó la legislación, reducir búsquedas web a 2
+    // (solo para verificar nombre oficial del juzgado y autoridades).
+    // Sin Drive, se usan hasta 5 búsquedas para localizar artículos vigentes.
+    const maxBusquedasWeb = tieneContextoDrive ? 2 : 5;
+
+    if (tieneContextoDrive) {
+      console.log(
+        `[API] Legislación Drive cargada — búsquedas web limitadas a ${maxBusquedasWeb}`
+      );
+    } else {
+      console.log(
+        `[API] Sin contexto Drive — usando hasta ${maxBusquedasWeb} búsquedas web`
+      );
+    }
 
     // Selección de modelo según tipo de escrito:
     // - Documentos simples (denuncia, querella): Haiku 4.5 (menor costo)
@@ -99,6 +115,7 @@ export async function POST(request: NextRequest) {
         {
           type: "web_search_20250305" as const,
           name: "web_search" as const,
+          max_uses: maxBusquedasWeb,
           // Restringir dominios a fuentes jurídicas mexicanas confiables
           allowed_domains: [
             "sjf2.scjn.gob.mx",           // Semanario Judicial de la Federación
@@ -116,9 +133,12 @@ export async function POST(request: NextRequest) {
       messages: [
         {
           role: "user",
-          content: prompt,
+          content: tieneContextoDrive
+            ? `Genera el documento legal completo. La legislación aplicable ya está incluida en las instrucciones del sistema — úsala para fundar el documento. Solo usa la búsqueda web para verificar el nombre oficial del juzgado y las autoridades responsables.`
+            : prompt,
         },
       ],
+      system: tieneContextoDrive ? prompt : undefined,
     });
 
     // Extract text from response — with web_search tool, there may be multiple
