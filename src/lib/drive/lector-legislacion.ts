@@ -119,15 +119,11 @@ export async function descargarContenidoArchivo(
   buffer = Buffer.from(resp.data as ArrayBuffer);
 
   if (isPdf) {
-    // Usar pdf-parse para extraer texto de PDF
-    // La versión ESM exporta la función directamente (sin .default)
-    const pdfParseModule = await import('pdf-parse');
-    const pdfParse =
-      typeof pdfParseModule === 'function'
-        ? pdfParseModule
-        : (pdfParseModule as any).default ?? pdfParseModule;
-    const data = await pdfParse(buffer);
-    return data.text;
+    // pdf-parse v2 usa la clase PDFParse con API basada en instancias
+    const { PDFParse } = await import('pdf-parse');
+    const parser = new PDFParse({ data: new Uint8Array(buffer) });
+    const result = await parser.getText();
+    return result.text;
   }
 
   if (isDocx) {
@@ -206,8 +202,8 @@ export async function obtenerLegislacion(
             `=== ${archivo.name} (${estado}) ===\n${texto.slice(0, 15_000)}`
           );
         }
-      } catch (e: any) {
-        console.warn(`[Drive] Error leyendo ${archivo.name}:`, e?.message);
+      } catch (e: unknown) {
+        console.warn(`[Drive] Error leyendo ${archivo.name}:`, e instanceof Error ? e.message : String(e));
       }
     }
 
@@ -222,10 +218,10 @@ export async function obtenerLegislacion(
             `=== ${archivo.name} (Federal) ===\n${texto.slice(0, 10_000)}`
           );
         }
-      } catch (e: any) {
+      } catch (e: unknown) {
         console.warn(
           `[Drive] Error leyendo federal ${archivo.name}:`,
-          e?.message
+          e instanceof Error ? e.message : String(e)
         );
       }
     }
@@ -254,9 +250,9 @@ ${textos.join('\n\n')}
 FIN DE LEGISLACIÓN VERIFICADA DESDE GOOGLE DRIVE
 ══════════════════════════════════════════════════════════════
 `.trim();
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Falla silenciosa — el generador usará web_search como respaldo
-    console.warn('[Drive] Error general al leer legislación:', error?.message);
+    console.warn('[Drive] Error general al leer legislación:', error instanceof Error ? error.message : String(error));
     return '';
   }
 }

@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
     const esAdmin = isAdmin(session.email);
 
     // Check subscription status for plan users (skip for admins)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const admin = supabaseAdmin as any;
     let { data: usuario } = await admin
       .from("usuarios")
