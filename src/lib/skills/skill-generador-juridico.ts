@@ -701,20 +701,21 @@ function getInstruccionesEspecificas(tipoEscrito: string, datos?: DatosDocumento
         : '';
       return `INSTRUCCIONES ADICIONALES PARA DEMANDA DE ALIMENTOS:
 ${notaArts}
-VIA PROCESAL OBLIGATORIA: VIA SUMARIA
-- La demanda de alimentos SIEMPRE se tramita por la VIA SUMARIA. ${legAlimentos.viaSumaria.nota}
-- En el proemio senala expresamente: "vengo a promover en la VIA SUMARIA, demanda de alimentos..."
-- NUNCA uses "via ordinaria" ni "controversia del orden familiar" como via procesal.
+VIA PROCESAL APLICABLE EN ${estadoNombre.toUpperCase()}: ${legAlimentos.viaProcesal.nombreVia}
+- ${legAlimentos.viaProcesal.nota}
+- En el proemio senala expresamente: "vengo a promover en la ${legAlimentos.viaProcesal.nombreVia.toUpperCase()}, demanda de alimentos..."
+- Usa EXACTAMENTE la denominacion "${legAlimentos.viaProcesal.nombreVia}" que corresponde a ${estadoNombre}.
+- Los articulos del ${abrevAdj} que establecen esta via son OBLIGATORIOS en la fundamentacion — busca y cita los articulos que regulan la ${legAlimentos.viaProcesal.nombreVia} y su aplicacion a controversias de alimentos.
 
 LEGISLACION APLICABLE EN ${estadoNombre.toUpperCase()}:
 - Ley sustantiva: ${legAlimentos.leySustantiva}
 - Ley adjetiva: ${legAlimentos.leyAdjetiva}
 ${legAlimentos.tieneCodigoFamiliar ? `- IMPORTANTE: ${estadoNombre} tiene CODIGO FAMILIAR AUTONOMO. Cita el ${legAlimentos.leySustantiva}, NO el Codigo Civil.` : `- IMPORTANTE: Cita el ${legAlimentos.leySustantiva}, NO el Codigo Civil Federal.`}
 
-REGLA DE MINIMIZACION DE ARTICULOS DEL ${abrevAdj}:
-- Cita articulos del ${abrevAdj} UNICAMENTE cuando tengas CERTEZA de que existen en la legislacion de ${estadoNombre} y regulan EXACTAMENTE el tema que fundamentas.
-- Temas PERMITIDOS para citar del ${abrevAdj}: competencia del juzgado familiar, via sumaria, requisitos de la demanda, pension provisional.
-- Temas PROHIBIDOS para citar del ${abrevAdj}: ejecucion de sentencia, recursos, embargos, remates, jurisdiccion voluntaria, juicios especiales.
+ARTICULOS DEL ${abrevAdj} QUE DEBES CITAR (busca cada uno con web_search):
+- OBLIGATORIOS: articulos que establecen la ${legAlimentos.viaProcesal.nombreVia}, competencia del juzgado familiar, pension provisional.
+- PERMITIDOS: requisitos de la demanda, autorizados en juicio.
+- PROHIBIDOS: ejecucion de sentencia, recursos, embargos, remates, jurisdiccion voluntaria, juicios especiales.
 - Si NO tienes certeza del numero de articulo, BUSCA con web_search: "${estadoNombre} ${abrevAdj} articulo (tema)". Realiza multiples busquedas hasta encontrarlo.
 - NUNCA uses placeholders entre corchetes. Si tras buscar no encuentras el articulo, omite esa cita.
 

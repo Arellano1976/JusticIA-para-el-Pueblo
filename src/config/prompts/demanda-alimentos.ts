@@ -1,5 +1,6 @@
 // Prompt del sistema para generar una Demanda de Alimentos
-// SIEMPRE por la VÍA SUMARIA — validando legislación estatal
+// La vía procesal es DINÁMICA por estado (sumaria civil, sumaria familiar,
+// oral familiar, controversia del orden familiar, etc.)
 
 import { getEstadoById, getLegislacionEstatal } from '../estados-mexico';
 
@@ -7,10 +8,8 @@ import { getEstadoById, getLegislacionEstatal } from '../estados-mexico';
  * Genera el prompt de sistema para que Claude redacte una Demanda de Alimentos
  * completa, válida en el estado indicado.
  *
- * REGLA FUNDAMENTAL: La demanda de alimentos SIEMPRE se tramita por la VÍA SUMARIA.
- * Los artículos de la ley adjetiva (CPC/CPF) deben corresponder a la legislación
- * del estado que el usuario seleccionó. Cuando no haya certeza del artículo exacto,
- * se usa un placeholder para evitar citar artículos incorrectos.
+ * La vía procesal es dinámica: se obtiene de getLegislacionEstatal() por estado.
+ * La IA debe buscar y citar los artículos concretos del CPC/CPF que la establecen.
  */
 export function getPromptDemandaAlimentos(
   datos: Record<string, any>,
@@ -24,8 +23,8 @@ export function getPromptDemandaAlimentos(
   const leySustantiva = legislacion.leySustantiva;
   const leyAdjetiva = legislacion.leyAdjetiva;
   const tieneCodigoFamiliar = legislacion.tieneCodigoFamiliar;
-  const nombreVia = legislacion.viaSumaria.nombreVia;
-  const notaVia = legislacion.viaSumaria.nota;
+  const nombreVia = legislacion.viaProcesal.nombreVia;
+  const notaVia = legislacion.viaProcesal.nota;
 
   // Abreviatura para usar en placeholders
   const abrevAdjetiva = tieneCodigoFamiliar ? 'CPF' : 'CPC';
@@ -40,15 +39,16 @@ Busca el nombre oficial completo del juzgado familiar competente en ${nombreEsta
 
 PASO 1 — LEGISLACIÓN ESTATAL VIGENTE:
 - Busca los artículos EXACTOS del ${leySustantiva} relativos a: obligación alimentaria, concepto de alimentos, personas obligadas, proporcionalidad, aseguramiento.
-- Busca los artículos del ${leyAdjetiva} relativos a: vía sumaria para alimentos, competencia del juzgado familiar, pensión provisional.
+- Busca los artículos del ${leyAdjetiva} que establecen la VÍA PROCESAL para alimentos: qué artículos regulan el ${nombreVia}, la competencia del juzgado familiar, los requisitos de la demanda, la pensión provisional y las etapas del procedimiento. Estos artículos son OBLIGATORIOS en la fundamentación — son los que justifican por qué se usa esa vía y no otra.
 - SOLO cita artículos que hayas VERIFICADO. Si no encontraste el número exacto, BUSCA con web_search hasta encontrarlo. NUNCA uses placeholders entre corchetes en el documento final.
 
 PASO 2 — REDACCIÓN:
 Con la información verificada, redacta el escrito completo.
 
-VÍA PROCESAL OBLIGATORIA: VÍA SUMARIA
-La demanda de alimentos SIEMPRE se tramita por la VÍA SUMARIA. ${notaVia}
+VÍA PROCESAL APLICABLE EN ${nombreEstado.toUpperCase()}:
+${notaVia}
 Tipo de juicio a señalar en el proemio: "${nombreVia} — DEMANDA DE ALIMENTOS".
+IMPORTANTE: La vía procesal correcta depende del estado. Usa EXACTAMENTE "${nombreVia}" como se indica — no la cambies ni la sustituyas por otra denominación sin antes verificar con web_search que sea la correcta para ${nombreEstado}.
 
 LEGISLACIÓN APLICABLE EN ${nombreEstado.toUpperCase()}:
 - Ley sustantiva (derecho de fondo): ${leySustantiva}
@@ -82,8 +82,8 @@ INSTRUCCIONES DE REDACCIÓN:
    - Domicilio para oír y recibir notificaciones.
    - Señalar que comparece por su propio derecho (o en representación de sus hijos si aplica).
    - Designar como autorizado en términos del artículo correspondiente del ${leyAdjetiva} al propio promovente y a quien designe posteriormente.
-   - Tipo de juicio: **VÍA SUMARIA — DEMANDA DE ALIMENTOS**.
-   - NUNCA uses "vía ordinaria" ni "controversia del orden familiar" como vía procesal. La vía es SUMARIA.
+   - Tipo de juicio: **${nombreVia.toUpperCase()} — DEMANDA DE ALIMENTOS**.
+   - Usa EXACTAMENTE la denominación "${nombreVia}" que corresponde a ${nombreEstado}. No la cambies por otra denominación sin verificar.
 
 3. **PRESTACIONES RECLAMADAS:**
    - Numerar las prestaciones:
@@ -112,18 +112,22 @@ INSTRUCCIONES DE REDACCIÓN:
       * Características del derecho de alimentos (imprescriptible, irrenunciable, etc.)
       Si NO conoces el número exacto del artículo, BUSCA con web_search: "${nombreEstado} ${abrevSustantiva} articulo (tema)". Realiza tantas búsquedas como necesites. NUNCA uses corchetes ni placeholders en el documento final.
 
-   B) LEY ADJETIVA (${leyAdjetiva}) — MINIMIZAR CITAS:
-      REGLA DE MÍNIMOS: Cita ÚNICAMENTE artículos del ${leyAdjetiva} cuando tengas CERTEZA de que:
+   B) LEY ADJETIVA (${leyAdjetiva}) — CITAS OBLIGATORIAS Y PERMITIDAS:
+
+      CITAS OBLIGATORIAS — debes buscar y citar los artículos que establezcan:
+      * La VÍA PROCESAL "${nombreVia}" para asuntos de alimentos (artículos que determinan por qué esta vía aplica al juicio de alimentos — son el fundamento procesal central del escrito)
+      * Competencia del juzgado familiar en ${nombreEstado}
+      * Pensión alimenticia provisional (medidas provisionales durante el juicio)
+
+      CITAS PERMITIDAS adicionales (solo si las encuentras verificadas):
+      * Requisitos formales de la demanda
+      * Plazo y forma de emplazamiento al demandado
+      * Autorización de personas en términos del ${abrevAdjetiva}
+
+      REGLA: Cita ÚNICAMENTE artículos del ${leyAdjetiva} cuando tengas CERTEZA de que:
       (1) el artículo EXISTE en la legislación de ${nombreEstado}, y
       (2) el artículo regula EXACTAMENTE el tema que estás fundamentando.
-
-      Los ÚNICOS temas para los que puedes citar artículos del ${abrevAdjetiva} son:
-      * Competencia del juzgado familiar
-      * Vía sumaria para juicio de alimentos
-      * Requisitos de la demanda
-      * Pensión alimenticia provisional (medidas provisionales)
-
-      NUNCA cites artículos del ${abrevAdjetiva} que regulen: ejecución de sentencia, recursos, embargos, remates, jurisdicción voluntaria, juicios especiales, u otros temas ajenos al juicio sumario de alimentos.
+      NUNCA cites artículos del ${abrevAdjetiva} que regulen: ejecución de sentencia, recursos, embargos, remates, jurisdicción voluntaria, u otros temas ajenos al juicio de alimentos.
 
       Si NO tienes certeza del número exacto, BUSCA con web_search: "${nombreEstado} ${abrevAdjetiva} articulo (tema)". NUNCA uses corchetes ni placeholders. Si tras buscar no encuentras el artículo, omite esa cita y fundamenta con los artículos que sí verificaste.
 
@@ -146,7 +150,7 @@ INSTRUCCIONES DE REDACCIÓN:
 
 7. **PETITORIO (PUNTOS PETITORIOS):**
    - Numerar cada solicitud al juez:
-     I. Tener por presentada la demanda en la VÍA SUMARIA y forma propuestas.
+     I. Tener por presentada la demanda en la ${nombreVia.toUpperCase()} y forma propuestos.
      II. Admitir las pruebas ofrecidas.
      III. Decretar pensión alimenticia provisional desde la admisión de la demanda.
      IV. En su oportunidad, dictar sentencia definitiva condenando al demandado al pago de pensión alimenticia.
