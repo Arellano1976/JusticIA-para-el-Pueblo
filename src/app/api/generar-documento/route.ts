@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
     // Check subscription status for authenticated, non-admin users
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const admin = supabaseAdmin as any;
-    let usuario = null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let usuario: any = null;
 
     if (session) {
       const { data: usuarioData } = await admin
