@@ -146,7 +146,8 @@ export async function POST(request: NextRequest) {
     const { data: documento, error: dbError } = await supabaseAdmin
       .from("documentos")
       .insert({
-        usuario_id: session ? session.userId : null,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        usuario_id: (session ? session.userId : null) as any,
         tipo_escrito: tipoEscrito,
         estado_republica: estadoRepublica,
         estado: esAdmin ? "pagado" : "generado",
