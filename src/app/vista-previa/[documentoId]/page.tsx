@@ -21,6 +21,7 @@ export default function VistaPreviaPage() {
   const [documento, setDocumento] = useState<DocumentoPreview | null>(null);
   const [cargando, setCargando] = useState(true);
   const [esAdmin, setEsAdmin] = useState(false);
+  const [usuarioLogueado, setUsuarioLogueado] = useState(false);
   const [descargando, setDescargando] = useState(false);
 
   useEffect(() => {
@@ -36,7 +37,10 @@ export default function VistaPreviaPage() {
         }
         if (meRes.ok) {
           const { usuario } = await meRes.json();
-          if (usuario?.esAdmin) setEsAdmin(true);
+          if (usuario) {
+            setUsuarioLogueado(true);
+            if (usuario.esAdmin) setEsAdmin(true);
+          }
         }
       } catch {
         // Error loading document
@@ -98,15 +102,37 @@ export default function VistaPreviaPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 md:py-12">
-      <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-8">
+      {/* Banner de éxito */}
+      <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
         <h1 className="text-xl font-bold text-green-900 mb-1">
           ¡Tu documento está listo!
         </h1>
         <p className="text-sm text-green-700">
-          Esta es una vista previa. Para descargar el documento completo sin marca
-          de agua, realiza el pago.
+          Esta es una vista previa. Para descargar el documento completo sin
+          marca de agua, realiza el pago.
         </p>
       </div>
+
+      {/* Banner de registro opcional para usuarios no logueados */}
+      {!usuarioLogueado && (
+        <div className="bg-azul-marino/5 border border-azul-marino/20 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-azul-marino">
+              💡 ¿Quieres guardar tu historial de documentos?
+            </p>
+            <p className="text-xs text-gris-600 mt-1">
+              Crea una cuenta gratis para acceder a tus documentos desde
+              cualquier dispositivo. Es opcional — puedes continuar sin registrarte.
+            </p>
+          </div>
+          <Link
+            href={`/auth/registro?redirect=/vista-previa/${documentoId}`}
+            className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-xl border border-azul-marino text-azul-marino text-sm font-medium hover:bg-azul-marino hover:text-white transition-colors min-h-[40px]"
+          >
+            Crear cuenta gratis
+          </Link>
+        </div>
+      )}
 
       <VistaPrevia textoDocumento={documento.texto_generado} />
 

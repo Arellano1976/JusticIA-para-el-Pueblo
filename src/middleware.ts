@@ -3,19 +3,17 @@ import { createServerClient } from "@supabase/ssr";
 import { ADMIN_EMAILS } from "@/config/admin";
 
 // Rutas que requieren autenticacion
+// NOTA: /escribir, /vista-previa y /api/generar-documento son públicas —
+// el registro solo es obligatorio en /pago (antes del cobro).
 const RUTAS_PROTEGIDAS = [
   "/mis-documentos",
   "/pago",
-  "/vista-previa",
   "/api/descargar",
-  "/api/generar-documento",
-  "/api/analizar-demanda",
   "/api/mis-documentos",
   "/api/upgrade-plan",
   "/api/auth/actualizar-plan",
   "/api/stripe",
   "/elegir-plan",
-  "/escribir",
 ];
 
 // Rutas exclusivas del administrador
@@ -109,18 +107,13 @@ export const config = {
     "/mis-documentos/:path*",
     "/pago",
     "/pago/:path*",
-    "/vista-previa",
-    "/vista-previa/:path*",
     "/api/descargar",
     "/api/descargar/:path*",
-    "/api/generar-documento",
-    "/api/analizar-demanda",
     "/api/mis-documentos",
     "/api/upgrade-plan",
     "/api/auth/actualizar-plan",
     "/api/stripe/:path*",
     "/elegir-plan",
-    "/escribir/:path*",
     "/admin",
     "/admin/:path*",
     "/api/admin/:path*",

@@ -24,12 +24,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get the document to know the price
+    // Get the document to know the price.
+    // Accept both owned documents and anonymous ones (usuario_id IS NULL) —
+    // anonymous documents will be associated with this user below.
     const { data: documento } = await supabaseAdmin
       .from("documentos")
-      .select("id, tipo_escrito, precio_cobrado, estado")
+      .select("id, tipo_escrito, precio_cobrado, estado, usuario_id")
       .eq("id", documentoId)
-      .eq("usuario_id", session.userId)
+      .or(`usuario_id.eq.${session.userId},usuario_id.is.null`)
       .single();
 
     if (!documento) {
@@ -37,6 +39,15 @@ export async function POST(request: NextRequest) {
         { error: "Documento no encontrado." },
         { status: 404 }
       );
+    }
+
+    // If the document was generated anonymously (usuario_id IS NULL),
+    // associate it with the now-authenticated user before charging.
+    if (!documento.usuario_id) {
+      await supabaseAdmin
+        .from("documentos")
+        .update({ usuario_id: session.userId })
+        .eq("id", documentoId);
     }
 
     // Admin users: skip Stripe, mark document as paid directly
@@ -63,7 +74,6 @@ export async function POST(request: NextRequest) {
     let precioFinal = precioBase;
     let codigoPromoData: { id: string; descuento_porcentaje: number } | null = null;
 
-    // Validate and apply promo code if provided
     if (codigoPromo) {
       const { data: codigo } = await supabaseAdmin
         .from("codigos_promocion")
@@ -122,8 +132,6 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Apply discount — usage is recorded AFTER Stripe session creation to avoid
-      // marking codes as used when payment hasn't started yet.
       precioFinal = Math.round(precioBase * (1 - codigo.descuento_porcentaje / 100));
       codigoPromoData = { id: codigo.id, descuento_porcentaje: codigo.descuento_porcentaje };
     }
@@ -141,7 +149,6 @@ export async function POST(request: NextRequest) {
 
     const appUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "https://www.justiciaparaelpueblo.com";
 
-    // If price is 0 after discount, skip Stripe and mark as paid directly
     if (precioFinal <= 0) {
       await supabaseAdmin
         .from("documentos")
@@ -161,7 +168,6 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Create Stripe Checkout Session
     const checkoutSession = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       currency: "mxn",
@@ -170,9 +176,7 @@ export async function POST(request: NextRequest) {
           price_data: {
             currency: "mxn",
             product_data: {
-              name:
-                nombresEscritos[documento.tipo_escrito] ||
-                "Documento legal",
+              name: nombresEscritos[documento.tipo_escrito] || "Documento legal",
               description: codigoPromoData
                 ? `Documento legal completo (${codigoPromoData.descuento_porcentaje}% de descuento aplicado)`
                 : "Documento legal completo en formato Word y PDF, sin marca de agua.",
@@ -193,7 +197,6 @@ export async function POST(request: NextRequest) {
       customer_email: session.email,
     });
 
-    // Save payment record
     await supabaseAdmin.from("pagos").insert({
       documento_id: documentoId,
       usuario_id: session.userId,
@@ -202,7 +205,6 @@ export async function POST(request: NextRequest) {
       stripe_session: checkoutSession.id,
     });
 
-    // Record promo code usage AFTER Stripe session is created successfully
     if (codigoPromoData) {
       const { data: codigoDB } = await supabaseAdmin
         .from("codigos_promocion")
