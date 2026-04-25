@@ -76,6 +76,14 @@ export async function middleware(request: NextRequest) {
         { status: 401 }
       );
     }
+    // Rutas admin sin sesión → redirigir al inicio (no al login con redirect=/admin)
+    // El admin puede iniciar sesión desde el botón "Entrar" del header.
+    if (esRutaAdmin) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     url.searchParams.set("redirect", pathname + request.nextUrl.search);
