@@ -21,6 +21,16 @@ const explicaciones: Record<string, string> = {
     "Un recurso para proteger tus derechos familiares cuando un juez toma una decisión que consideras injusta.",
   amparo_indirecto_laboral:
     "Protege tus derechos laborales cuando una autoridad del trabajo actúa de forma injusta o viola tus garantías.",
+  pension_adulto_mayor:
+    "Si tienes 60 años o más y tus hijos no te apoyan económicamente, la ley los obliga a darte una pensión. Este documento le pide al juez que ordene esa pensión a tu favor.",
+  guardia_custodia:
+    "Si quieres que tus hijos vivan contigo legalmente, necesitas pedir al juez la guarda y custodia. Incluye un régimen de visitas para que los niños también convivan con el otro padre o madre.",
+  recurso_apelacion:
+    "Cuando un juez dictó una sentencia o resolución con la que no estás de acuerdo, puedes pedir a un tribunal superior que la revise y la cambie. Esto se llama apelación.",
+  recurso_revision_amparo:
+    "Si un Juez de Distrito negó tu amparo o lo resolvió de forma incorrecta, puedes pedir a un Tribunal Colegiado que revise esa sentencia.",
+  queja:
+    "Un recurso especial dentro del juicio de amparo para impugnar decisiones procesales: cuando te desechan el amparo, niegan la suspensión, o hay excesos en el cumplimiento.",
 };
 
 interface AmparoSubtipo {
