@@ -53,7 +53,15 @@ function PagoExitoContent() {
           body: JSON.stringify({ documentoId, sessionId }),
         });
 
-        if (!res.ok) {
+        if (res.ok) {
+          if (typeof window !== "undefined" && (window as any).ttq) {
+            (window as any).ttq.track("CompletePayment", {
+              content_type: "product",
+              content_id: documentoId,
+              currency: "MXN",
+            });
+          }
+        } else {
           const data = await res.json();
           setError(data.error || "Error al verificar el pago.");
         }
