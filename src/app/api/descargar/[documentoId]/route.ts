@@ -15,22 +15,19 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   const { searchParams } = new URL(request.url);
   const formato = searchParams.get("formato") || "docx";
 
+  // Sesión opcional — la descarga es accesible sin cuenta
   const session = await getSession();
 
-  if (!session) {
-    return NextResponse.json(
-      { error: "Necesitas iniciar sesión." },
-      { status: 401 }
-    );
-  }
-
-  // Get document and verify ownership + payment
-  const { data } = await supabaseAdmin
+  // Buscar el documento por ID. Si el usuario tiene sesión, aceptar documentos
+  // suyos o anónimos; si no hay sesión, aceptar solo documentos anónimos.
+  const query = supabaseAdmin
     .from("documentos")
     .select("id, tipo_escrito, estado, texto_generado, descargas_count")
-    .eq("id", documentoId)
-    .eq("usuario_id", session.userId)
-    .single();
+    .eq("id", documentoId);
+
+  const { data } = session
+    ? await query.or(`usuario_id.eq.${session.userId},usuario_id.is.null`).single()
+    : await query.is("usuario_id", null).single();
 
   const documento = data as unknown as Pick<Documentos, "id" | "tipo_escrito" | "estado" | "texto_generado" | "descargas_count"> | null;
 
@@ -41,8 +38,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     );
   }
 
-  // Admin users can download without payment
-  if (documento.estado !== "pagado" && documento.estado !== "descargado" && !isAdmin(session.email)) {
+  // Admin users can download without payment; anonymous users need to have paid
+  if (documento.estado !== "pagado" && documento.estado !== "descargado" && !(session && isAdmin(session.email))) {
     return NextResponse.json(
       { error: "Este documento no ha sido pagado." },
       { status: 403 }
