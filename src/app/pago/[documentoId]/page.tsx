@@ -83,7 +83,20 @@ export default function PagoPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ documentoId, codigoPromo: codigoValido ? codigoPromo : undefined }),
       });
-      if (!res.ok) throw new Error("Error al crear sesión de pago");
+
+      if (!res.ok) {
+        // Leer el mensaje de error del JSON antes de mostrar en pantalla
+        const data = await res.json().catch(() => ({}));
+        const msg = data.error || "";
+        if (msg.toLowerCase().includes("ya fue pagado")) {
+          setError("Este documento ya fue pagado. Si ya completaste el pago, revisa tu correo o ve a Mis documentos.");
+        } else {
+          setError(msg || "Hubo un problema al procesar tu pago. Intenta de nuevo.");
+        }
+        setCargando(false);
+        return;
+      }
+
       const { url } = await res.json();
       window.location.href = url;
     } catch {
