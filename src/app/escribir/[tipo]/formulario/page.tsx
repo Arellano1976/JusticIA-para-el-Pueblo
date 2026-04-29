@@ -35,6 +35,7 @@ function FormularioContent() {
   const router = useRouter();
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const estado = searchParams.get("estado") || "";
+  const municipio = searchParams.get("municipio") || "";
   const documentoId = searchParams.get("documentoId") || "";
   const [cargando, setCargando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
@@ -111,7 +112,8 @@ function FormularioContent() {
         body: JSON.stringify({
           tipoEscrito: tipo,
           estadoRepublica: estado,
-          datosFormulario: datos,
+          // Incluir municipio para que el AI lo use al determinar la autoridad competente
+          datosFormulario: municipio ? { municipio, ...datos } : datos,
           ...(documentoId ? { documentoId } : {}),
         }),
       });
@@ -129,9 +131,10 @@ function FormularioContent() {
 
       const result = await response.json();
 
-      // If this was a paid document (pay-first flow), go to download page
+      // Flujo paga-primero: documento ya estaba pagado, ir a pantalla de descarga.
+      // Flujo clásico: ir a vista previa con marca de agua.
       if (documentoId && pagado) {
-        router.push(`/pago/exito?documento_id=${result.documentoId || documentoId}&session_id=prepaid`);
+        router.push(`/pago/exito?documento_id=${result.documentoId || documentoId}&session_id=ya_generado`);
       } else {
         router.push(`/vista-previa/${result.documentoId}`);
       }

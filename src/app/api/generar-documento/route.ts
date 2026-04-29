@@ -152,7 +152,7 @@ export async function POST(request: NextRequest) {
         .update({
           datos_formulario: datosFormulario,
           texto_generado: documentoGenerado.textoCompleto,
-          estado: "descargado", // Already paid, mark as ready
+          estado: "pagado", // Ya pagado antes del formulario, mantener como pagado
         })
         .eq("id", existingDocId);
       dbError = updateErr;
@@ -226,7 +226,7 @@ export async function GET(request: NextRequest) {
   // Service role (supabaseAdmin) bypasses RLS, so we enforce access control here.
   let query = supabaseAdmin
     .from("documentos")
-    .select("id, tipo_escrito, texto_generado, precio_cobrado, estado")
+    .select("id, tipo_escrito, texto_generado, precio_cobrado, estado, estado_republica, datos_formulario")
     .eq("id", id);
 
   if (session) {

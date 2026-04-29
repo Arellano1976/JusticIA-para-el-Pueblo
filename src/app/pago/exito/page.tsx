@@ -90,14 +90,19 @@ function PagoExitoContent() {
   useEffect(() => {
     if (verificando || !docInfo) return;
 
-    // If the document has no generated text yet, it needs the formulario
+    // Si el documento no tiene texto generado aún → ir al formulario (flujo paga-primero)
     if (!docInfo.texto_generado) {
       const slug = docInfo.tipo_escrito.replace(/_/g, "-");
+      const estadoParam = encodeURIComponent(docInfo.estado_republica || "");
+      // _municipio fue guardado en datos_formulario al crear el borrador
+      const municipioParam = encodeURIComponent(
+        (docInfo as any).datos_formulario?._municipio || ""
+      );
       router.replace(
-        `/escribir/${slug}/formulario?documentoId=${documentoId}&estado=${docInfo.estado_republica}`
+        `/escribir/${slug}/formulario?documentoId=${documentoId}&estado=${estadoParam}&municipio=${municipioParam}`
       );
     }
-    // If document already has text, show download page (existing flow)
+    // Si ya tiene texto → mostrar pantalla de descarga (flujo clásico / admin)
   }, [verificando, docInfo, documentoId, router]);
 
   if (verificando) {

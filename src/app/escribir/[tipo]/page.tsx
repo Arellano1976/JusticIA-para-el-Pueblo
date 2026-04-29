@@ -61,6 +61,7 @@ export default function EscribirTipoPage() {
         body: JSON.stringify({
           tipoEscrito: tipo,
           estadoRepublica: estadoSeleccionado,
+          municipio: municipioSeleccionado,
         }),
       });
       const data = await res.json();
