@@ -189,7 +189,6 @@ export async function POST(request: NextRequest) {
         usuario_id: session?.userId || "",
         ...(codigoPromoData ? { codigo_promo_id: codigoPromoData.id } : {}),
       },
-      ...(session?.email ? { customer_email: session.email } : {}),
     });
 
     await supabaseAdmin.from("pagos").insert({
