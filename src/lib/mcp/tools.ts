@@ -141,9 +141,11 @@ export async function callMCPTool(
       const { tipo_escrito, estado_republica, datos_formulario } = args as any;
 
       const prompt = construirPrompt({ tipoEscrito: tipo_escrito, estadoRepublica: estado_republica, datosFormulario: datos_formulario });
-      const TIPOS_SIMPLES = ["denuncia_mp", "querella"];
+      // Sonnet 4.7 solo para documentos complejos; todo lo demás usa Haiku (fase de prueba)
+      const TIPOS_SONNET = ["contestacion_demanda"];
+      const esSonnet = TIPOS_SONNET.includes(tipo_escrito) || tipo_escrito?.startsWith("amparo_");
       const esAmparo = tipo_escrito?.startsWith("amparo_");
-      const modeloIA = TIPOS_SIMPLES.includes(tipo_escrito) ? "claude-haiku-4-5-20251001" : "claude-sonnet-4-6";
+      const modeloIA = esSonnet ? "claude-sonnet-4-7" : "claude-haiku-4-5-20251001";
       const maxTokens = esAmparo ? 16000 : 12000;
 
       const message = await anthropic.messages.create({

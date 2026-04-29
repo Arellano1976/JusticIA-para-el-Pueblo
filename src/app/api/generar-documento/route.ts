@@ -94,10 +94,11 @@ export async function POST(request: NextRequest) {
       console.log(`[API] Sin contexto Drive — usando hasta ${maxBusquedasWeb} búsquedas web`);
     }
 
-    const TIPOS_SIMPLES = ["denuncia_mp", "querella"];
-    const esSimple = TIPOS_SIMPLES.includes(tipoEscrito);
+    // Sonnet 4.7 solo para documentos complejos; todo lo demás usa Haiku (fase de prueba)
+    const TIPOS_SONNET = ["contestacion_demanda"];
+    const esSonnet = TIPOS_SONNET.includes(tipoEscrito) || tipoEscrito.startsWith("amparo_");
     const esAmparo = tipoEscrito.startsWith("amparo_");
-    const modeloIA = esSimple ? "claude-haiku-4-5-20251001" : "claude-sonnet-4-6";
+    const modeloIA = esSonnet ? "claude-sonnet-4-7" : "claude-haiku-4-5-20251001";
     const maxTokens = esAmparo ? 16000 : 12000;
 
     const message = await anthropic.messages.create({

@@ -189,7 +189,7 @@ IMPORTANTE: Para el campo "juzgado", si encontraste el acuerdo de radicación, u
     });
 
     const message = await anthropic.messages.create({
-      model: "claude-sonnet-4-6",
+      model: "claude-haiku-4-5-20251001", // fase de prueba
       max_tokens: 6000,
       messages: [
         {
