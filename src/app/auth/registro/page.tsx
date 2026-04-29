@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +16,17 @@ export default function RegistroPage() {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [exito, setExito] = useState(false);
+  const [loginHref, setLoginHref] = useState("/auth/login");
+  const [redirectParam, setRedirectParam] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get("redirect");
+    if (redirect) {
+      setRedirectParam(redirect);
+      setLoginHref(`/auth/login?redirect=${encodeURIComponent(redirect)}`);
+    }
+  }, []);
 
   async function handleRegistro(e: React.FormEvent) {
     e.preventDefault();
@@ -29,12 +40,16 @@ export default function RegistroPage() {
     }
 
     const supabase = createClient();
+    // Incluir el redirect original en el callback para volver al pago tras confirmar email
+    const nextAfterConfirm = redirectParam
+      ? `/auth/callback?next=${encodeURIComponent(redirectParam)}`
+      : "/auth/callback";
     const { error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: { nombre },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${window.location.origin}${nextAfterConfirm}`,
       },
     });
 
@@ -123,7 +138,7 @@ export default function RegistroPage() {
         <p className="text-sm text-gris-500 text-center mt-6">
           ¿Ya tienes cuenta?{" "}
           <Link
-            href="/auth/login"
+            href={loginHref}
             className="text-azul-marino font-medium hover:underline"
           >
             Entra aquí
