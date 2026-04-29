@@ -15,21 +15,14 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   const { searchParams } = new URL(request.url);
   const formato = searchParams.get("formato") || "docx";
 
-  const session = await getSession();
+  // Auth is optional — payment status is the gate for downloads
+  const session = await getSession().catch(() => null);
 
-  if (!session) {
-    return NextResponse.json(
-      { error: "Necesitas iniciar sesión." },
-      { status: 401 }
-    );
-  }
-
-  // Get document and verify ownership + payment
-  const { data } = await supabaseAdmin
+  // Get document by ID only — no auth filter (payment is the access gate)
+  const { data } = await (supabaseAdmin as any)
     .from("documentos")
     .select("id, tipo_escrito, estado, texto_generado, descargas_count")
     .eq("id", documentoId)
-    .eq("usuario_id", session.userId)
     .single();
 
   const documento = data as unknown as Pick<Documentos, "id" | "tipo_escrito" | "estado" | "texto_generado" | "descargas_count"> | null;
@@ -41,8 +34,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     );
   }
 
-  // Admin users can download without payment
-  if (documento.estado !== "pagado" && documento.estado !== "descargado" && !isAdmin(session.email)) {
+  // Admin users can download without payment; everyone else needs payment
+  const esAdmin = session ? isAdmin(session.email) : false;
+  if (documento.estado !== "pagado" && documento.estado !== "descargado" && !esAdmin) {
     return NextResponse.json(
       { error: "Este documento no ha sido pagado." },
       { status: 403 }

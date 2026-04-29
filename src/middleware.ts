@@ -7,12 +7,9 @@ import { ADMIN_EMAILS } from "@/config/admin";
 // el registro solo es obligatorio en /pago (antes del cobro).
 const RUTAS_PROTEGIDAS = [
   "/mis-documentos",
-  "/pago",
-  "/api/descargar",
   "/api/mis-documentos",
   "/api/upgrade-plan",
   "/api/auth/actualizar-plan",
-  "/api/stripe",
   "/elegir-plan",
 ];
 
@@ -113,14 +110,9 @@ export const config = {
   matcher: [
     "/mis-documentos",
     "/mis-documentos/:path*",
-    "/pago",
-    "/pago/:path*",
-    "/api/descargar",
-    "/api/descargar/:path*",
     "/api/mis-documentos",
     "/api/upgrade-plan",
     "/api/auth/actualizar-plan",
-    "/api/stripe/:path*",
     "/elegir-plan",
     "/admin",
     "/admin/:path*",

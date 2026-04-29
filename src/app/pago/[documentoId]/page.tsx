@@ -14,8 +14,8 @@ export default function PagoPage() {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
-  // Auth state
-  const [verificandoAuth, setVerificandoAuth] = useState(true);
+  // Auth state — optional, does NOT block payment
+  const [verificandoAuth, setVerificandoAuth] = useState(false);
   const [usuarioLogueado, setUsuarioLogueado] = useState(false);
 
   // Promo code state
@@ -112,62 +112,7 @@ export default function PagoPage() {
     );
   }
 
-  // Gate de registro: el usuario no está logueado
-  if (!usuarioLogueado) {
-    return (
-      <div className="max-w-lg mx-auto px-4 py-8 md:py-16">
-        <Link
-          href={`/vista-previa/${documentoId}`}
-          className="inline-flex items-center text-sm text-gris-500 hover:text-azul-marino mb-6 transition-colors"
-        >
-          &larr; Volver a la vista previa
-        </Link>
-
-        <div className="bg-white border border-gris-200 rounded-2xl p-6 md:p-8 text-center">
-          <div className="w-16 h-16 bg-azul-marino/10 rounded-full flex items-center justify-center mx-auto mb-5">
-            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-              className="text-azul-marino">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-
-          <h1 className="text-2xl font-bold text-gris-900 mb-3">
-            Crea tu cuenta para continuar
-          </h1>
-          <p className="text-gris-600 mb-2">
-            Para descargar tu documento necesitas una cuenta.
-          </p>
-          <p className="text-sm text-gris-500 mb-8">
-            Es gratis y solo toma un minuto. Tu documento ya está guardado —
-            no tendrás que volver a llenarlo.
-          </p>
-
-          <div className="space-y-3">
-            <Link
-              href={`/auth/registro?redirect=/pago/${documentoId}`}
-              className="w-full inline-flex items-center justify-center px-6 py-4 rounded-xl bg-azul-marino text-white font-semibold hover:bg-azul-marino/90 transition-colors min-h-[52px]"
-            >
-              Crear cuenta gratis →
-            </Link>
-            <Link
-              href={`/auth/login?redirect=/pago/${documentoId}`}
-              className="w-full inline-flex items-center justify-center px-6 py-4 rounded-xl border border-gris-300 text-gris-700 font-medium hover:bg-gris-50 transition-colors min-h-[52px]"
-            >
-              Ya tengo cuenta — Iniciar sesión
-            </Link>
-          </div>
-
-          <p className="text-xs text-gris-400 mt-6">
-            🔒 Tu información está protegida. No enviamos spam.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Usuario autenticado: mostrar resumen de pago normal
+  // Mostrar resumen de pago — sin gate de registro (pago anónimo habilitado)
   return (
     <div className="max-w-lg mx-auto px-4 py-8 md:py-16">
       <Link

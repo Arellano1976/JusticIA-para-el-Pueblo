@@ -15,23 +15,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const session = await getSession();
+    // Auth is optional — anonymous users can pay too
+    const session = await getSession().catch(() => null);
 
-    if (!session) {
-      return NextResponse.json(
-        { error: "Necesitas iniciar sesión." },
-        { status: 401 }
-      );
-    }
-
-    // Get the document to know the price.
-    // Accept both owned documents and anonymous ones (usuario_id IS NULL) —
-    // anonymous documents will be associated with this user below.
-    const { data: documento } = await supabaseAdmin
+    // Get document by ID only — no auth filter required for payment
+    const { data: documento } = await (supabaseAdmin as any)
       .from("documentos")
       .select("id, tipo_escrito, precio_cobrado, estado, usuario_id")
       .eq("id", documentoId)
-      .or(`usuario_id.eq.${session.userId},usuario_id.is.null`)
       .single();
 
     if (!documento) {
@@ -41,17 +32,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // If the document was generated anonymously (usuario_id IS NULL),
-    // associate it with the now-authenticated user before charging.
-    if (!documento.usuario_id) {
-      await supabaseAdmin
+    // If the document was generated anonymously and user is now logged in,
+    // associate it with the authenticated user.
+    if (!documento.usuario_id && session) {
+      await (supabaseAdmin as any)
         .from("documentos")
         .update({ usuario_id: session.userId })
         .eq("id", documentoId);
     }
 
     // Admin users: skip Stripe, mark document as paid directly
-    if (isAdmin(session.email)) {
+    if (session && isAdmin(session.email)) {
       await supabaseAdmin
         .from("documentos")
         .update({ estado: "pagado", precio_cobrado: 0 })
@@ -102,33 +93,35 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const { data: usoExistente } = await supabaseAdmin
-        .from("usos_codigo")
-        .select("id")
-        .eq("codigo_id", codigo.id)
-        .eq("usuario_id", session.userId)
-        .limit(1);
-
-      if (usoExistente && usoExistente.length > 0) {
-        return NextResponse.json(
-          { error: "Ya has usado este código." },
-          { status: 400 }
-        );
-      }
-
-      if (codigo.solo_primer_documento) {
-        const { data: documentosPagados } = await supabaseAdmin
-          .from("documentos")
+      if (session) {
+        const { data: usoExistente } = await supabaseAdmin
+          .from("usos_codigo")
           .select("id")
+          .eq("codigo_id", codigo.id)
           .eq("usuario_id", session.userId)
-          .in("estado", ["pagado", "descargado"])
           .limit(1);
 
-        if (documentosPagados && documentosPagados.length > 0) {
+        if (usoExistente && usoExistente.length > 0) {
           return NextResponse.json(
-            { error: "Este código solo es válido para tu primer documento." },
+            { error: "Ya has usado este código." },
             { status: 400 }
           );
+        }
+
+        if (codigo.solo_primer_documento) {
+          const { data: documentosPagados } = await supabaseAdmin
+            .from("documentos")
+            .select("id")
+            .eq("usuario_id", session.userId)
+            .in("estado", ["pagado", "descargado"])
+            .limit(1);
+
+          if (documentosPagados && documentosPagados.length > 0) {
+            return NextResponse.json(
+              { error: "Este código solo es válido para tu primer documento." },
+              { status: 400 }
+            );
+          }
         }
       }
 
@@ -155,9 +148,9 @@ export async function POST(request: NextRequest) {
         .update({ estado: "pagado" })
         .eq("id", documentoId);
 
-      await supabaseAdmin.from("pagos").insert({
+      await (supabaseAdmin as any).from("pagos").insert({
         documento_id: documentoId,
-        usuario_id: session.userId,
+        usuario_id: session?.userId || null,
         monto: 0,
         estado: "completado",
         stripe_session: `promo_${codigoPromoData?.id || "free"}`,
@@ -191,15 +184,14 @@ export async function POST(request: NextRequest) {
       cancel_url: `${appUrl}/pago/${documentoId}`,
       metadata: {
         documento_id: documentoId,
-        usuario_id: session.userId,
+        ...(session ? { usuario_id: session.userId } : {}),
         ...(codigoPromoData ? { codigo_promo_id: codigoPromoData.id } : {}),
       },
-      customer_email: session.email,
     });
 
-    await supabaseAdmin.from("pagos").insert({
+    await (supabaseAdmin as any).from("pagos").insert({
       documento_id: documentoId,
-      usuario_id: session.userId,
+      usuario_id: session?.userId || null,
       monto: precioFinal,
       estado: "pendiente",
       stripe_session: checkoutSession.id,
@@ -212,9 +204,9 @@ export async function POST(request: NextRequest) {
         .eq("id", codigoPromoData.id)
         .single();
 
-      await supabaseAdmin.from("usos_codigo").insert({
+      await (supabaseAdmin as any).from("usos_codigo").insert({
         codigo_id: codigoPromoData.id,
-        usuario_id: session.userId,
+        usuario_id: session?.userId || null,
         documento_id: documentoId,
         descuento_aplicado: codigoPromoData.descuento_porcentaje,
       });
