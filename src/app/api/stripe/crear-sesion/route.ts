@@ -168,7 +168,9 @@ export async function POST(request: NextRequest) {
     }
 
     const checkoutSession = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
+      // automatic_payment_methods activa Stripe Link y otros métodos disponibles
+      // (incluyendo tarjeta). Stripe elige los mejores para el país/divisa del usuario.
+      automatic_payment_methods: { enabled: true },
       currency: "mxn",
       line_items: [
         {

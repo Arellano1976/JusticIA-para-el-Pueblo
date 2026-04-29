@@ -15,7 +15,7 @@ export default function PagoPage() {
   const [error, setError] = useState("");
 
   // Auth state (opcional — solo para redirigir admins y mostrar hint de cuenta)
-  const [verificandoAuth, setVerificandoAuth] = useState(true);
+  // No bloquea el renderizado: el formulario se muestra de inmediato
   const [usuarioLogueado, setUsuarioLogueado] = useState(false);
 
   // Promo code state
@@ -30,27 +30,19 @@ export default function PagoPage() {
     : PRECIO_BASE;
 
   useEffect(() => {
-    async function checkAuth() {
-      try {
-        const res = await fetch("/api/auth/me");
-        if (res.ok) {
-          const { usuario } = await res.json();
-          if (usuario) {
-            setUsuarioLogueado(true);
-            // Admin users don't need to pay — redirect back to preview
-            if (usuario.esAdmin) {
-              router.replace(`/vista-previa/${documentoId}`);
-              return;
-            }
+    // Verificación en background: solo para redirigir admins y mostrar hint de cuenta.
+    // NO bloquea el formulario de pago.
+    fetch("/api/auth/me")
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => {
+        if (data?.usuario) {
+          setUsuarioLogueado(true);
+          if (data.usuario.esAdmin) {
+            router.replace(`/vista-previa/${documentoId}`);
           }
         }
-      } catch {
-        // Ignore
-      } finally {
-        setVerificandoAuth(false);
-      }
-    }
-    checkAuth();
+      })
+      .catch(() => {/* ignorar errores de red */});
   }, [documentoId, router]);
 
   async function handleValidarCodigo() {
@@ -100,19 +92,7 @@ export default function PagoPage() {
     }
   }
 
-  // Mientras se verifica auth, no bloquear — solo esperar para el redirect de admin
-  if (verificandoAuth) {
-    return (
-      <div className="max-w-lg mx-auto px-4 py-16 text-center">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gris-200 rounded w-48 mx-auto mb-4" />
-          <div className="h-64 bg-gris-100 rounded-xl" />
-        </div>
-      </div>
-    );
-  }
-
-  // Mostrar resumen de pago — accesible sin cuenta
+  // Mostrar resumen de pago de inmediato — sin bloquear por auth
   return (
     <div className="max-w-lg mx-auto px-4 py-8 md:py-16">
       <Link
