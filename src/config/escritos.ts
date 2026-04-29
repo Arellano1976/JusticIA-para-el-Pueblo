@@ -103,6 +103,61 @@ export const ESCRITOS: TipoEscrito[] = [
     videoId: 'VIDEO_AMPARO_INDIRECTO_LABORAL',
     disponible: false,
   },
+  {
+    id: 'pension_adulto_mayor',
+    nombre: 'Pensión alimenticia (adulto mayor)',
+    descripcion:
+      'Si tienes 60 años o más y tus hijos no te apoyan económicamente, puedes pedirle al juez que los obligue a darte una pensión.',
+    materia: 'familiar',
+    fase: 1,
+    icono: '👴',
+    videoId: 'VIDEO_PENSION_ADULTO_MAYOR',
+    disponible: true,
+  },
+  {
+    id: 'guardia_custodia',
+    nombre: 'Guarda y custodia de hijos',
+    descripcion:
+      'Pide al juez que tus hijos vivan contigo legalmente. Incluye régimen de visitas para el otro padre o madre.',
+    materia: 'familiar',
+    fase: 1,
+    icono: '👧',
+    videoId: 'VIDEO_GUARDIA_CUSTODIA',
+    disponible: true,
+  },
+  {
+    id: 'recurso_apelacion',
+    nombre: 'Recurso de apelación',
+    descripcion:
+      'Impugna una sentencia o resolución de un juez ante un tribunal superior cuando consideras que se equivocó.',
+    materia: 'civil',
+    fase: 1,
+    icono: '📑',
+    videoId: 'VIDEO_RECURSO_APELACION',
+    disponible: true,
+  },
+  {
+    id: 'recurso_revision_amparo',
+    nombre: 'Recurso de revisión en amparo',
+    descripcion:
+      'Impugna la sentencia de un Juzgado de Distrito en amparo ante un Tribunal Colegiado.',
+    materia: 'amparo',
+    fase: 1,
+    icono: '🔍',
+    videoId: 'VIDEO_RECURSO_REVISION',
+    disponible: true,
+  },
+  {
+    id: 'queja',
+    nombre: 'Recurso de queja',
+    descripcion:
+      'Recurso especial para impugnar actos procesales específicos en amparo: desechamientos, suspensión, cumplimiento.',
+    materia: 'amparo',
+    fase: 1,
+    icono: '📣',
+    videoId: 'VIDEO_RECURSO_QUEJA',
+    disponible: true,
+  },
 
   // ── Fase 2 (próximamente) ─────────────────────────────
   {

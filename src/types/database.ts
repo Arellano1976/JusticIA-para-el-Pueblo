@@ -18,6 +18,7 @@ export interface Database {
           plan: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho: string | null;
           stripe_customer: string | null;
+          usuario_portal_judicial: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -29,6 +30,7 @@ export interface Database {
           plan?: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho?: string | null;
           stripe_customer?: string | null;
+          usuario_portal_judicial?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -40,6 +42,7 @@ export interface Database {
           plan?: 'gratuito' | 'documentos' | 'abogado';
           logo_despacho?: string | null;
           stripe_customer?: string | null;
+          usuario_portal_judicial?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -48,7 +51,7 @@ export interface Database {
       documentos: {
         Row: {
           id: string;
-          usuario_id: string;
+          usuario_id: string | null;
           tipo_escrito: string;
           estado_republica: string;
           estado: 'borrador' | 'generado' | 'pagado' | 'descargado' | 'pendiente_pago';
@@ -63,7 +66,7 @@ export interface Database {
         };
         Insert: {
           id?: string;
-          usuario_id: string;
+          usuario_id?: string | null;
           tipo_escrito: string;
           estado_republica: string;
           estado?: 'borrador' | 'generado' | 'pagado' | 'descargado' | 'pendiente_pago';

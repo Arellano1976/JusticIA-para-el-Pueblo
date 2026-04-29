@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +15,15 @@ export default function LoginPage() {
   const [recordar, setRecordar] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const [registroHref, setRegistroHref] = useState("/auth/registro");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get("redirect");
+    if (redirect) {
+      setRegistroHref(`/auth/registro?redirect=${encodeURIComponent(redirect)}`);
+    }
+  }, []);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -43,9 +52,13 @@ export default function LoginPage() {
         localStorage.removeItem("remember_session");
       }
 
+      // Respetar el parámetro redirect (puede venir del middleware al proteger /pago)
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get("redirect") || "/mis-documentos";
+
       // Navegación completa (no router.push) para que el middleware
       // lea las cookies de Supabase correctamente en la primera carga
-      window.location.href = "/mis-documentos";
+      window.location.href = redirect;
     } catch (err) {
       console.error("Error en login:", err);
       setError("Error al conectar con el servidor. Intenta de nuevo.");
@@ -54,6 +67,13 @@ export default function LoginPage() {
   }
 
   async function handleGoogleLogin() {
+    // Guardar el redirect en sessionStorage antes de salir a Google OAuth
+    // (el callback OAuth no preserva parámetros custom)
+    const params = new URLSearchParams(window.location.search);
+    const redirect = params.get("redirect");
+    if (redirect) {
+      sessionStorage.setItem("oauth_redirect", redirect);
+    }
     const supabase = createClient();
     await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -155,7 +175,7 @@ export default function LoginPage() {
         <p className="text-sm text-gris-500 text-center mt-6">
           ¿No tienes cuenta?{" "}
           <Link
-            href="/auth/registro"
+            href={registroHref}
             className="text-azul-marino font-medium hover:underline"
           >
             Regístrate aquí

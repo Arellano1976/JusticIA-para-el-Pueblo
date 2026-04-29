@@ -15,11 +15,11 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   const { searchParams } = new URL(request.url);
   const formato = searchParams.get("formato") || "docx";
 
-  // Auth is optional — payment status is the gate for downloads
-  const session = await getSession().catch(() => null);
+  // Sesión opcional — la descarga es accesible sin cuenta.
+  // El UUID del documento (128 bits) es el mecanismo de seguridad suficiente.
+  const session = await getSession();
 
-  // Get document by ID only — no auth filter (payment is the access gate)
-  const { data } = await (supabaseAdmin as any)
+  const { data } = await supabaseAdmin
     .from("documentos")
     .select("id, tipo_escrito, estado, texto_generado, descargas_count")
     .eq("id", documentoId)
@@ -34,9 +34,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     );
   }
 
-  // Admin users can download without payment; everyone else needs payment
-  const esAdmin = session ? isAdmin(session.email) : false;
-  if (documento.estado !== "pagado" && documento.estado !== "descargado" && !esAdmin) {
+  // Admin users can download without payment; anonymous users need to have paid
+  if (documento.estado !== "pagado" && documento.estado !== "descargado" && !(session && isAdmin(session.email))) {
     return NextResponse.json(
       { error: "Este documento no ha sido pagado." },
       { status: 403 }

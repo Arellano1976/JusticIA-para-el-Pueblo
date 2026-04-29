@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { SelectorEstado } from "@/components/SelectorEstado";
+import { SelectorMunicipio } from "@/components/SelectorMunicipio";
 import { VideoExplicativo } from "@/components/VideoExplicativo";
 import { ESCRITOS as CATALOGO_ESCRITOS } from "@/config/escritos";
 import { formatPrecioMXN, getPrecio } from "@/config/precios";
@@ -14,7 +15,9 @@ export default function EscribirTipoPage() {
   const router = useRouter();
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const [estadoSeleccionado, setEstadoSeleccionado] = useState("");
+  const [municipioSeleccionado, setMunicipioSeleccionado] = useState("");
   const [errorEstado, setErrorEstado] = useState("");
+  const [errorMunicipio, setErrorMunicipio] = useState("");
   const [cargando, setCargando] = useState(false);
 
   const escrito = CATALOGO_ESCRITOS.find((e) => e.id === tipo);
@@ -29,10 +32,7 @@ export default function EscribirTipoPage() {
           Este tipo de documento aún no está disponible. Estamos trabajando para
           tenerlo listo pronto.
         </p>
-        <Link
-          href="/"
-          className="text-azul-marino font-medium hover:underline"
-        >
+        <Link href="/" className="text-azul-marino font-medium hover:underline">
           &larr; Volver al inicio
         </Link>
       </div>
@@ -42,10 +42,17 @@ export default function EscribirTipoPage() {
   const precio = formatPrecioMXN(getPrecio(escrito.id));
 
   async function handleComenzar() {
+    let hayError = false;
     if (!estadoSeleccionado) {
       setErrorEstado("Selecciona tu estado para continuar.");
-      return;
+      hayError = true;
     }
+    if (!municipioSeleccionado) {
+      setErrorMunicipio("Selecciona tu municipio para continuar.");
+      hayError = true;
+    }
+    if (hayError) return;
+
     setCargando(true);
     try {
       const res = await fetch("/api/crear-documento", {
@@ -82,10 +89,7 @@ export default function EscribirTipoPage() {
         {escrito.nombre}
       </h1>
 
-      <VideoExplicativo
-        videoId={escrito.videoId}
-        titulo={escrito.nombre}
-      />
+      <VideoExplicativo videoId={escrito.videoId} titulo={escrito.nombre} />
 
       <div className="mt-8 space-y-6">
         <div>
@@ -123,14 +127,24 @@ export default function EscribirTipoPage() {
           </div>
         </div>
 
-        <div className="border-t border-gris-200 pt-6">
+        <div className="border-t border-gris-200 pt-6 space-y-4">
           <SelectorEstado
             value={estadoSeleccionado}
             onChange={(val) => {
               setEstadoSeleccionado(val);
+              setMunicipioSeleccionado("");
               setErrorEstado("");
             }}
             error={errorEstado}
+          />
+          <SelectorMunicipio
+            estadoId={estadoSeleccionado}
+            value={municipioSeleccionado}
+            onChange={(val) => {
+              setMunicipioSeleccionado(val);
+              setErrorMunicipio("");
+            }}
+            error={errorMunicipio}
           />
         </div>
 

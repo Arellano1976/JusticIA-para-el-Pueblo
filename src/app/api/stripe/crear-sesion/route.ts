@@ -15,11 +15,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Auth is optional — anonymous users can pay too
-    const session = await getSession().catch(() => null);
+    // Sesión opcional — el pago funciona sin cuenta (usuario anónimo)
+    const session = await getSession();
 
-    // Get document by ID only — no auth filter required for payment
-    const { data: documento } = await (supabaseAdmin as any)
+    // Buscar el documento solo por ID — el UUID es suficiente como mecanismo
+    // de seguridad (128 bits, imposible de adivinar). No filtramos por usuario_id
+    // para que documentos generados con o sin sesión sean igualmente accesibles.
+    const { data: documento } = await supabaseAdmin
       .from("documentos")
       .select("id, tipo_escrito, precio_cobrado, estado, usuario_id")
       .eq("id", documentoId)
@@ -32,10 +34,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // If the document was generated anonymously and user is now logged in,
-    // associate it with the authenticated user.
-    if (!documento.usuario_id && session) {
-      await (supabaseAdmin as any)
+    // If the user is logged in and the document was anonymous, associate it now.
+    if (session && !documento.usuario_id) {
+      await supabaseAdmin
         .from("documentos")
         .update({ usuario_id: session.userId })
         .eq("id", documentoId);
@@ -93,6 +94,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      // Verificar uso por usuario solo si hay sesión activa
       if (session) {
         const { data: usoExistente } = await supabaseAdmin
           .from("usos_codigo")
@@ -148,6 +150,7 @@ export async function POST(request: NextRequest) {
         .update({ estado: "pagado" })
         .eq("id", documentoId);
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (supabaseAdmin as any).from("pagos").insert({
         documento_id: documentoId,
         usuario_id: session?.userId || null,
@@ -184,11 +187,12 @@ export async function POST(request: NextRequest) {
       cancel_url: `${appUrl}/pago/${documentoId}`,
       metadata: {
         documento_id: documentoId,
-        ...(session ? { usuario_id: session.userId } : {}),
+        usuario_id: session?.userId || "",
         ...(codigoPromoData ? { codigo_promo_id: codigoPromoData.id } : {}),
       },
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (supabaseAdmin as any).from("pagos").insert({
       documento_id: documentoId,
       usuario_id: session?.userId || null,
@@ -204,6 +208,7 @@ export async function POST(request: NextRequest) {
         .eq("id", codigoPromoData.id)
         .single();
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (supabaseAdmin as any).from("usos_codigo").insert({
         codigo_id: codigoPromoData.id,
         usuario_id: session?.userId || null,

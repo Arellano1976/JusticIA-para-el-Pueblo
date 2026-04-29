@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
     const usuarioId = session.metadata?.usuario_id;
 
     // ── Pago de documento ──────────────────────────────────────────────────
+    // usuarioId puede ser "" para pagos anónimos — solo requerimos documentoId
     if (session.mode === "payment" && documentoId) {
       await admin
         .from("documentos")
