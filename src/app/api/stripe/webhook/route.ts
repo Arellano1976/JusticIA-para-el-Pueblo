@@ -38,7 +38,8 @@ export async function POST(request: NextRequest) {
     const usuarioId = session.metadata?.usuario_id;
 
     // ── Pago de documento ──────────────────────────────────────────────────
-    if (session.mode === "payment" && documentoId && usuarioId) {
+    // usuarioId puede ser "" para pagos anónimos — solo requerimos documentoId
+    if (session.mode === "payment" && documentoId) {
       await admin
         .from("documentos")
         .update({ estado: "pagado", stripe_payment: session.payment_intent as string })
