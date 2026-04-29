@@ -9,7 +9,7 @@ import { isAdmin } from "@/config/admin";
 
 export async function POST(request: NextRequest) {
   try {
-    const { tipoEscrito, estadoRepublica, datosFormulario } =
+    const { tipoEscrito, estadoRepublica, datosFormulario, documentoId: existingDocId } =
       await request.json();
 
     if (!tipoEscrito || !estadoRepublica || !datosFormulario) {
@@ -139,24 +139,42 @@ export async function POST(request: NextRequest) {
 
     const documentoGenerado = procesarRespuestaIA(respuestaTexto);
 
-    // Save to database — admin documents are free and marked as paid immediately.
-    // Anonymous users (no session) get usuario_id = null; will be associated
-    // with their account when they register before paying.
+    // Save to database
     const precio = esAdmin ? 0 : getPrecio(tipoEscrito);
-    const { data: documento, error: dbError } = await supabaseAdmin
-      .from("documentos")
-      .insert({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        usuario_id: (session ? session.userId : null) as any,
-        tipo_escrito: tipoEscrito,
-        estado_republica: estadoRepublica,
-        estado: esAdmin ? "pagado" : "generado",
-        datos_formulario: datosFormulario,
-        texto_generado: documentoGenerado.textoCompleto,
-        precio_cobrado: precio,
-      })
-      .select("id")
-      .single();
+    let documento: { id: string } | null = null;
+    let dbError: any = null;
+
+    if (existingDocId) {
+      // Pay-first flow: update existing document record with generated text
+      const { error: updateErr } = await supabaseAdmin
+        .from("documentos")
+        .update({
+          datos_formulario: datosFormulario,
+          texto_generado: documentoGenerado.textoCompleto,
+          estado: "descargado", // Already paid, mark as ready
+        })
+        .eq("id", existingDocId);
+      dbError = updateErr;
+      documento = updateErr ? null : { id: existingDocId };
+    } else {
+      // Original flow: create new document record
+      const { data: doc, error: insertErr } = await supabaseAdmin
+        .from("documentos")
+        .insert({
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          usuario_id: (session ? session.userId : null) as any,
+          tipo_escrito: tipoEscrito,
+          estado_republica: estadoRepublica,
+          estado: esAdmin ? "pagado" : "generado",
+          datos_formulario: datosFormulario,
+          texto_generado: documentoGenerado.textoCompleto,
+          precio_cobrado: precio,
+        })
+        .select("id")
+        .single();
+      dbError = insertErr;
+      documento = doc;
+    }
 
     if (dbError) {
       return NextResponse.json(
@@ -178,7 +196,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({
-      documentoId: documento.id,
+      documentoId: documento!.id,
       exito: true,
     });
   } catch (error) {

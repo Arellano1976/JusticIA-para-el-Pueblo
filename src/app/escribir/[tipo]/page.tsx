@@ -15,6 +15,7 @@ export default function EscribirTipoPage() {
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const [estadoSeleccionado, setEstadoSeleccionado] = useState("");
   const [errorEstado, setErrorEstado] = useState("");
+  const [cargando, setCargando] = useState(false);
 
   const escrito = CATALOGO_ESCRITOS.find((e) => e.id === tipo);
 
@@ -40,15 +41,32 @@ export default function EscribirTipoPage() {
 
   const precio = formatPrecioMXN(getPrecio(escrito.id));
 
-  function handleComenzar() {
+  async function handleComenzar() {
     if (!estadoSeleccionado) {
       setErrorEstado("Selecciona tu estado para continuar.");
       return;
     }
-    const slug = escrito!.id.replace(/_/g, "-");
-    router.push(
-      `/escribir/${slug}/formulario?estado=${estadoSeleccionado}`
-    );
+    setCargando(true);
+    try {
+      const res = await fetch("/api/crear-documento", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tipoEscrito: tipo,
+          estadoRepublica: estadoSeleccionado,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.documentoId) {
+        setErrorEstado(data.error || "Error al iniciar tu documento. Intenta de nuevo.");
+        setCargando(false);
+        return;
+      }
+      router.push(`/pago/${data.documentoId}`);
+    } catch {
+      setErrorEstado("Error de conexión. Intenta de nuevo.");
+      setCargando(false);
+    }
   }
 
   return (
@@ -121,8 +139,9 @@ export default function EscribirTipoPage() {
           tamano="lg"
           fullWidth
           onClick={handleComenzar}
+          cargando={cargando}
         >
-          Comenzar mi documento &rarr;
+          Pagar y comenzar mi documento &rarr;
         </Button>
       </div>
     </div>

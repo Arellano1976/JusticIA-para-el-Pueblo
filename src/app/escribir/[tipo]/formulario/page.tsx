@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FormularioWizard } from "@/components/FormularioWizard";
 import { formularioDemandaAlimentos } from "@/config/formularios/demanda-alimentos";
 import { formularioDenunciaMP } from "@/config/formularios/denuncia-mp";
@@ -35,10 +35,37 @@ function FormularioContent() {
   const router = useRouter();
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const estado = searchParams.get("estado") || "";
+  const documentoId = searchParams.get("documentoId") || "";
   const [cargando, setCargando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
   const [modoUpload, setModoUpload] = useState(tipo === "contestacion_demanda");
   const [datosPreCargados, setDatosPreCargados] = useState<Record<string, string> | null>(null);
+  const [verificandoPago, setVerificandoPago] = useState(!!documentoId);
+  const [pagado, setPagado] = useState(!documentoId); // If no documentoId, skip payment check
+
+  // Verify payment if documentoId is present (pay-first flow)
+  useEffect(() => {
+    if (!documentoId) return;
+    async function checkPayment() {
+      try {
+        const res = await fetch(`/api/generar-documento?id=${documentoId}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.estado === "pagado" || data.estado === "descargado") {
+            setPagado(true);
+          } else if (data.estado === "pendiente_pago") {
+            router.replace(`/pago/${documentoId}`);
+            return;
+          }
+        }
+      } catch {
+        // If we can't verify, allow access (fallback)
+        setPagado(true);
+      }
+      setVerificandoPago(false);
+    }
+    checkPayment();
+  }, [documentoId, router]);
 
   let campos = formulariosMap[tipo];
 
@@ -85,11 +112,11 @@ function FormularioContent() {
           tipoEscrito: tipo,
           estadoRepublica: estado,
           datosFormulario: datos,
+          ...(documentoId ? { documentoId } : {}),
         }),
       });
 
       if (response.status === 401) {
-        // Redirect to login if not authenticated
         const currentPath = window.location.pathname + window.location.search;
         router.push(`/auth/login?redirect=${encodeURIComponent(currentPath)}`);
         return;
@@ -101,13 +128,31 @@ function FormularioContent() {
       }
 
       const result = await response.json();
-      router.push(`/vista-previa/${result.documentoId}`);
+
+      // If this was a paid document (pay-first flow), go to download page
+      if (documentoId && pagado) {
+        router.push(`/pago/exito?documento_id=${result.documentoId || documentoId}&session_id=prepaid`);
+      } else {
+        router.push(`/vista-previa/${result.documentoId}`);
+      }
     } catch {
       setErrorGeneral(
         "Hubo un problema al generar tu documento. Por favor intenta de nuevo."
       );
       setCargando(false);
     }
+  }
+
+  if (verificandoPago) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <div className="animate-pulse">
+          <div className="h-6 bg-gris-200 rounded w-48 mx-auto mb-4" />
+          <div className="h-4 bg-gris-100 rounded w-64 mx-auto" />
+        </div>
+        <p className="text-gris-500 mt-4">Verificando tu pago...</p>
+      </div>
+    );
   }
 
   return (

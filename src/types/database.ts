@@ -51,7 +51,7 @@ export interface Database {
           usuario_id: string;
           tipo_escrito: string;
           estado_republica: string;
-          estado: 'borrador' | 'generado' | 'pagado' | 'descargado';
+          estado: 'borrador' | 'generado' | 'pagado' | 'descargado' | 'pendiente_pago';
           datos_formulario: Json;
           texto_generado: string | null;
           precio_cobrado: number | null;
@@ -66,7 +66,7 @@ export interface Database {
           usuario_id: string;
           tipo_escrito: string;
           estado_republica: string;
-          estado?: 'borrador' | 'generado' | 'pagado' | 'descargado';
+          estado?: 'borrador' | 'generado' | 'pagado' | 'descargado' | 'pendiente_pago';
           datos_formulario: Json;
           texto_generado?: string | null;
           precio_cobrado?: number | null;
@@ -81,7 +81,7 @@ export interface Database {
           usuario_id?: string;
           tipo_escrito?: string;
           estado_republica?: string;
-          estado?: 'borrador' | 'generado' | 'pagado' | 'descargado';
+          estado?: 'borrador' | 'generado' | 'pagado' | 'descargado' | 'pendiente_pago';
           datos_formulario?: Json;
           texto_generado?: string | null;
           precio_cobrado?: number | null;
@@ -322,7 +322,7 @@ export interface Database {
       [_ in never]: never;
     };
     Enums: {
-      estado_documento: 'borrador' | 'generado' | 'pagado' | 'descargado';
+      estado_documento: 'borrador' | 'generado' | 'pagado' | 'descargado' | 'pendiente_pago';
       estado_pago: 'pendiente' | 'completado' | 'reembolsado';
       plan_usuario: 'gratuito' | 'documentos' | 'abogado';
     };

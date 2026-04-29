@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
@@ -32,12 +32,13 @@ function SiguientesPasos() {
 
 function PagoExitoContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const documentoId = searchParams.get("documento_id") || "";
   const sessionId = searchParams.get("session_id") || "";
   const [verificando, setVerificando] = useState(true);
   const [error, setError] = useState("");
+  const [docInfo, setDocInfo] = useState<{ tipo_escrito: string; estado: string; estado_republica: string; texto_generado: string | null } | null>(null);
 
-  // Verify payment on load and update DB
   useEffect(() => {
     async function verificarPago() {
       if (!documentoId || !sessionId) {
@@ -59,12 +60,37 @@ function PagoExitoContent() {
         }
       } catch {
         setError("Error de conexión al verificar el pago.");
-      } finally {
-        setVerificando(false);
       }
+
+      // Fetch document info to decide where to redirect
+      try {
+        const docRes = await fetch(`/api/generar-documento?id=${documentoId}`);
+        if (docRes.ok) {
+          const data = await docRes.json();
+          setDocInfo(data);
+        }
+      } catch {
+        // ignore
+      }
+
+      setVerificando(false);
     }
     verificarPago();
   }, [documentoId, sessionId]);
+
+  // After verification, check if document needs form or is ready to download
+  useEffect(() => {
+    if (verificando || !docInfo) return;
+
+    // If the document has no generated text yet, it needs the formulario
+    if (!docInfo.texto_generado) {
+      const slug = docInfo.tipo_escrito.replace(/_/g, "-");
+      router.replace(
+        `/escribir/${slug}/formulario?documentoId=${documentoId}&estado=${docInfo.estado_republica}`
+      );
+    }
+    // If document already has text, show download page (existing flow)
+  }, [verificando, docInfo, documentoId, router]);
 
   if (verificando) {
     return (
@@ -79,6 +105,22 @@ function PagoExitoContent() {
     );
   }
 
+  // If redirecting to formulario, show transitional message
+  if (docInfo && !docInfo.texto_generado) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+        <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <h1 className="text-2xl font-bold text-gris-900 mb-2">¡Pago exitoso!</h1>
+        <p className="text-gris-600">Ahora vamos a generar tu documento. Redirigiendo al formulario...</p>
+      </div>
+    );
+  }
+
+  // Document already generated — show download links
   return (
     <div className="max-w-lg mx-auto px-4 py-8 md:py-16 text-center">
       <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
