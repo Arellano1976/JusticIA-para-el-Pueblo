@@ -53,7 +53,7 @@ function FormularioContent() {
           const data = await res.json();
           if (data.estado === "pagado" || data.estado === "descargado") {
             setPagado(true);
-          } else if (data.estado === "pendiente_pago") {
+          } else if (data.estado === "borrador") {
             router.replace(`/pago/${documentoId}`);
             return;
           }

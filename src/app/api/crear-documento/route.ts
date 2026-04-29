@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
       .insert({
         tipo_escrito: tipoEscrito,
         estado_republica: estadoRepublica,
-        estado: "pendiente_pago",
+        estado: "borrador",
         datos_formulario: {},
         precio_cobrado: precio,
       })
