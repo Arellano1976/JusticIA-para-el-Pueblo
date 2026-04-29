@@ -15,19 +15,15 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   const { searchParams } = new URL(request.url);
   const formato = searchParams.get("formato") || "docx";
 
-  // Sesión opcional — la descarga es accesible sin cuenta
+  // Sesión opcional — la descarga es accesible sin cuenta.
+  // El UUID del documento (128 bits) es el mecanismo de seguridad suficiente.
   const session = await getSession();
 
-  // Buscar el documento por ID. Si el usuario tiene sesión, aceptar documentos
-  // suyos o anónimos; si no hay sesión, aceptar solo documentos anónimos.
-  const query = supabaseAdmin
+  const { data } = await supabaseAdmin
     .from("documentos")
     .select("id, tipo_escrito, estado, texto_generado, descargas_count")
-    .eq("id", documentoId);
-
-  const { data } = session
-    ? await query.or(`usuario_id.eq.${session.userId},usuario_id.is.null`).single()
-    : await query.is("usuario_id", null).single();
+    .eq("id", documentoId)
+    .single();
 
   const documento = data as unknown as Pick<Documentos, "id" | "tipo_escrito" | "estado" | "texto_generado" | "descargas_count"> | null;
 

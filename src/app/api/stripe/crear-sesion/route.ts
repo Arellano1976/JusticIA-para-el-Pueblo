@@ -18,18 +18,14 @@ export async function POST(request: NextRequest) {
     // Sesión opcional — el pago funciona sin cuenta (usuario anónimo)
     const session = await getSession();
 
-    // Get the document to know the price.
-    // Accepted: documents owned by the session user OR anonymous (usuario_id IS NULL).
-    const query = supabaseAdmin
+    // Buscar el documento solo por ID — el UUID es suficiente como mecanismo
+    // de seguridad (128 bits, imposible de adivinar). No filtramos por usuario_id
+    // para que documentos generados con o sin sesión sean igualmente accesibles.
+    const { data: documento } = await supabaseAdmin
       .from("documentos")
       .select("id, tipo_escrito, precio_cobrado, estado, usuario_id")
-      .eq("id", documentoId);
-
-    // If the user is logged in, accept their own docs + anonymous ones;
-    // if anonymous, accept only anonymous documents (no session to match against).
-    const { data: documento } = session
-      ? await query.or(`usuario_id.eq.${session.userId},usuario_id.is.null`).single()
-      : await query.is("usuario_id", null).single();
+      .eq("id", documentoId)
+      .single();
 
     if (!documento) {
       return NextResponse.json(
@@ -168,9 +164,7 @@ export async function POST(request: NextRequest) {
     }
 
     const checkoutSession = await stripe.checkout.sessions.create({
-      // automatic_payment_methods activa Stripe Link y otros métodos disponibles
-      // (incluyendo tarjeta). Stripe elige los mejores para el país/divisa del usuario.
-      automatic_payment_methods: { enabled: true },
+      payment_method_types: ["card"],
       currency: "mxn",
       line_items: [
         {
