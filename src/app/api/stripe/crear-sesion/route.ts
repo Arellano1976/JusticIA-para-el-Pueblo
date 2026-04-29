@@ -150,7 +150,8 @@ export async function POST(request: NextRequest) {
         .update({ estado: "pagado" })
         .eq("id", documentoId);
 
-      await supabaseAdmin.from("pagos").insert({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (supabaseAdmin as any).from("pagos").insert({
         documento_id: documentoId,
         usuario_id: session?.userId || null,
         monto: 0,
@@ -191,7 +192,8 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    await supabaseAdmin.from("pagos").insert({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (supabaseAdmin as any).from("pagos").insert({
       documento_id: documentoId,
       usuario_id: session?.userId || null,
       monto: precioFinal,
@@ -206,7 +208,8 @@ export async function POST(request: NextRequest) {
         .eq("id", codigoPromoData.id)
         .single();
 
-      await supabaseAdmin.from("usos_codigo").insert({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (supabaseAdmin as any).from("usos_codigo").insert({
         codigo_id: codigoPromoData.id,
         usuario_id: session?.userId || null,
         documento_id: documentoId,
