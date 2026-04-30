@@ -3,8 +3,14 @@ interface VideoExplicativoProps {
   titulo?: string;
 }
 
+// Un videoId real de YouTube tiene exactamente 11 caracteres alfanuméricos.
+// Los placeholders del config tienen formato VIDEO_XXXX o son cadenas vacías.
+function esVideoIdValido(id: string): boolean {
+  return Boolean(id) && id !== "placeholder" && !id.startsWith("VIDEO_") && id.length === 11;
+}
+
 export function VideoExplicativo({ videoId, titulo }: VideoExplicativoProps) {
-  if (!videoId || videoId === "placeholder") {
+  if (!esVideoIdValido(videoId)) {
     return (
       <div className="w-full aspect-video bg-gris-100 rounded-2xl flex items-center justify-center">
         <div className="text-center p-6">
