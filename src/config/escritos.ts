@@ -32,7 +32,7 @@ export const ESCRITOS: TipoEscrito[] = [
     materia: 'penal',
     fase: 1,
     icono: '🛡️',
-    videoId: 'VIDEO_DENUNCIA_MP',
+    videoId: 'vdrYjE5Sqyg',
     disponible: true,
   },
   {
@@ -56,7 +56,7 @@ export const ESCRITOS: TipoEscrito[] = [
     materia: 'penal',
     fase: 1,
     icono: '⚖️',
-    videoId: 'VIDEO_QUERELLA',
+    videoId: 'vdrYjE5Sqyg',
     disponible: true,
   },
   {
