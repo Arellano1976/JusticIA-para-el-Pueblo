@@ -78,7 +78,7 @@ export const ESCRITOS: TipoEscrito[] = [
     materia: 'amparo',
     fase: 1,
     icono: '🏛️',
-    videoId: 'VIDEO_AMPARO_INDIRECTO_PENAL',
+    videoId: 'e3Qdbs8sN6c',
     disponible: true,
   },
   {
