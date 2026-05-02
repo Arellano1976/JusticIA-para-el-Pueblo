@@ -77,6 +77,30 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // ── Pay-first enforcement (server-side) ──────────────────────────────────
+    // Non-admin users MUST provide a documentoId that is already in "pagado" state.
+    // This prevents document generation without payment regardless of frontend state.
+    if (!esAdmin) {
+      if (!existingDocId) {
+        return NextResponse.json(
+          { error: "Se requiere completar el pago antes de generar el documento." },
+          { status: 402 }
+        );
+      }
+      const { data: docPago } = await supabaseAdmin
+        .from("documentos")
+        .select("estado")
+        .eq("id", existingDocId)
+        .single();
+      if (!docPago || (docPago.estado !== "pagado" && docPago.estado !== "descargado")) {
+        return NextResponse.json(
+          { error: "El pago de este documento no ha sido confirmado. Completa el pago primero." },
+          { status: 402 }
+        );
+      }
+    }
+    // ─────────────────────────────────────────────────────────────────────────
+
     // Build the prompt for the AI — tries Google Drive first, falls back to web_search
     const { prompt, tieneContextoDrive } = await construirPromptConDrive({
       tipoEscrito,
