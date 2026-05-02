@@ -212,11 +212,22 @@ export async function GET(request: NextRequest) {
           descripcion: `Pago recibido — ${tipoNombre}`,
           created_at: d.created_at,
         });
-      } else {
+      } else if (d.estado === "generado") {
+        // "generado" = el usuario llegó al formulario y lo envió sin pagar (flujo antiguo).
+        // Con los fixes del 2-may-2026 esto ya no debería ocurrir.
         eventos.push({
           id: `doc-${d.id}`,
           tipo: "documento",
-          descripcion: `Documento generado — ${tipoNombre}`,
+          descripcion: `⚠️ Generado sin pago — ${tipoNombre}`,
+          created_at: d.created_at,
+        });
+      } else {
+        // "borrador" = usuario inició el flujo (hizo clic en "Pagar y comenzar") pero no pagó.
+        // Es un carrito abandonado normal — NO se generó ningún texto de documento.
+        eventos.push({
+          id: `doc-${d.id}`,
+          tipo: "documento",
+          descripcion: `Carrito abandonado — ${tipoNombre}`,
           created_at: d.created_at,
         });
       }
