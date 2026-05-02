@@ -54,7 +54,12 @@ export default function LoginPage() {
 
       // Respetar el parámetro redirect (puede venir del middleware al proteger /pago)
       const params = new URLSearchParams(window.location.search);
-      const redirect = params.get("redirect") || "/mis-documentos";
+      const explicitRedirect = params.get("redirect");
+
+      // Si el usuario es administrador y no hay redirect explícito, ir al dashboard
+      const ADMIN_EMAILS = ["arturo_arellano@hotmail.com"];
+      const esAdmin = ADMIN_EMAILS.includes(email.toLowerCase());
+      const redirect = explicitRedirect || (esAdmin ? "/admin" : "/mis-documentos");
 
       // Navegación completa (no router.push) para que el middleware
       // lea las cookies de Supabase correctamente en la primera carga

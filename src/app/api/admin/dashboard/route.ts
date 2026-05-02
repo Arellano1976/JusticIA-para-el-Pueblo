@@ -69,14 +69,24 @@ export async function GET(request: NextRequest) {
       porDiaMap[dia] = (porDiaMap[dia] || 0) + 1;
     });
 
+    const pagadosCount = docs.filter((d: any) => d.estado === "pagado" || d.estado === "descargado").length;
+    const clientesPotencialesCount = docs.filter((d: any) => d.estado === "borrador").length;
+    // Tasa de conversión del embudo: de quienes iniciaron el pago, cuántos completaron
+    const tasaConversionEmbudo =
+      clientesPotencialesCount + pagadosCount > 0
+        ? Math.round((pagadosCount / (clientesPotencialesCount + pagadosCount)) * 100)
+        : 0;
+
     const documentos = {
       total: docs.length,
       porTipo: Object.entries(porTipoMap)
         .map(([tipo, cantidad]) => ({ tipo, cantidad }))
         .sort((a, b) => b.cantidad - a.cantidad),
       vistaPrevia: docs.filter((d: any) => d.estado === "generado").length,
-      pagados: docs.filter((d: any) => d.estado === "pagado" || d.estado === "descargado").length,
+      pagados: pagadosCount,
       descargados: docs.filter((d: any) => d.estado === "descargado").length,
+      clientesPotenciales: clientesPotencialesCount,
+      tasaConversionEmbudo,
       porDia: DIAS_SEMANA.map((dia, i) => ({ dia, cantidad: porDiaMap[i] || 0 })),
     };
 

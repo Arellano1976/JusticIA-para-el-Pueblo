@@ -15,6 +15,8 @@ interface MetricasDocumentos {
   vistaPrevia: number;
   pagados: number;
   descargados: number;
+  clientesPotenciales: number;
+  tasaConversionEmbudo: number;
   porDia: { dia: string; cantidad: number }[];
 }
 
@@ -281,6 +283,48 @@ export default function AdminDashboardPage() {
               icono="⬇️"
               color="azul"
             />
+          </div>
+
+          {/* ── Embudo de conversión ─────────────────────────────────────────── */}
+          <div className="bg-white border border-gris-200 rounded-2xl p-5 mb-6">
+            <h3 className="text-sm font-semibold text-gris-700 mb-4">🛒 Embudo de conversión — Clientes Potenciales</h3>
+            <div className="grid grid-cols-3 gap-4">
+              {/* Iniciaron el pago */}
+              <div className="text-center">
+                <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl mx-auto mb-2">🛒</div>
+                <p className="text-2xl font-bold text-gris-900">
+                  {documentos.clientesPotenciales + documentos.pagados}
+                </p>
+                <p className="text-xs text-gris-500 mt-0.5">Iniciaron el pago</p>
+                <p className="text-xs text-amber-600 font-medium mt-1">Hicieron clic en "Pagar"</p>
+              </div>
+              {/* Flecha + tasa */}
+              <div className="flex flex-col items-center justify-center gap-2">
+                <div className="w-full bg-gris-100 rounded-full h-2">
+                  <div
+                    className="bg-green-500 h-2 rounded-full transition-all duration-500"
+                    style={{ width: `${documentos.tasaConversionEmbudo}%` }}
+                  />
+                </div>
+                <p className="text-2xl font-bold text-green-600">{documentos.tasaConversionEmbudo}%</p>
+                <p className="text-xs text-gris-500 text-center">tasa de conversión</p>
+              </div>
+              {/* Completaron el pago */}
+              <div className="text-center">
+                <div className="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center text-2xl mx-auto mb-2">✅</div>
+                <p className="text-2xl font-bold text-gris-900">{documentos.pagados}</p>
+                <p className="text-xs text-gris-500 mt-0.5">Completaron el pago</p>
+                <p className="text-xs text-green-600 font-medium mt-1">Clientes reales</p>
+              </div>
+            </div>
+            {documentos.clientesPotenciales > 0 && (
+              <div className="mt-4 pt-4 border-t border-gris-100 flex items-center gap-2">
+                <span className="text-lg">💡</span>
+                <p className="text-xs text-gris-600">
+                  <span className="font-semibold text-amber-700">{documentos.clientesPotenciales} personas</span> iniciaron el pago pero no lo completaron en este período — son candidatos para tu campaña de correos de carrito abandonado.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
