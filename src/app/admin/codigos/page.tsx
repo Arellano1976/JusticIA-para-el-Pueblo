@@ -109,6 +109,18 @@ export default function AdminCodigosPage() {
     }
   }
 
+  async function eliminarCodigo(id: string, codigo: string) {
+    if (!confirm(`¿Eliminar permanentemente el código "${codigo}"? Esta acción no se puede deshacer.`)) return;
+    try {
+      const res = await fetch(`/api/admin/codigos/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Error");
+      setCodigos((prev) => prev.filter((c) => c.id !== id));
+      setExito(`Código "${codigo}" eliminado correctamente.`);
+    } catch {
+      setError("Error al eliminar el código.");
+    }
+  }
+
   if (cargando) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
@@ -317,16 +329,25 @@ export default function AdminCodigosPage() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        onClick={() => toggleActivo(c.id, c.activo)}
-                        className={`text-xs font-medium px-3 py-1 rounded-lg transition-colors ${
-                          c.activo
-                            ? "text-red-700 bg-red-50 hover:bg-red-100"
-                            : "text-green-700 bg-green-50 hover:bg-green-100"
-                        }`}
-                      >
-                        {c.activo ? "Desactivar" : "Activar"}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => toggleActivo(c.id, c.activo)}
+                          className={`text-xs font-medium px-3 py-1 rounded-lg transition-colors ${
+                            c.activo
+                              ? "text-red-700 bg-red-50 hover:bg-red-100"
+                              : "text-green-700 bg-green-50 hover:bg-green-100"
+                          }`}
+                        >
+                          {c.activo ? "Desactivar" : "Activar"}
+                        </button>
+                        <button
+                          onClick={() => eliminarCodigo(c.id, c.codigo)}
+                          className="text-xs font-medium px-3 py-1 rounded-lg transition-colors text-red-900 bg-red-100 hover:bg-red-200"
+                          title="Eliminar permanentemente"
+                        >
+                          🗑️ Eliminar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

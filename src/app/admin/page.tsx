@@ -218,6 +218,18 @@ export default function AdminDashboardPage() {
     queja: "⚠️",
   };
 
+  async function eliminarQueja(id: string) {
+    if (!confirm("¿Eliminar esta queja permanentemente? Esta acción no se puede deshacer.")) return;
+    try {
+      const res = await fetch(`/api/admin/quejas/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Error");
+      // Recargar datos para reflejar el cambio
+      cargarDatos();
+    } catch {
+      alert("Error al eliminar la queja. Intenta de nuevo.");
+    }
+  }
+
   return (
     <main className="min-h-screen bg-gris-50">
       {/* Header del dashboard */}
@@ -285,46 +297,34 @@ export default function AdminDashboardPage() {
             />
           </div>
 
-          {/* ── Embudo de conversión ─────────────────────────────────────────── */}
-          <div className="bg-white border border-gris-200 rounded-2xl p-5 mb-6">
-            <h3 className="text-sm font-semibold text-gris-700 mb-4">🛒 Embudo de conversión — Clientes Potenciales</h3>
-            <div className="grid grid-cols-3 gap-4">
-              {/* Iniciaron el pago */}
-              <div className="text-center">
-                <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl mx-auto mb-2">🛒</div>
-                <p className="text-2xl font-bold text-gris-900">
-                  {documentos.clientesPotenciales + documentos.pagados}
-                </p>
-                <p className="text-xs text-gris-500 mt-0.5">Iniciaron el pago</p>
-                <p className="text-xs text-amber-600 font-medium mt-1">Hicieron clic en "Pagar"</p>
+          {/* ── Embudo de conversión (compacto) ──────────────────────────────── */}
+          <div className="bg-white border border-gris-200 rounded-2xl px-5 py-3 mb-6">
+            <div className="flex items-center gap-4 flex-wrap">
+              <span className="text-xs font-semibold text-gris-500 uppercase tracking-wide">Embudo</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-base">🛒</span>
+                <span className="text-lg font-bold text-gris-900">{documentos.clientesPotenciales + documentos.pagados}</span>
+                <span className="text-xs text-gris-500">iniciaron</span>
               </div>
-              {/* Flecha + tasa */}
-              <div className="flex flex-col items-center justify-center gap-2">
-                <div className="w-full bg-gris-100 rounded-full h-2">
-                  <div
-                    className="bg-green-500 h-2 rounded-full transition-all duration-500"
-                    style={{ width: `${documentos.tasaConversionEmbudo}%` }}
-                  />
+              <span className="text-gris-300">→</span>
+              <div className="flex items-center gap-2 flex-1 min-w-[120px]">
+                <div className="flex-1 bg-gris-100 rounded-full h-1.5">
+                  <div className="bg-green-500 h-1.5 rounded-full" style={{ width: `${documentos.tasaConversionEmbudo}%` }} />
                 </div>
-                <p className="text-2xl font-bold text-green-600">{documentos.tasaConversionEmbudo}%</p>
-                <p className="text-xs text-gris-500 text-center">tasa de conversión</p>
+                <span className="text-sm font-bold text-green-600 whitespace-nowrap">{documentos.tasaConversionEmbudo}%</span>
               </div>
-              {/* Completaron el pago */}
-              <div className="text-center">
-                <div className="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center text-2xl mx-auto mb-2">✅</div>
-                <p className="text-2xl font-bold text-gris-900">{documentos.pagados}</p>
-                <p className="text-xs text-gris-500 mt-0.5">Completaron el pago</p>
-                <p className="text-xs text-green-600 font-medium mt-1">Clientes reales</p>
+              <span className="text-gris-300">→</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-base">✅</span>
+                <span className="text-lg font-bold text-gris-900">{documentos.pagados}</span>
+                <span className="text-xs text-gris-500">pagaron</span>
               </div>
+              {documentos.clientesPotenciales > 0 && (
+                <span className="ml-auto text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded-lg whitespace-nowrap">
+                  💡 {documentos.clientesPotenciales} carritos abandonados
+                </span>
+              )}
             </div>
-            {documentos.clientesPotenciales > 0 && (
-              <div className="mt-4 pt-4 border-t border-gris-100 flex items-center gap-2">
-                <span className="text-lg">💡</span>
-                <p className="text-xs text-gris-600">
-                  <span className="font-semibold text-amber-700">{documentos.clientesPotenciales} personas</span> iniciaron el pago pero no lo completaron en este período — son candidatos para tu campaña de correos de carrito abandonado.
-                </p>
-              </div>
-            )}
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -502,6 +502,7 @@ export default function AdminDashboardPage() {
                       <th className="px-4 py-3 font-medium text-gris-500 text-xs hidden lg:table-cell">Descripción</th>
                       <th className="px-4 py-3 font-medium text-gris-500 text-xs">Estado</th>
                       <th className="px-4 py-3 font-medium text-gris-500 text-xs">Fecha</th>
+                      <th className="px-4 py-3 font-medium text-gris-500 text-xs">Eliminar</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -530,6 +531,15 @@ export default function AdminDashboardPage() {
                         </td>
                         <td className="px-4 py-3 text-gris-400 text-xs whitespace-nowrap">
                           {formatFecha(q.created_at)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <button
+                            onClick={() => eliminarQueja(q.id)}
+                            className="text-xs font-medium px-2 py-1 rounded-lg text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
+                            title="Eliminar queja permanentemente"
+                          >
+                            🗑️ Eliminar
+                          </button>
                         </td>
                       </tr>
                     ))}

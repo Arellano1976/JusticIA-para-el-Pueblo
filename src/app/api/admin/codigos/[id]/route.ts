@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/auth/session";
+import { isAdmin } from "@/config/admin";
 
 const ADMIN_EMAIL = "arturo_arellano@hotmail.com";
 
@@ -46,6 +47,35 @@ export async function PATCH(
     console.error("Error toggling promo code:", error);
     return NextResponse.json(
       { error: "Error al actualizar el código." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getSession();
+    if (!session || !isAdmin(session.email)) {
+      return NextResponse.json({ error: "No autorizado." }, { status: 403 });
+    }
+
+    const { id } = await params;
+
+    const { error } = await supabaseAdmin
+      .from("codigos_promocion")
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Error eliminando código:", error);
+    return NextResponse.json(
+      { error: "Error al eliminar el código." },
       { status: 500 }
     );
   }

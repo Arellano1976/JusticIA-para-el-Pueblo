@@ -60,10 +60,13 @@ export async function GET(request: NextRequest) {
     const docs = documentosData || [];
 
     // Agregados de documentos
+    // Docs con AI real = los que tienen texto generado (excluye borradores)
+    const docsConIA = docs.filter((d: any) => d.estado !== "borrador");
     const porTipoMap: Record<string, number> = {};
     const porDiaMap: Record<number, number> = {};
 
-    docs.forEach((d: any) => {
+    // Solo los docs con IA real cuentan en tipo y día
+    docsConIA.forEach((d: any) => {
       porTipoMap[d.tipo_escrito] = (porTipoMap[d.tipo_escrito] || 0) + 1;
       const dia = new Date(d.created_at).getDay();
       porDiaMap[dia] = (porDiaMap[dia] || 0) + 1;
@@ -78,7 +81,8 @@ export async function GET(request: NextRequest) {
         : 0;
 
     const documentos = {
-      total: docs.length,
+      // Total = solo docs donde realmente se consumieron tokens de IA
+      total: docsConIA.length,
       porTipo: Object.entries(porTipoMap)
         .map(([tipo, cantidad]) => ({ tipo, cantidad }))
         .sort((a, b) => b.cantidad - a.cantidad),
