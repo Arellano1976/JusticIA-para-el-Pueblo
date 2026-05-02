@@ -41,12 +41,16 @@ function FormularioContent() {
   const [errorGeneral, setErrorGeneral] = useState("");
   const [modoUpload, setModoUpload] = useState(tipo === "contestacion_demanda");
   const [datosPreCargados, setDatosPreCargados] = useState<Record<string, string> | null>(null);
-  const [verificandoPago, setVerificandoPago] = useState(!!documentoId);
-  const [pagado, setPagado] = useState(!documentoId); // If no documentoId, skip payment check
+  const [verificandoPago, setVerificandoPago] = useState(true); // Always verify on load
+  const [pagado, setPagado] = useState(false); // Always start as false — require confirmed payment
 
-  // Verify payment if documentoId is present (pay-first flow)
+  // Pay-first enforcement: documentoId is mandatory to access the form
   useEffect(() => {
-    if (!documentoId) return;
+    if (!documentoId) {
+      // No documentoId = direct URL access without paying — redirect to payment page
+      router.replace(`/escribir/${params.tipo as string}`);
+      return;
+    }
     async function checkPayment() {
       try {
         const res = await fetch(`/api/generar-documento?id=${documentoId}`);
@@ -54,19 +58,25 @@ function FormularioContent() {
           const data = await res.json();
           if (data.estado === "pagado" || data.estado === "descargado") {
             setPagado(true);
-          } else if (data.estado === "borrador") {
+          } else {
+            // Not paid yet (borrador, generado, etc.) — send back to payment page
             router.replace(`/pago/${documentoId}`);
             return;
           }
+        } else {
+          // Document not found — redirect to home
+          router.replace("/");
+          return;
         }
       } catch {
-        // If we can't verify, allow access (fallback)
-        setPagado(true);
+        // Network error — redirect to home rather than allowing free access
+        router.replace("/");
+        return;
       }
       setVerificandoPago(false);
     }
     checkPayment();
-  }, [documentoId, router]);
+  }, [documentoId, params.tipo, router]);
 
   let campos = formulariosMap[tipo];
 
