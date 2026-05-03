@@ -5,7 +5,7 @@ import { getPrecio } from "@/config/precios";
 
 export async function POST(request: NextRequest) {
   try {
-    const { tipoEscrito, estadoRepublica, municipio } = await request.json();
+    const { tipoEscrito, estadoRepublica, municipio, datosFormulario } = await request.json();
 
     if (!tipoEscrito || !estadoRepublica) {
       return NextResponse.json(
@@ -18,11 +18,13 @@ export async function POST(request: NextRequest) {
     const session = await getSession();
     const precio = getPrecio(tipoEscrito);
 
-    // Guardar municipio pre-seleccionado en datos_formulario para recuperarlo
-    // después del pago y redirigir al formulario con el municipio correcto.
-    const datosIniciales: Record<string, string> = {};
+    // Combinar municipio con los datos del formulario (flujo form-first)
+    const datosCompletos: Record<string, string> = {};
     if (municipio) {
-      datosIniciales._municipio = municipio;
+      datosCompletos._municipio = municipio;
+    }
+    if (datosFormulario && typeof datosFormulario === "object") {
+      Object.assign(datosCompletos, datosFormulario);
     }
 
     const { data: doc, error: dbError } = await (supabaseAdmin as any) // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -32,7 +34,7 @@ export async function POST(request: NextRequest) {
         tipo_escrito: tipoEscrito,
         estado_republica: estadoRepublica,
         estado: "borrador",
-        datos_formulario: datosIniciales,
+        datos_formulario: datosCompletos,
         precio_cobrado: precio,
       })
       .select("id")

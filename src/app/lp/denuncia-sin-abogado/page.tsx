@@ -65,8 +65,14 @@ export default function LPDenunciaSinAbogado() {
           <p className="text-sm text-white/60">
             🔒 Pago seguro con Stripe · Descarga inmediata · +500 documentos generados
           </p>
-          <div className="mt-10 aspect-video bg-black/80 rounded-xl flex items-center justify-center max-w-2xl mx-auto">
-            <span className="text-white text-lg">▶ Ver cómo funciona (1 min)</span>
+          <div className="mt-10 aspect-video rounded-xl overflow-hidden max-w-2xl mx-auto shadow-2xl">
+            <iframe
+              src="https://www.youtube.com/embed/vdrYjE5Sqyg?rel=0&modestbranding=1"
+              title="Cómo hacer tu denuncia ante el Ministerio Público"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full"
+            />
           </div>
         </div>
       </section>

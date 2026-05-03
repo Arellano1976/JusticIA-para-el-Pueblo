@@ -18,8 +18,6 @@ export default function EscribirTipoPage() {
   const [municipioSeleccionado, setMunicipioSeleccionado] = useState("");
   const [errorEstado, setErrorEstado] = useState("");
   const [errorMunicipio, setErrorMunicipio] = useState("");
-  const [cargando, setCargando] = useState(false);
-
   const escrito = CATALOGO_ESCRITOS.find((e) => e.id === tipo);
 
   if (!escrito || !escrito.disponible) {
@@ -41,7 +39,7 @@ export default function EscribirTipoPage() {
 
   const precio = formatPrecioMXN(getPrecio(escrito.id));
 
-  async function handleComenzar() {
+  function handleComenzar() {
     let hayError = false;
     if (!estadoSeleccionado) {
       setErrorEstado("Selecciona tu estado para continuar.");
@@ -53,28 +51,9 @@ export default function EscribirTipoPage() {
     }
     if (hayError) return;
 
-    setCargando(true);
-    try {
-      const res = await fetch("/api/crear-documento", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tipoEscrito: tipo,
-          estadoRepublica: estadoSeleccionado,
-          municipio: municipioSeleccionado,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.documentoId) {
-        setErrorEstado(data.error || "Error al iniciar tu documento. Intenta de nuevo.");
-        setCargando(false);
-        return;
-      }
-      router.push(`/pago/${data.documentoId}`);
-    } catch {
-      setErrorEstado("Error de conexión. Intenta de nuevo.");
-      setCargando(false);
-    }
+    router.push(
+      `/escribir/${params.tipo as string}/formulario?estado=${encodeURIComponent(estadoSeleccionado)}&municipio=${encodeURIComponent(municipioSeleccionado)}`
+    );
   }
 
   return (
@@ -154,9 +133,8 @@ export default function EscribirTipoPage() {
           tamano="lg"
           fullWidth
           onClick={handleComenzar}
-          cargando={cargando}
         >
-          Pagar y comenzar mi documento &rarr;
+          Comenzar mi documento &rarr;
         </Button>
       </div>
     </div>

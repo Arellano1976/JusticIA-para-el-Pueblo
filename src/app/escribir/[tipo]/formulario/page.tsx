@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { FormularioWizard } from "@/components/FormularioWizard";
 import { formularioDemandaAlimentos } from "@/config/formularios/demanda-alimentos";
 import { formularioDenunciaMP } from "@/config/formularios/denuncia-mp";
@@ -36,47 +36,9 @@ function FormularioContent() {
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const estado = searchParams.get("estado") || "";
   const municipio = searchParams.get("municipio") || "";
-  const documentoId = searchParams.get("documentoId") || "";
   const [cargando, setCargando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
   const [modoUpload, setModoUpload] = useState(tipo === "contestacion_demanda");
-  const [datosPreCargados, setDatosPreCargados] = useState<Record<string, string> | null>(null);
-  const [verificandoPago, setVerificandoPago] = useState(true); // Always verify on load
-  const [pagado, setPagado] = useState(false); // Always start as false — require confirmed payment
-
-  // Pay-first enforcement: documentoId is mandatory to access the form
-  useEffect(() => {
-    if (!documentoId) {
-      // No documentoId = direct URL access without paying — redirect to payment page
-      router.replace(`/escribir/${params.tipo as string}`);
-      return;
-    }
-    async function checkPayment() {
-      try {
-        const res = await fetch(`/api/generar-documento?id=${documentoId}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.estado === "pagado" || data.estado === "descargado") {
-            setPagado(true);
-          } else {
-            // Not paid yet (borrador, generado, etc.) — send back to payment page
-            router.replace(`/pago/${documentoId}`);
-            return;
-          }
-        } else {
-          // Document not found — redirect to home
-          router.replace("/");
-          return;
-        }
-      } catch {
-        // Network error — redirect to home rather than allowing free access
-        router.replace("/");
-        return;
-      }
-      setVerificandoPago(false);
-    }
-    checkPayment();
-  }, [documentoId, params.tipo, router]);
 
   let campos = formulariosMap[tipo];
 
@@ -116,56 +78,39 @@ function FormularioContent() {
     setErrorGeneral("");
 
     try {
-      const response = await fetch("/api/generar-documento", {
+      // Form-first: crear borrador con todos los datos del formulario → redirigir a pago
+      const crearRes = await fetch("/api/crear-documento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tipoEscrito: tipo,
           estadoRepublica: estado,
-          // Incluir municipio para que el AI lo use al determinar la autoridad competente
-          datosFormulario: municipio ? { municipio, ...datos } : datos,
-          ...(documentoId ? { documentoId } : {}),
+          municipio: municipio,
+          datosFormulario: datos,
         }),
       });
 
-      if (response.status === 401) {
+      if (crearRes.status === 401) {
         const currentPath = window.location.pathname + window.location.search;
         router.push(`/auth/login?redirect=${encodeURIComponent(currentPath)}`);
         return;
       }
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "Error al generar el documento");
+      if (!crearRes.ok) {
+        const errorData = await crearRes.json().catch(() => ({}));
+        throw new Error(errorData.error || "Error al preparar tu documento");
       }
 
-      const result = await response.json();
+      const { documentoId: nuevoDocumentoId } = await crearRes.json();
 
-      // Flujo paga-primero: documento ya estaba pagado, ir a pantalla de descarga.
-      // Flujo clásico: ir a vista previa con marca de agua.
-      if (documentoId && pagado) {
-        router.push(`/pago/exito?documento_id=${result.documentoId || documentoId}&session_id=ya_generado`);
-      } else {
-        router.push(`/vista-previa/${result.documentoId}`);
-      }
-    } catch {
+      // Redirigir a pago — tras el pago, /pago/exito generará el doc con IA
+      router.push(`/pago/${nuevoDocumentoId}`);
+    } catch (err) {
       setErrorGeneral(
-        "Hubo un problema al generar tu documento. Por favor intenta de nuevo."
+        err instanceof Error ? err.message : "Hubo un problema. Por favor intenta de nuevo."
       );
       setCargando(false);
     }
-  }
-
-  if (verificandoPago) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <div className="animate-pulse">
-          <div className="h-6 bg-gris-200 rounded w-48 mx-auto mb-4" />
-          <div className="h-4 bg-gris-100 rounded w-64 mx-auto" />
-        </div>
-        <p className="text-gris-500 mt-4">Verificando tu pago...</p>
-      </div>
-    );
   }
 
   return (
