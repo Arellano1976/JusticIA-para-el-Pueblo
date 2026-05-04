@@ -43,20 +43,6 @@ const SERVICIOS: Servicio[] = [
     desc: 'Demanda de amparo indirecto contra actos de autoridad. Incluye análisis de actos reclamados y fundamentos constitucionales.',
   },
   {
-    icon: 'arrendamiento',
-    badge: 'Efectivo',
-    title: 'Demanda de Desahucio',
-    price: '$499 MXN',
-    desc: 'Demanda de terminación de contrato de arrendamiento por falta de pago u otras causas. Válida ante juzgados civiles de todo México.',
-  },
-  {
-    icon: 'laboral',
-    badge: 'Derechos',
-    title: 'Demanda Laboral',
-    price: '$899 MXN',
-    desc: 'Demanda ante el Tribunal Laboral por despido injustificado, falta de pago de prestaciones o actos de discriminación laboral.',
-  },
-  {
     icon: 'civil',
     badge: 'Civil',
     title: 'Contrato Civil',
