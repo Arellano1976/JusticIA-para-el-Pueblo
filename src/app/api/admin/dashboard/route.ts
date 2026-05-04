@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
     let qPagos = admin
       .from("pagos")
       .select("monto, documento_id, created_at")
-      .eq("estado", "completado");
+      .in("estado", ["completado", "pagado"]);
     if (inicio) qPagos = qPagos.gte("created_at", inicio).lte("created_at", fin);
     const { data: pagosData } = await qPagos;
     const pagos = pagosData || [];
@@ -121,7 +121,7 @@ export async function GET(request: NextRequest) {
     const { data: pagosSA } = await admin
       .from("pagos")
       .select("monto")
-      .eq("estado", "completado")
+      .in("estado", ["completado", "pagado"])
       .gte("created_at", inicioSA)
       .lte("created_at", finSA);
 

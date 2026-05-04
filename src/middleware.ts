@@ -2,6 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { ADMIN_EMAILS } from "@/config/admin";
 
+// ── Inyectar x-pathname en todas las respuestas para que
+//    app/layout.tsx pueda leerlo con headers() de next/headers
+function injectPathname(request: NextRequest, response: NextResponse) {
+  response.headers.set("x-pathname", request.nextUrl.pathname);
+  return response;
+}
+
 // Rutas que requieren autenticacion
 // NOTA: /escribir, /vista-previa, /api/generar-documento, /pago, /api/descargar
 // y /api/stripe son públicas — el pago y descarga funcionan sin cuenta.
@@ -37,7 +44,7 @@ export async function middleware(request: NextRequest) {
   );
 
   if (!esRutaProtegida && !esRutaAdmin) {
-    return NextResponse.next();
+    return injectPathname(request, NextResponse.next());
   }
 
   // Crear respuesta base y cliente Supabase SSR (refresca la sesión automáticamente)
@@ -104,11 +111,13 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  injectPathname(request, supabaseResponse);
   return supabaseResponse;
 }
 
 export const config = {
   matcher: [
+    // Rutas protegidas y admin
     "/mis-documentos",
     "/mis-documentos/:path*",
     "/api/mis-documentos",
@@ -118,5 +127,7 @@ export const config = {
     "/admin",
     "/admin/:path*",
     "/api/admin/:path*",
+    // Todas las rutas de página para inyectar x-pathname
+    "/((?!api|_next/static|_next/image|favicon.ico).*)",
   ],
 };

@@ -62,6 +62,21 @@ function PagoExitoContent() {
               currency: "MXN",
             });
           }
+          if (typeof window !== "undefined" && (window as any).fbq) {
+            const precios: Record<string, number> = {
+              denuncia_mp: 249, querella_penal: 249,
+              pension_alimenticia: 499, divorcio_voluntario: 499,
+              contestacion_demanda_civil: 899, amparo_indirecto_penal: 899,
+            };
+            const tipoEscrito = (window as any).__docTipo__ || "";
+            const valor = precios[tipoEscrito] ?? 249;
+            (window as any).fbq("track", "Purchase", {
+              currency: "MXN",
+              value: valor,
+              content_type: "product",
+              content_ids: [documentoId],
+            });
+          }
         } else {
           const data = await res.json();
           setError(data.error || "Error al verificar el pago.");

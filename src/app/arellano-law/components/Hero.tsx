@@ -1,0 +1,139 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { CompassLogo } from './CompassLogo';
+import { track } from '@/lib/track';
+
+const HOME_URL = 'https://www.justiciaparaelpueblo.com/';
+
+const HOOKS = [
+  'Sin abogado, pierdes hasta lo que mereces',
+  'Un documento mal redactado puede costarte el caso',
+  'La justicia no espera — tú tampoco deberías',
+  'Más de 25 años defendiendo a las familias mexicanas',
+  'Listo para presentar en 24 horas',
+  'Formato oficial aceptado en todos los juzgados',
+  'Sin abogado, pierdes hasta lo que mereces',
+  'Un documento mal redactado puede costarte el caso',
+  'La justicia no espera — tú tampoco deberías',
+  'Más de 25 años defendiendo a las familias mexicanas',
+  'Listo para presentar en 24 horas',
+  'Formato oficial aceptado en todos los juzgados',
+];
+
+interface Particle {
+  id: number;
+  left: string;
+  top: string;
+  delay: string;
+  duration: string;
+  size: string;
+}
+
+function buildParticles(count: number): Particle[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: i,
+    left: `${Math.random() * 100}%`,
+    top: `${Math.random() * 100}%`,
+    delay: `${Math.random() * 12}s`,
+    duration: `${10 + Math.random() * 8}s`,
+    size: Math.random() > 0.6 ? '3px' : '2px',
+  }));
+}
+
+export function Hero() {
+  const [particles, setParticles] = useState<Particle[]>([]);
+  const revealRef = useRef<HTMLDivElement>(null);
+
+  // Build particles client-side to avoid hydration mismatch
+  useEffect(() => {
+    const isMobile = window.innerWidth < 1024;
+    setParticles(buildParticles(isMobile ? 10 : 20));
+  }, []);
+
+  // Scroll reveal
+  useEffect(() => {
+    const el = revealRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) el.classList.add('visible'); },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <>
+      {/* ── Hero ── */}
+      <section className="al-hero al-section" id="inicio" aria-label="Inicio">
+        {/* Particles */}
+        <div className="al-particles" aria-hidden="true">
+          {particles.map(p => (
+            <span
+              key={p.id}
+              className="al-particle"
+              style={{
+                left: p.left,
+                top: p.top,
+                animationDelay: p.delay,
+                animationDuration: p.duration,
+                width: p.size,
+                height: p.size,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="al-container">
+          <div className="al-hero-grid al-reveal" ref={revealRef}>
+            {/* Contenido */}
+            <div className="al-hero-content">
+              <p className="al-hero-eyebrow">Arellano Law Firm · Guadalajara, México</p>
+
+              <h1 className="al-hero-headline">
+                Tu caso ya esperó <em>demasiado.</em>
+              </h1>
+
+              <p className="al-hero-subtitle">
+                Documentos legales profesionales, redactados por el Mtro. Arturo Arellano Guzmán
+                con más de 25 años de experiencia en los juzgados mexicanos.
+              </p>
+
+              <ul className="al-hero-trust" aria-label="Garantías">
+                <li className="al-hero-trust-item">Documento listo en 24&nbsp;h</li>
+                <li className="al-hero-trust-item">Formato oficial para tu estado</li>
+                <li className="al-hero-trust-item">Word&nbsp;+&nbsp;PDF incluidos</li>
+                <li className="al-hero-trust-item">Respaldo de abogado certificado</li>
+              </ul>
+
+              <a
+                href={HOME_URL}
+                className="al-cta-primary"
+                onClick={() => track('InitiateCheckout', { source: 'hero' })}
+                aria-label="Generar mi documento legal ahora"
+              >
+                Quiero mi documento ahora
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </a>
+            </div>
+
+            {/* Compass */}
+            <CompassLogo />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Hooks Marquee ── */}
+      <div className="al-hooks" aria-hidden="true">
+        <div className="al-hooks-track">
+          {HOOKS.map((hook, i) => (
+            <span key={i} className="al-hook-item">{hook}</span>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

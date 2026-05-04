@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: "¿Puedo editar el documento después de descargarlo?",
-    a: "Sí. Recibes el archivo en Word (.docx) para que puedes hacer ajustes antes de imprimir.",
+    a: "Sí. Recibes el archivo en Word (.docx) para que puedas hacer ajustes antes de imprimir.",
   },
   {
     q: "¿Es seguro pagar aquí?",
@@ -26,51 +26,9 @@ const faqs = [
   },
 ];
 
-// Video ID del video de denuncia-mp
-const VIDEO_ID = "vdrYjE5Sqyg";
-
-function LazyYouTube({ videoId }: { videoId: string }) {
-  const [active, setActive] = useState(false);
-
-  if (active) {
-    return (
-      <iframe
-        src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&autoplay=1`}
-        title="Cómo hacer tu denuncia ante el Ministerio Público"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        className="w-full h-full"
-      />
-    );
-  }
-
-  return (
-    <button
-      onClick={() => setActive(true)}
-      className="relative w-full h-full group"
-      aria-label="Reproducir video"
-    >
-      {/* Thumbnail via YouTube */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
-        alt="Vista previa del video"
-        className="w-full h-full object-cover"
-        loading="lazy"
-      />
-      {/* Play button overlay */}
-      <span className="absolute inset-0 flex items-center justify-center">
-        <span className="bg-red-600 rounded-full w-16 h-16 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-          <svg className="w-7 h-7 text-white ml-1" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </span>
-      </span>
-    </button>
-  );
-}
-
 export default function LPDenunciaSinAbogado() {
+  const [faqAbierta, setFaqAbierta] = useState<number | null>(null);
+
   return (
     <div className="pb-24 md:pb-0">
       {/* ── SECCIÓN 0 — Mini-header ── */}
@@ -108,7 +66,13 @@ export default function LPDenunciaSinAbogado() {
             🔒 Pago seguro con Stripe · Descarga inmediata · +500 documentos generados
           </p>
           <div className="mt-10 aspect-video rounded-xl overflow-hidden max-w-2xl mx-auto shadow-2xl">
-            <LazyYouTube videoId={VIDEO_ID} />
+            <iframe
+              src="https://www.youtube.com/embed/vdrYjE5Sqyg?rel=0&modestbranding=1"
+              title="Cómo hacer tu denuncia ante el Ministerio Público"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full"
+            />
           </div>
         </div>
       </section>
@@ -288,19 +252,22 @@ export default function LPDenunciaSinAbogado() {
           </h2>
           <div className="space-y-3">
             {faqs.map((faq, i) => (
-              <details
-                key={i}
-                className="group bg-white border border-gris-200 rounded-xl overflow-hidden"
-              >
-                <summary className="px-5 py-4 flex justify-between items-center cursor-pointer list-none hover:bg-gris-50 transition-colors">
+              <div key={i}>
+                <button
+                  onClick={() => setFaqAbierta(faqAbierta === i ? null : i)}
+                  className="w-full bg-white border border-gris-200 rounded-xl px-5 py-4 flex justify-between items-center text-left hover:bg-gris-50 transition-colors"
+                >
                   <span className="font-semibold text-gris-900 pr-4">{faq.q}</span>
-                  <span className="text-gris-400 text-xl flex-shrink-0 select-none group-open:hidden">+</span>
-                  <span className="text-gris-400 text-xl flex-shrink-0 select-none hidden group-open:inline">−</span>
-                </summary>
-                <div className="border-t border-gris-200 px-5 py-4">
-                  <p className="text-sm text-gris-600">{faq.a}</p>
-                </div>
-              </details>
+                  <span className="text-gris-400 text-xl flex-shrink-0">
+                    {faqAbierta === i ? "−" : "+"}
+                  </span>
+                </button>
+                {faqAbierta === i && (
+                  <div className="bg-white border border-t-0 border-gris-200 rounded-b-xl px-5 py-4 -mt-1">
+                    <p className="text-sm text-gris-600">{faq.a}</p>
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         </div>

@@ -2,6 +2,23 @@
 
 :root {
   --azul-marino: #1B3A6B;
+
+  /* ── Arellano Law Firm landing tokens ── */
+  --negro-toga: #0A0A0A;
+  --negro-suave: #141414;
+  --negro-card: #1A1A1A;
+  --negro-card-2: #1F1F1F;
+  --plata-justicia: #C0C0C0;
+  --plata-tenue: #8A8A8A;
+  --blanco-papel: #F5F5F0;
+  --gris-niebla: #6A6A6A;
+  --dorado-sello: #D4AF37;
+  --dorado-claro: #E8C76A;
+  --rojo-urgencia: #B8232B;
+  --verde-whatsapp: #25D366;
+  --azul-confianza: #1E3A5F;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
   --rojo-patrio: #C41E3A;
   --dorado: #C9A84C;
   --blanco: #FFFFFF;

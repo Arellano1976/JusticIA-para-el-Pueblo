@@ -15,6 +15,26 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  async redirects() {
+    return [
+      {
+        source: "/tiktok",
+        destination: "/arellano-law?utm_source=tiktok&utm_medium=bio",
+        permanent: false,
+      },
+      {
+        source: "/abogado",
+        destination: "/arellano-law",
+        permanent: false,
+      },
+      {
+        source: "/firma",
+        destination: "/arellano-law",
+        permanent: false,
+      },
+    ];
+  },
+
   async headers() {
     return [
       // ── Security Headers — todas las rutas ────────────────────────────────
