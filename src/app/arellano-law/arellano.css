@@ -181,12 +181,12 @@
 @media (min-width: 768px) { .al-nav-actions { gap: 10px; } }
 
 .al-nav-doc-cta {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 12px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 11px 16px;
   background: var(--dorado-sello); color: var(--negro-toga);
   border-radius: 50px;
   font-family: var(--font-body);
-  font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
   text-transform: uppercase; text-decoration: none;
   transition: all 0.3s; white-space: nowrap; flex-shrink: 0;
   box-shadow: 0 2px 12px rgba(212, 175, 55, 0.4);
@@ -194,13 +194,13 @@
 }
 .al-nav-doc-cta:active { transform: scale(0.96); }
 .al-nav-doc-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(212, 175, 55, 0.55); }
-.al-nav-doc-cta svg { width: 13px; height: 13px; flex-shrink: 0; }
+.al-nav-doc-cta svg { width: 14px; height: 14px; flex-shrink: 0; }
 @media (min-width: 480px) {
-  .al-nav-doc-cta { padding: 10px 16px; font-size: 11px; gap: 7px; }
-  .al-nav-doc-cta svg { width: 14px; height: 14px; }
+  .al-nav-doc-cta { padding: 12px 20px; font-size: 12px; gap: 8px; }
+  .al-nav-doc-cta svg { width: 15px; height: 15px; }
 }
 @media (min-width: 768px) {
-  .al-nav-doc-cta { padding: 11px 20px; font-size: 12px; gap: 8px; letter-spacing: 0.05em; }
+  .al-nav-doc-cta { padding: 12px 22px; font-size: 13px; gap: 8px; letter-spacing: 0.05em; }
   .al-nav-doc-cta svg { width: 16px; height: 16px; }
 }
 .al-nav-doc-text-long { display: none; }
@@ -210,10 +210,10 @@
   .al-nav-doc-text-short { display: none; }
 }
 @media (max-width: 380px) {
-  .al-nav-doc-cta { padding: 7px 10px; font-size: 9.5px; gap: 4px; }
-  .al-nav-doc-cta svg { width: 12px; height: 12px; }
-  .al-nav-doc-text-short { display: none; }
-  .al-nav-doc-text-micro::before { content: 'DOC'; }
+  .al-nav-doc-cta { padding: 10px 14px; font-size: 11px; gap: 6px; }
+  .al-nav-doc-cta svg { width: 13px; height: 13px; }
+  .al-nav-doc-text-short { display: inline; }
+  .al-nav-doc-text-micro::before { content: ''; }
 }
 
 @keyframes al-pulse-doc {
@@ -523,8 +523,8 @@
   }
 }
 .al-area-card {
-  flex: 0 0 280px; min-height: 360px;
-  background: var(--negro-card); padding: 32px 24px;
+  flex: 0 0 240px; min-height: 300px;
+  background: var(--negro-card); padding: 24px 20px;
   position: relative; scroll-snap-align: start;
   border: 1px solid rgba(192, 192, 192, 0.1);
   transition: all 0.3s ease;
@@ -534,7 +534,7 @@
 @media (min-width: 1024px) {
   .al-area-card {
     flex: 1; min-height: auto; background: var(--negro-toga);
-    border: none; padding: 48px 32px;
+    border: none; padding: 32px 24px;
   }
 }
 .al-area-card::before {
@@ -547,16 +547,16 @@
 @media (min-width: 1024px) { .al-area-card:hover { background: var(--negro-card); } }
 
 .al-area-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; position: relative; z-index: 1; }
-.al-area-icon { width: 40px; height: 40px; color: var(--dorado-sello); }
-@media (min-width: 768px) { .al-area-icon { width: 48px; height: 48px; } }
+.al-area-icon { width: 32px; height: 32px; color: var(--dorado-sello); }
+@media (min-width: 768px) { .al-area-icon { width: 36px; height: 36px; } }
 .al-area-badge {
   display: inline-flex; align-items: center; padding: 4px 10px;
   background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3);
   font-size: 10px; letter-spacing: 0.12em; color: var(--dorado-claro); text-transform: uppercase;
   font-weight: 600; font-family: var(--font-body);
 }
-.al-area-title { font-family: var(--font-serif); font-size: 24px; font-weight: 500; color: var(--blanco-papel); margin-bottom: 8px; position: relative; z-index: 1; }
-@media (min-width: 768px) { .al-area-title { font-size: 28px; } }
+.al-area-title { font-family: var(--font-serif); font-size: 20px; font-weight: 500; color: var(--blanco-papel); margin-bottom: 6px; position: relative; z-index: 1; }
+@media (min-width: 768px) { .al-area-title { font-size: 22px; } }
 .al-area-price { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dorado-sello); margin-bottom: 16px; position: relative; z-index: 1; font-weight: 600; font-family: var(--font-body); }
 .al-area-price strong { font-family: var(--font-serif); font-style: italic; font-size: 20px; font-weight: 600; }
 .al-area-desc { font-size: 14px; line-height: 1.6; color: var(--plata-justicia); margin-bottom: 24px; position: relative; z-index: 1; flex-grow: 1; font-family: var(--font-body); }

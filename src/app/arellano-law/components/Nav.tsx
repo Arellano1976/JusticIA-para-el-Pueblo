@@ -49,8 +49,7 @@ export function Nav() {
           <ul className="al-nav-links">
             <li><a href="#abogado">El Abogado</a></li>
             <li><a href="#areas">Servicios</a></li>
-            <li><a href="#voces">Casos</a></li>
-            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#comparativo">¿Por qué nosotros?</a></li>
           </ul>
 
           {/* Acciones */}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { track } from '@/lib/track';
 
 const HOME_URL = 'https://www.justiciaparaelpueblo.com/';
@@ -92,15 +93,17 @@ export function Abogado() {
             ref={el => addRevealRef(el, 0)}
             aria-label="Foto del Mtro. Arturo Arellano Guzmán"
           >
-            <div className="al-abogado-placeholder" aria-hidden="true">
-              <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="50" cy="36" r="18" stroke="currentColor" strokeWidth="1.5"/>
-                <path d="M14 90c0-20 16-36 36-36s36 16 36 36" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-              </svg>
-            </div>
+            <Image
+              src="/arellano-foto.jpg"
+              alt="Mtro. Arturo Arellano Guzmán — Abogado Litigante"
+              fill
+              style={{ objectFit: 'cover', objectPosition: 'center top' }}
+              sizes="(max-width: 1024px) 360px, 480px"
+              priority
+            />
             <div className="al-abogado-caption">
               <div className="al-abogado-caption-name">MTRO. ARTURO ARELLANO GUZMÁN</div>
-              <div className="al-abogado-caption-meta">Abogado Litigante · Cédula 3271084</div>
+              <div className="al-abogado-caption-meta">Abogado Litigante · Cédula 5399015</div>
             </div>
           </div>
 
@@ -132,7 +135,7 @@ export function Abogado() {
             {/* Credenciales */}
             <div className="al-credentials al-reveal" ref={el => addRevealRef(el, 3)}>
               {[
-                { icon: 'shield', text: 'Cédula 3271084' },
+                { icon: 'shield', text: 'Cédula 5399015' },
                 { icon: 'star', text: 'UNAM · Derecho' },
                 { icon: 'check', text: 'Barra Mex. de Abogados' },
                 { icon: 'map', text: 'Cobertura Nacional' },
