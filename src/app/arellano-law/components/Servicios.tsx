@@ -153,12 +153,13 @@ export function Servicios() {
 
         {/* Carrusel */}
         <div className="al-carousel" role="list" aria-label="Lista de servicios legales">
-          {SERVICIOS.map((s) => (
+          {SERVICIOS.map((s, idx) => (
             <a
               key={s.title}
               href={HOME_URL}
               className="al-area-card"
               role="listitem"
+              style={{ '--card-idx': idx } as React.CSSProperties}
               onClick={() => track('ViewContent', { content_name: s.title, source: 'servicios' })}
               aria-label={`${s.title} — ${s.price}`}
             >

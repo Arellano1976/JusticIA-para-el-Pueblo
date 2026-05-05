@@ -566,7 +566,8 @@
   color: var(--negro-toga); background: #25D366; position: relative; z-index: 1;
   border-radius: 50px; font-weight: 700; margin-top: 8px;
   transition: all 0.3s; font-family: var(--font-body);
-  animation: al-pulse-whatsapp 3s infinite;
+  animation: al-pulse-whatsapp 4s infinite;
+  animation-delay: calc(var(--card-idx, 0) * 0.8s);
   text-decoration: none; width: 100%; justify-content: center;
 }
 .al-area-link:hover, .al-area-link:active { background: #20c45a; color: #fff; transform: translateY(-1px); }
