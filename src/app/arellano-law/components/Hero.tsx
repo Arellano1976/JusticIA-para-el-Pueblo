@@ -96,8 +96,7 @@ export function Hero() {
               </h1>
 
               <p className="al-hero-subtitle">
-                Documentos legales profesionales, redactados por el Mtro. Arturo Arellano Guzmán
-                con más de 25 años de experiencia en los juzgados mexicanos.
+                Documentos legales, generados por Inteligencia Artificial y Aceptados por todas las Autoridades.
               </p>
 
               <ul className="al-hero-trust" aria-label="Garantías">

@@ -138,8 +138,8 @@ export function Servicios() {
             Documentos legales <em>profesionales</em> para cada situación
           </h2>
           <p className="al-section-subtitle">
-            Redactados por el Mtro. Arellano con la estructura y el lenguaje que exigen los
-            juzgados mexicanos. Listos en 24 horas, en Word y PDF.
+            Redactados por IA con la estructura y el lenguaje que exigen los
+            juzgados mexicanos. Listos INMEDIATAMENTE, en Word y PDF.
           </p>
 
           {/* Scroll hint móvil */}

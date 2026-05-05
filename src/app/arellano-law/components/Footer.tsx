@@ -28,7 +28,6 @@ export function Footer() {
                 'Divorcio Voluntario',
                 'Denuncia ante MP',
                 'Amparo Indirecto',
-                'Demanda Laboral',
                 'Contrato Civil',
               ].map(s => (
                 <li key={s}>
@@ -92,7 +91,7 @@ export function Footer() {
           <p>
             Los documentos generados por JusticIA para el Pueblo son redactados con asistencia de
             inteligencia artificial bajo la supervisión del Mtro. Arturo Arellano Guzmán, cédula
-            profesional 3271084. No constituyen asesoría legal personalizada. Para atención
+            profesional 5399015. No constituyen asesoría legal personalizada. Para atención
             directa, contáctenos por WhatsApp.
           </p>
           <p>

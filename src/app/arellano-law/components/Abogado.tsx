@@ -136,7 +136,7 @@ export function Abogado() {
             <div className="al-credentials al-reveal" ref={el => addRevealRef(el, 3)}>
               {[
                 { icon: 'shield', text: 'Cédula 5399015' },
-                { icon: 'star', text: 'UNAM · Derecho' },
+                { icon: 'star', text: 'UDG · Derecho' },
                 { icon: 'check', text: 'Barra Mex. de Abogados' },
                 { icon: 'map', text: 'Cobertura Nacional' },
               ].map(({ icon, text }) => (
