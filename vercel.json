@@ -1,0 +1,10 @@
+{
+  "functions": {
+    "src/app/api/generar-documento/route.ts": {
+      "maxDuration": 300
+    },
+    "src/app/api/descargar/[documentoId]/route.ts": {
+      "maxDuration": 60
+    }
+  }
+}
