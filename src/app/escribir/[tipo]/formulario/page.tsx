@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FormularioWizard } from "@/components/FormularioWizard";
 import { formularioDemandaAlimentos } from "@/config/formularios/demanda-alimentos";
 import { formularioDenunciaMP } from "@/config/formularios/denuncia-mp";
@@ -39,6 +39,17 @@ function FormularioContent() {
   const [cargando, setCargando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
   const [modoUpload, setModoUpload] = useState(tipo === "contestacion_demanda");
+  const [esAdmin, setEsAdmin] = useState(false);
+
+  // Detectar si el usuario es administrador para usar flujo directo (sin pago)
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => {
+        if (data?.usuario?.esAdmin) setEsAdmin(true);
+      })
+      .catch(() => {/* ignorar errores de red */});
+  }, []);
 
   let campos = formulariosMap[tipo];
 
@@ -78,7 +89,35 @@ function FormularioContent() {
     setErrorGeneral("");
 
     try {
-      // Form-first: crear borrador con todos los datos del formulario → redirigir a pago
+      if (esAdmin) {
+        // Flujo administrador: generar el documento directamente con IA (sin pago)
+        const genRes = await fetch("/api/generar-documento", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tipoEscrito: tipo,
+            estadoRepublica: estado,
+            datosFormulario: municipio ? { _municipio: municipio, ...datos } : datos,
+          }),
+        });
+
+        if (genRes.status === 401) {
+          const currentPath = window.location.pathname + window.location.search;
+          router.push(`/auth/login?redirect=${encodeURIComponent(currentPath)}`);
+          return;
+        }
+
+        if (!genRes.ok) {
+          const errorData = await genRes.json().catch(() => ({}));
+          throw new Error(errorData.error || "Error al generar el documento");
+        }
+
+        const { documentoId: nuevoDocumentoId } = await genRes.json();
+        router.push(`/vista-previa/${nuevoDocumentoId}`);
+        return;
+      }
+
+      // Flujo normal (usuarios no-admin): crear borrador → redirigir a pago
       const crearRes = await fetch("/api/crear-documento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

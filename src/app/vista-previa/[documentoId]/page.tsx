@@ -96,6 +96,26 @@ export default function VistaPreviaPage() {
     );
   }
 
+  // El documento existe pero aún no fue generado por la IA (borrador sin texto)
+  if (!documento.texto_generado) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-6">
+          <h1 className="text-xl font-bold text-yellow-900 mb-2">
+            Documento en proceso
+          </h1>
+          <p className="text-sm text-yellow-800">
+            Este documento aún no ha sido generado. Si eres administrador, regresa al
+            formulario y completa el proceso de generación.
+          </p>
+        </div>
+        <Link href="/" className="text-azul-marino font-medium hover:underline">
+          &larr; Volver al inicio
+        </Link>
+      </div>
+    );
+  }
+
   const precioFormateado = documento.precio_cobrado
     ? `$${(documento.precio_cobrado / 100).toFixed(0)} MXN`
     : "";

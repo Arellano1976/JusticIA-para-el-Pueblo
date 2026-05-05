@@ -90,7 +90,7 @@ function markdownToHtml(texto: string): string {
 }
 
 export function VistaPrevia({ textoDocumento }: VistaPreviaProps) {
-  const htmlContent = markdownToHtml(textoDocumento);
+  const htmlContent = markdownToHtml(textoDocumento || "");
 
   return (
     <MarcaDeAgua>
