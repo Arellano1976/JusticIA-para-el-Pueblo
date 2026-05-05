@@ -98,12 +98,15 @@ export function Hero() {
               <p className="al-hero-subtitle">
                 Documentos legales, generados por Inteligencia Artificial y Aceptados por todas las Autoridades.
               </p>
+              <p className="al-hero-subtitle" style={{ marginTop: '8px', fontSize: '0.95em', opacity: 0.85 }}>
+                Abogados Especialistas a un Click de distancia, listos para resolver tu asunto.
+              </p>
 
               <ul className="al-hero-trust" aria-label="Garantías">
-                <li className="al-hero-trust-item">Documento listo en 24&nbsp;h</li>
+                <li className="al-hero-trust-item">Documento listo en 5&nbsp;min.</li>
                 <li className="al-hero-trust-item">Formato oficial para tu estado</li>
                 <li className="al-hero-trust-item">Word&nbsp;+&nbsp;PDF incluidos</li>
-                <li className="al-hero-trust-item">Respaldo de abogado certificado</li>
+                <li className="al-hero-trust-item">Respaldo de abogado</li>
               </ul>
 
               <a
