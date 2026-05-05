@@ -853,14 +853,25 @@ ESTRUCTURA DE LA CONTESTACION:
 - FUNDAMENTACION: Cita articulos del CPC del estado para el plazo y forma de contestacion, excepciones procesales admisibles y cargas del demandado. Cita articulos del CC del estado para defensas de fondo. VERIFICA que cada articulo exista y corresponda al tema especifico. NO mezcles legislacion de diferentes estados.`;
     }
 
-    case 'amparo_indirecto_penal':
+    case 'amparo_indirecto_penal': {
+      const defensor = datos?.datosFormulario?.nombre_defensor ?? '';
+      const quejoso = datos?.datosFormulario?.nombre_quejoso ?? '';
+      const esMismoPromovente = !defensor || defensor.toLowerCase().includes(quejoso.split(' ')[0].toLowerCase());
+      const promovente = defensor || quejoso;
       return `INSTRUCCIONES ADICIONALES PARA DEMANDA DE AMPARO INDIRECTO PENAL (ORDEN DE APREHENSION):
+
+IMPORTANTE SOBRE EL PROMOVENTE:
+- El campo "Nombre Defensor" dice: "${promovente}"
+- El campo "Nombre Quejoso" dice: "${quejoso}"
+- Usa "${promovente}" como la persona que suscribe y presenta el escrito (el que dice "comparezco").
+- ${esMismoPromovente ? 'El promovente ES el mismo quejoso (comparece por propio derecho).' : `El promovente es el DEFENSOR PARTICULAR del quejoso "${quejoso}". Usa la fórmula: "${promovente}, en mi carácter de defensor particular del quejoso ${quejoso}..."`}
+- NUNCA uses el correo electrónico para inferir nombres. Usa SOLO los campos "nombre_defensor" y "nombre_quejoso".
 
 ESTRUCTURA OBLIGATORIA DEL ESCRITO (SIN INDICE):
 El escrito NO debe llevar indice ni tabla de contenido. La estructura es:
 1. Epigrafe (arriba a la derecha)
 2. Autoridad a quien se dirige (Juez de Distrito)
-3. Proemio con datos del quejoso
+3. Proemio con datos del promovente (defensor o quejoso según lo indicado arriba)
 4. AUTORIDADES RESPONSABLES (todas las que el usuario proporciono, numeradas)
 5. ACTO RECLAMADO: Siempre es "La Privacion Ilegal de la Libertad a traves de la Orden de Aprehension girada en contra del quejoso"
 6. PRECEPTOS CONSTITUCIONALES VIOLADOS (articulos 1, 14, 16, 19, 20 de la CPEUM)
@@ -893,6 +904,7 @@ Genera MINIMO 3 conceptos de violacion, por ejemplo:
 SUSPENSION DEL ACTO RECLAMADO:
 - Solicita la suspension de plano y de oficio por tratarse de actos que importan peligro de privacion de la vida y ataques a la libertad personal fuera de procedimiento judicial (art. 126 de la Ley de Amparo).
 - Fundamenta en los articulos 125, 126, 128, 129, 130, 131, 138 y 139 de la Ley de Amparo.`;
+    }
 
     case 'amparo_indirecto_familiar':
       return `INSTRUCCIONES ADICIONALES PARA DEMANDA DE AMPARO INDIRECTO FAMILIAR:

@@ -4,10 +4,19 @@ import type { CampoFormulario } from '@/types/formulario';
 
 export const formularioAmparoIndirectoPenal: CampoFormulario[] = [
   {
-    id: 'nombre_quejoso',
-    pregunta: '¿Cuál es tu nombre completo?',
+    id: 'nombre_defensor',
+    pregunta: '¿Quién promueve el amparo? (nombre del defensor o del quejoso si va sin abogado)',
     textoAyuda:
-      'Escribe tu nombre tal como aparece en tu identificación oficial (INE o pasaporte). Incluye tus dos apellidos.',
+      'Si eres abogado y lo presentas a nombre de tu cliente, escribe TU nombre completo con tu número de cédula. Si el quejoso lo presenta por sí mismo (sin abogado), escribe el nombre del quejoso.',
+    tipo: 'texto',
+    requerido: true,
+    placeholder: 'Ejemplo: Lic. Arturo Arellano Sandoval, Cédula Prof. 5399015',
+  },
+  {
+    id: 'nombre_quejoso',
+    pregunta: '¿Cuál es el nombre completo del quejoso (la persona que sufrió el acto)?',
+    textoAyuda:
+      'Si el quejoso es el mismo que promueve (sin abogado), repite el mismo nombre. Si son varios quejosos, ponlos todos separados por coma.',
     tipo: 'texto',
     requerido: true,
     placeholder: 'Ejemplo: Fernando López García',
