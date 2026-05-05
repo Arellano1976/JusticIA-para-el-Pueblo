@@ -1,3 +1,5 @@
+"use client";
+
 // Above-fold: imports estáticos para carga inmediata
 import dynamic from 'next/dynamic';
 import { Nav } from './components/Nav';
