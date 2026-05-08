@@ -55,21 +55,35 @@ function PagoExitoContent() {
         });
 
         if (res.ok) {
+          // Fetch document info first so we have tipo_escrito for pixel events
+          let tipoEscrito = "";
+          try {
+            const docRes = await fetch(`/api/generar-documento?id=${documentoId}`);
+            if (docRes.ok) {
+              const data = await docRes.json();
+              setDocInfo(data);
+              tipoEscrito = data.tipo_escrito || "";
+            }
+          } catch {
+            // ignore — pixels will fire with default value
+          }
+
+          const precios: Record<string, number> = {
+            denuncia_mp: 249, querella_penal: 249,
+            pension_alimenticia: 499, divorcio_voluntario: 499,
+            contestacion_demanda_civil: 899, amparo_indirecto_penal: 899,
+          };
+          const valor = precios[tipoEscrito] ?? 249;
+
           if (typeof window !== "undefined" && (window as any).ttq) {
             (window as any).ttq.track("CompletePayment", {
               content_type: "product",
               content_id: documentoId,
               currency: "MXN",
+              value: valor,
             });
           }
           if (typeof window !== "undefined" && (window as any).fbq) {
-            const precios: Record<string, number> = {
-              denuncia_mp: 249, querella_penal: 249,
-              pension_alimenticia: 499, divorcio_voluntario: 499,
-              contestacion_demanda_civil: 899, amparo_indirecto_penal: 899,
-            };
-            const tipoEscrito = (window as any).__docTipo__ || "";
-            const valor = precios[tipoEscrito] ?? 249;
             (window as any).fbq("track", "Purchase", {
               currency: "MXN",
               value: valor,
@@ -83,17 +97,6 @@ function PagoExitoContent() {
         }
       } catch {
         setError("Error de conexión al verificar el pago.");
-      }
-
-      // Fetch document info to decide where to redirect
-      try {
-        const docRes = await fetch(`/api/generar-documento?id=${documentoId}`);
-        if (docRes.ok) {
-          const data = await docRes.json();
-          setDocInfo(data);
-        }
-      } catch {
-        // ignore
       }
 
       setVerificando(false);
