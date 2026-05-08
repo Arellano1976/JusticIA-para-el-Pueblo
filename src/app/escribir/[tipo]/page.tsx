@@ -20,6 +20,7 @@ export default function EscribirTipoPage() {
   const [errorMunicipio, setErrorMunicipio] = useState("");
   const [botonVisible, setBotonVisible] = useState(true);
   const botonRef = useRef<HTMLDivElement>(null);
+  const selectoresRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = botonRef.current;
@@ -62,7 +63,10 @@ export default function EscribirTipoPage() {
       setErrorMunicipio("Selecciona tu municipio para continuar.");
       hayError = true;
     }
-    if (hayError) return;
+    if (hayError) {
+      selectoresRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
 
     router.push(
       `/escribir/${params.tipo as string}/formulario?estado=${encodeURIComponent(estadoSeleccionado)}&municipio=${encodeURIComponent(municipioSeleccionado)}`
@@ -120,7 +124,7 @@ export default function EscribirTipoPage() {
           </div>
         </div>
 
-        <div className="border-t border-gris-200 pt-6 space-y-4">
+        <div ref={selectoresRef} className="border-t border-gris-200 pt-6 space-y-4">
           <SelectorEstado
             value={estadoSeleccionado}
             onChange={(val) => {
