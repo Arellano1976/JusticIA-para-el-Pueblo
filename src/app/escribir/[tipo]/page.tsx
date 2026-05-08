@@ -104,15 +104,15 @@ export default function EscribirTipoPage() {
             Qué vas a obtener:
           </h2>
           <ul className="space-y-2">
-            <li className="flex items-start gap-2 text-sm text-gris-700">
+            <li className="flex items-start gap-2 text-base text-gris-700">
               <span className="text-green-600 mt-0.5">&#10003;</span>
               Un documento legal listo para presentar en el juzgado
             </li>
-            <li className="flex items-start gap-2 text-sm text-gris-700">
+            <li className="flex items-start gap-2 text-base text-gris-700">
               <span className="text-green-600 mt-0.5">&#10003;</span>
               Formato correcto aceptado por los juzgados de tu estado
             </li>
-            <li className="flex items-start gap-2 text-sm text-gris-700">
+            <li className="flex items-start gap-2 text-base text-gris-700">
               <span className="text-green-600 mt-0.5">&#10003;</span>
               Archivo Word editable + PDF para imprimir
             </li>
