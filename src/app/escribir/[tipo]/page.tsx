@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { SelectorEstado } from "@/components/SelectorEstado";
@@ -18,6 +18,19 @@ export default function EscribirTipoPage() {
   const [municipioSeleccionado, setMunicipioSeleccionado] = useState("");
   const [errorEstado, setErrorEstado] = useState("");
   const [errorMunicipio, setErrorMunicipio] = useState("");
+  const [botonVisible, setBotonVisible] = useState(true);
+  const botonRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = botonRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setBotonVisible(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const escrito = CATALOGO_ESCRITOS.find((e) => e.id === tipo);
 
   if (!escrito || !escrito.disponible) {
@@ -128,14 +141,31 @@ export default function EscribirTipoPage() {
           />
         </div>
 
-        <Button
-          variante="primario"
-          tamano="lg"
-          fullWidth
+        <div ref={botonRef}>
+          <Button
+            variante="primario"
+            tamano="lg"
+            fullWidth
+            onClick={handleComenzar}
+          >
+            Comenzar mi documento &rarr;
+          </Button>
+        </div>
+      </div>
+
+      {/* Sticky CTA — solo móvil, aparece cuando el botón original sale del viewport */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-50 md:hidden bg-azul-marino px-4 py-3 pb-safe transition-transform duration-300 ${
+          botonVisible ? "translate-y-full" : "translate-y-0"
+        }`}
+        aria-hidden={botonVisible}
+      >
+        <button
           onClick={handleComenzar}
+          className="w-full bg-white text-azul-marino font-bold text-base py-3.5 rounded-xl hover:bg-white/90 active:scale-[0.98] transition-all"
         >
-          Comenzar mi documento &rarr;
-        </Button>
+          Comenzar mi documento →
+        </button>
       </div>
     </div>
   );
