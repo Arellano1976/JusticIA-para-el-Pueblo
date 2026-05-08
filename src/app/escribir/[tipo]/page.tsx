@@ -8,6 +8,7 @@ import { SelectorMunicipio } from "@/components/SelectorMunicipio";
 import { VideoExplicativo } from "@/components/VideoExplicativo";
 import { ESCRITOS as CATALOGO_ESCRITOS } from "@/config/escritos";
 import { formatPrecioMXN, getPrecio } from "@/config/precios";
+import { BannerPromoMayo, usePromoMayo } from "@/components/BannerPromoMayo";
 import Link from "next/link";
 
 export default function EscribirTipoPage() {
@@ -21,6 +22,10 @@ export default function EscribirTipoPage() {
   const [botonVisible, setBotonVisible] = useState(true);
   const botonRef = useRef<HTMLDivElement>(null);
   const selectoresRef = useRef<HTMLDivElement>(null);
+
+  // Banner promo — solo para denuncia-mp
+  const esDenunciaMp = tipo === "denuncia_mp";
+  const { promoActiva } = usePromoMayo();
 
   useEffect(() => {
     const el = botonRef.current;
@@ -73,7 +78,12 @@ export default function EscribirTipoPage() {
     );
   }
 
+  const precioOriginal = getPrecio(escrito.id);
+  const precioDescuento = formatPrecioMXN(Math.round(precioOriginal * 0.9 * 100) / 100);
+
   return (
+    <>
+      {esDenunciaMp && <BannerPromoMayo />}
     <div className="max-w-2xl mx-auto px-4 py-8 md:py-12">
       <Link
         href="/"
@@ -116,7 +126,15 @@ export default function EscribirTipoPage() {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-lg">&#128176;</span>
-            <span>Precio: {precio}</span>
+            {esDenunciaMp && promoActiva ? (
+              <span>
+                Precio:{" "}
+                <span className="line-through text-gris-400">{precio}</span>{" "}
+                <span className="font-semibold text-green-700">{precioDescuento} MXN</span>
+              </span>
+            ) : (
+              <span>Precio: {precio}</span>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <span className="text-lg">&#128196;</span>
@@ -172,5 +190,6 @@ export default function EscribirTipoPage() {
         </button>
       </div>
     </div>
+    </>
   );
 }
