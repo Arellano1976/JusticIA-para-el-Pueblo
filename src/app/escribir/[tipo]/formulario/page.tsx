@@ -124,8 +124,8 @@ function FormularioContent() {
           throw new Error(errorData.error || "Error al generar el documento");
         }
 
-        // Redirigir a vista-previa donde puede descargar
-        router.push(`/vista-previa/${documentoIdPagado}`);
+        // Redirigir a pago/exito donde puede descargar (session_id especial ya_generado)
+        router.push(`/pago/exito?documento_id=${documentoIdPagado}&session_id=ya_generado`);
         return;
       }
 
