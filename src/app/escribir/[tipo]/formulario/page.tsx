@@ -37,6 +37,8 @@ function FormularioContent() {
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const estado = searchParams.get("estado") || "";
   const municipio = searchParams.get("municipio") || "";
+  // documentoId presente cuando el usuario vuelve tras pagar (flujo paga-primero)
+  const documentoIdPagado = searchParams.get("documentoId") || "";
   const [cargando, setCargando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
   const [modoUpload, setModoUpload] = useState(tipo === "contestacion_demanda");
@@ -95,15 +97,47 @@ function FormularioContent() {
     setErrorGeneral("");
 
     try {
-      if (esAdmin) {
-        // Flujo administrador: generar el documento directamente con IA (sin pago)
+      const datosConMunicipio = municipio ? { _municipio: municipio, ...datos } : datos;
+
+      // ── Flujo paga-primero: usuario ya pagó, ahora genera el documento ──────
+      // documentoIdPagado viene en la URL cuando /pago/exito redirige aquí
+      if (documentoIdPagado) {
         const genRes = await fetch("/api/generar-documento", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             tipoEscrito: tipo,
             estadoRepublica: estado,
-            datosFormulario: municipio ? { _municipio: municipio, ...datos } : datos,
+            datosFormulario: datosConMunicipio,
+            documentoId: documentoIdPagado,
+          }),
+        });
+
+        if (genRes.status === 401) {
+          const currentPath = window.location.pathname + window.location.search;
+          router.push(`/auth/login?redirect=${encodeURIComponent(currentPath)}`);
+          return;
+        }
+
+        if (!genRes.ok) {
+          const errorData = await genRes.json().catch(() => ({}));
+          throw new Error(errorData.error || "Error al generar el documento");
+        }
+
+        // Redirigir a vista-previa donde puede descargar
+        router.push(`/vista-previa/${documentoIdPagado}`);
+        return;
+      }
+
+      // ── Flujo administrador: generar directamente sin pago ─────────────────
+      if (esAdmin) {
+        const genRes = await fetch("/api/generar-documento", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tipoEscrito: tipo,
+            estadoRepublica: estado,
+            datosFormulario: datosConMunicipio,
           }),
         });
 
@@ -123,7 +157,7 @@ function FormularioContent() {
         return;
       }
 
-      // Flujo normal (usuarios no-admin): crear borrador → redirigir a pago
+      // ── Flujo normal: crear borrador → redirigir a pago ────────────────────
       const crearRes = await fetch("/api/crear-documento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -148,7 +182,7 @@ function FormularioContent() {
 
       const { documentoId: nuevoDocumentoId } = await crearRes.json();
 
-      // Redirigir a pago — tras el pago, /pago/exito generará el doc con IA
+      // Redirigir a pago — tras el pago, /pago/exito redirige aquí con ?documentoId=
       router.push(`/pago/${nuevoDocumentoId}`);
     } catch (err) {
       setErrorGeneral(
