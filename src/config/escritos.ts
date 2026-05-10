@@ -72,9 +72,9 @@ export const ESCRITOS: TipoEscrito[] = [
   },
   {
     id: 'amparo_indirecto_penal',
-    nombre: 'Amparo indirecto (caso penal)',
+    nombre: 'Amparo Indirecto (Atención Médica IMSS)',
     descripcion:
-      'Por el momento solo amparos en contra de Órdenes de Aprehensión. Protege tus derechos pidiendo ayuda a un juez federal.',
+      'Si el IMSS no te atiende, no te da medicamento y está en riesgo tu vida o la de tu familiar, presenta tu demanda de Amparo y de forma INMEDIATA obligalos a que lo hagan.',
     materia: 'amparo',
     fase: 1,
     icono: '🏛️',

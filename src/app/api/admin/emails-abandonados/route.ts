@@ -13,7 +13,7 @@ const NOMBRES_AMIGABLES: Record<string, string> = {
   divorcio_voluntario: "Divorcio Voluntario",
   querella: "Querella",
   contestacion_demanda: "Contestación de Demanda",
-  amparo_indirecto_penal: "Amparo Indirecto Penal",
+  amparo_indirecto_penal: "Amparo Indirecto (Atención Médica IMSS)",
   amparo_indirecto_familiar: "Amparo Indirecto Familiar",
   amparo_indirecto_laboral: "Amparo Indirecto Laboral",
   recurso_apelacion: "Recurso de Apelación",

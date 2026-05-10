@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
       divorcio_voluntario: "Divorcio voluntario",
       querella: "Querella penal",
       contestacion_demanda: "Contestación de demanda civil",
-      amparo_indirecto_penal: "Amparo indirecto (penal)",
+      amparo_indirecto_penal: "Amparo Indirecto (Atención Médica IMSS)",
       amparo_indirecto_familiar: "Amparo indirecto (familiar)",
       amparo_indirecto_laboral: "Amparo indirecto (laboral)",
     };

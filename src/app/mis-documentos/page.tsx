@@ -20,7 +20,7 @@ const nombresEscritos: Record<string, string> = {
   divorcio_voluntario: "Divorcio voluntario",
   querella: "Querella penal",
   contestacion_demanda: "Contestación de demanda",
-  amparo_indirecto_penal: "Amparo indirecto (penal)",
+  amparo_indirecto_penal: "Amparo Indirecto (Atención Médica IMSS)",
   amparo_indirecto_familiar: "Amparo indirecto (familiar)",
   amparo_indirecto_laboral: "Amparo indirecto (laboral)",
 };
