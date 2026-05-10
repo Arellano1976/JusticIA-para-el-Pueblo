@@ -14,4 +14,6 @@ export interface CampoFormulario {
   opciones?: OpcionCampo[];
   placeholder?: string;
   valorPredefinido?: string;
+  /** Si se define, este campo solo se muestra cuando el campo indicado tiene el valor indicado */
+  dependeDe?: { campo: string; valor: string };
 }

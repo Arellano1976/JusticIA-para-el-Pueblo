@@ -24,7 +24,32 @@ export function FormularioWizard({
   const [error, setError] = useState("");
 
   const campoActual = campos[pasoActual];
-  const esUltimoPaso = pasoActual === campos.length - 1;
+
+  /** Devuelve true si un campo debe mostrarse según su condición dependeDe */
+  function campoCumpleCondicion(campo: CampoFormulario, datosActuales: Record<string, string>): boolean {
+    if (!campo.dependeDe) return true;
+    return datosActuales[campo.dependeDe.campo] === campo.dependeDe.valor;
+  }
+
+  /** Encuentra el siguiente índice visible a partir de un índice dado */
+  function siguienteIndiceVisible(desde: number, datosActuales: Record<string, string>): number {
+    let idx = desde + 1;
+    while (idx < campos.length && !campoCumpleCondicion(campos[idx], datosActuales)) {
+      idx++;
+    }
+    return idx;
+  }
+
+  /** Encuentra el anterior índice visible a partir de un índice dado */
+  function anteriorIndiceVisible(desde: number, datosActuales: Record<string, string>): number {
+    let idx = desde - 1;
+    while (idx >= 0 && !campoCumpleCondicion(campos[idx], datosActuales)) {
+      idx--;
+    }
+    return idx;
+  }
+
+  const esUltimoPaso = siguienteIndiceVisible(pasoActual, datos) >= campos.length;
 
   // Pre-fill with valorPredefinido if available and no user data yet
   const valorActual = datos[campoActual.id] ?? campoActual.valorPredefinido ?? "";
@@ -45,9 +70,12 @@ export function FormularioWizard({
       setError("Nos faltó este dato — ¿nos lo puedes dar?");
       return;
     }
+
+    const datosActualizados = { ...datos, [campoActual.id]: valorFinal };
+
     if (esUltimoPaso) {
       // Make sure all predefined values are saved
-      const datosFinales = { ...datos };
+      const datosFinales = { ...datosActualizados };
       campos.forEach((c) => {
         if (c.valorPredefinido && !datosFinales[c.id]) {
           datosFinales[c.id] = c.valorPredefinido;
@@ -55,14 +83,17 @@ export function FormularioWizard({
       });
       onSubmit(datosFinales);
     } else {
-      setPasoActual((prev) => prev + 1);
+      const siguiente = siguienteIndiceVisible(pasoActual, datosActualizados);
+      setDatos(datosActualizados);
+      setPasoActual(siguiente);
       setError("");
     }
   }
 
   function handleAnterior() {
-    if (pasoActual > 0) {
-      setPasoActual((prev) => prev - 1);
+    const anterior = anteriorIndiceVisible(pasoActual, datos);
+    if (anterior >= 0) {
+      setPasoActual(anterior);
       setError("");
     }
   }
@@ -147,8 +178,8 @@ export function FormularioWizard({
   return (
     <div className="w-full max-w-lg mx-auto">
       <ProgressBar
-        pasoActual={pasoActual + 1}
-        totalPasos={campos.length}
+        pasoActual={campos.slice(0, pasoActual + 1).filter((c) => campoCumpleCondicion(c, datos)).length}
+        totalPasos={campos.filter((c) => campoCumpleCondicion(c, datos)).length}
         className="mb-8"
       />
 

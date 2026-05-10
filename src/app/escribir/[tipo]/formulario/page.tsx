@@ -15,6 +15,7 @@ import { formularioAmparoIndirectoLaboral } from "@/config/formularios/amparo-in
 import { UploadDemanda } from "@/components/UploadDemanda";
 import { ProgresoGeneracion } from "@/components/ProgresoGeneracion";
 import { getJuzgadoPenal } from "@/config/juzgados-penales";
+import { IMSS_HOSPITALES_POR_ESTADO, SERVICIOS_MEDICOS_IMSS } from "@/config/imss-unidades";
 import type { CampoFormulario } from "@/types/formulario";
 import Link from "next/link";
 
@@ -53,16 +54,21 @@ function FormularioContent() {
 
   let campos = formulariosMap[tipo];
 
-  // For amparo indirecto penal, inject dynamic juzgado info based on state
+  // Para amparo IMSS: inyectar hospitales del estado y lista de servicios médicos
   if (tipo === "amparo_indirecto_penal" && campos && estado) {
-    const juzgado = getJuzgadoPenal(estado);
+    const hospitalesDelEstado = IMSS_HOSPITALES_POR_ESTADO[estado] ?? [];
+    const opcionesHospitales = [
+      ...hospitalesDelEstado.map((h) => ({ valor: h, etiqueta: h })),
+      { valor: "otra_unidad", etiqueta: "Otra unidad (escríbela en el siguiente campo)" },
+    ];
+    const opcionesServicios = SERVICIOS_MEDICOS_IMSS.map((s) => ({ valor: s, etiqueta: s }));
+
     campos = campos.map((campo) => {
-      if (campo.id === "autoridades_responsables") {
-        return {
-          ...campo,
-          textoAyuda: `Según la Ley Orgánica del Poder Judicial de tu estado, la denominación correcta es: "${juzgado.denominacion}". Escribe las autoridades responsables, una por línea (hasta 50). Incluye al juez que giró la orden y al Ministerio Público que la solicitó.`,
-          placeholder: `Ejemplo:\n1. ${juzgado.ejemplo}\n2. Agente del Ministerio Público adscrito a la Fiscalía del Estado.\n3. Director del Centro de Reinserción Social.`,
-        };
+      if (campo.id === "unidad_imss") {
+        return { ...campo, opciones: opcionesHospitales };
+      }
+      if (campo.id === "servicio_medico") {
+        return { ...campo, opciones: opcionesServicios };
       }
       return campo;
     });
