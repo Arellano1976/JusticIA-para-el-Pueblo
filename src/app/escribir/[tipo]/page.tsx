@@ -96,7 +96,7 @@ export default function EscribirTipoPage() {
         {escrito.nombre}
       </h1>
 
-      <VideoExplicativo videoId={escrito.videoId} titulo={escrito.nombre} />
+      {escrito.videoId && <VideoExplicativo videoId={escrito.videoId} titulo={escrito.nombre} />}
 
       <div className="mt-8 space-y-6">
         <div>

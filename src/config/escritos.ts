@@ -78,7 +78,7 @@ export const ESCRITOS: TipoEscrito[] = [
     materia: 'amparo',
     fase: 1,
     icono: '🏛️',
-    videoId: 'e3Qdbs8sN6c',
+    videoId: '',
     disponible: true,
   },
   {
