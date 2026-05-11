@@ -7,6 +7,9 @@ import { getPrecio } from "@/config/precios";
 import { getSession } from "@/lib/auth/session";
 import { isAdmin } from "@/config/admin";
 
+// Vercel: permitir hasta 5 minutos para generación con IA
+export const maxDuration = 300;
+
 export async function POST(request: NextRequest) {
   try {
     const { tipoEscrito, estadoRepublica, datosFormulario, documentoId: existingDocId } =
@@ -123,9 +126,12 @@ export async function POST(request: NextRequest) {
     const esSonnet = TIPOS_SONNET.includes(tipoEscrito);
     const esAmparo = tipoEscrito.startsWith("amparo_");
     const modeloIA = esSonnet ? "claude-sonnet-4-6" : "claude-haiku-4-5-20251001";
-    const maxTokens = esAmparo ? 32000 : 12000;
+    // Para amparos usamos 32 000 tokens + beta de salida extendida (output-128k).
+    // Sin el beta header, Sonnet 4.6 rechaza >8 192 con error 400.
+    // Con el header, el modelo acepta hasta 128 K tokens de salida.
+    const maxTokens = esAmparo ? 32000 : 8000;
 
-    const message = await anthropic.messages.create({
+    const mensajeParams = {
       model: modeloIA,
       max_tokens: maxTokens,
       tools: [
@@ -148,7 +154,7 @@ export async function POST(request: NextRequest) {
       ],
       messages: [
         {
-          role: "user",
+          role: "user" as const,
           content: tieneContextoDrive
             ? `Genera el documento legal completo. La legislación aplicable ya está incluida en las instrucciones del sistema — úsala para fundar el documento. Solo usa la búsqueda web para verificar el nombre oficial del juzgado y las autoridades responsables.`
             : prompt,
@@ -157,7 +163,15 @@ export async function POST(request: NextRequest) {
       system: tieneContextoDrive
         ? prompt
         : "Eres un abogado mexicano experto con más de 20 años de experiencia litigando en tribunales mexicanos. Tu única función en esta conversación es generar el documento jurídico formal completo. REGLA ABSOLUTA: tu respuesta debe comenzar directamente con el epígrafe del documento (línea que empieza con 'Quejoso:', 'Expediente:', 'Carpeta de Investigación:', 'Actor:', 'Denunciante:', o directamente con la autoridad destinataria). NUNCA incluyas: resultados de búsquedas web, análisis previos, 'RESULTADO DEL PASO', comentarios sobre lo que encontraste, ni ningún texto introductorio. Ejecuta tus búsquedas en silencio y escribe solo el documento.",
-    });
+    };
+
+    // Usar beta de salida extendida para amparos (>8 192 tokens)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const message = esAmparo
+      ? await anthropic.messages.create(mensajeParams as any, {
+          headers: { "anthropic-beta": "output-128k-2025-02-19" },
+        })
+      : await anthropic.messages.create(mensajeParams as any);
 
     const respuestaTexto = message.content
       .filter((block): block is Anthropic.TextBlock => block.type === "text")
