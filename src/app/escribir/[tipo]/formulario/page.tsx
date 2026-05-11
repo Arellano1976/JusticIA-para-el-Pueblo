@@ -37,8 +37,6 @@ function FormularioContent() {
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const estado = searchParams.get("estado") || "";
   const municipio = searchParams.get("municipio") || "";
-  // documentoId presente cuando el usuario vuelve tras pagar (flujo paga-primero)
-  const documentoIdPagado = searchParams.get("documentoId") || "";
   const [cargando, setCargando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
   const [modoUpload, setModoUpload] = useState(tipo === "contestacion_demanda");
@@ -98,36 +96,6 @@ function FormularioContent() {
 
     try {
       const datosConMunicipio = municipio ? { _municipio: municipio, ...datos } : datos;
-
-      // ── Flujo paga-primero: usuario ya pagó, ahora genera el documento ──────
-      // documentoIdPagado viene en la URL cuando /pago/exito redirige aquí
-      if (documentoIdPagado) {
-        const genRes = await fetch("/api/generar-documento", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tipoEscrito: tipo,
-            estadoRepublica: estado,
-            datosFormulario: datosConMunicipio,
-            documentoId: documentoIdPagado,
-          }),
-        });
-
-        if (genRes.status === 401) {
-          const currentPath = window.location.pathname + window.location.search;
-          router.push(`/auth/login?redirect=${encodeURIComponent(currentPath)}`);
-          return;
-        }
-
-        if (!genRes.ok) {
-          const errorData = await genRes.json().catch(() => ({}));
-          throw new Error(errorData.error || "Error al generar el documento");
-        }
-
-        // Redirigir a pago/exito donde puede descargar (session_id especial ya_generado)
-        router.push(`/pago/exito?documento_id=${documentoIdPagado}&session_id=ya_generado`);
-        return;
-      }
 
       // ── Flujo administrador: generar directamente sin pago ─────────────────
       if (esAdmin) {

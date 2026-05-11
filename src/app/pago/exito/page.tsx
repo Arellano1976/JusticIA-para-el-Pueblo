@@ -1,17 +1,12 @@
 "use client";
 
 import { Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 
 function SiguientesPasos() {
-  // Determine document type from URL to show correct instructions
-  const searchParams = useSearchParams();
-  const documentoId = searchParams.get("documento_id") || "";
-
-  // We'll show generic instructions that cover all cases correctly
   return (
     <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-left mb-8">
       <h2 className="text-sm font-semibold text-blue-900 mb-2">¿Y ahora qué sigue?</h2>
@@ -30,100 +25,120 @@ function SiguientesPasos() {
   );
 }
 
+type Fase = "verificando" | "generando" | "listo" | "error";
+
+type DocInfo = {
+  id: string;
+  tipo_escrito: string;
+  estado: string;
+  estado_republica: string;
+  texto_generado: string | null;
+  datos_formulario: Record<string, string> | null;
+};
+
 function PagoExitoContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const documentoId = searchParams.get("documento_id") || "";
   const sessionId = searchParams.get("session_id") || "";
-  const [verificando, setVerificando] = useState(true);
+  const [fase, setFase] = useState<Fase>("verificando");
   const [error, setError] = useState("");
-  const [docInfo, setDocInfo] = useState<{ tipo_escrito: string; estado: string; estado_republica: string; texto_generado: string | null } | null>(null);
+  const [docInfo, setDocInfo] = useState<DocInfo | null>(null);
 
   useEffect(() => {
-    async function verificarPago() {
-      if (!documentoId || !sessionId) {
-        setError("Datos de pago incompletos.");
-        setVerificando(false);
-        return;
-      }
+    if (!documentoId || !sessionId) {
+      setError("Datos de pago incompletos.");
+      setFase("error");
+      return;
+    }
 
+    async function procesar() {
       try {
-        const res = await fetch("/api/stripe/verificar-pago", {
+        // ── 1. Verificar pago con Stripe ─────────────────────────────────────
+        const verRes = await fetch("/api/stripe/verificar-pago", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ documentoId, sessionId }),
         });
 
-        if (res.ok) {
-          // Fetch document info first so we have tipo_escrito for pixel events
-          let tipoEscrito = "";
-          try {
-            const docRes = await fetch(`/api/generar-documento?id=${documentoId}`);
-            if (docRes.ok) {
-              const data = await docRes.json();
-              setDocInfo(data);
-              tipoEscrito = data.tipo_escrito || "";
-            }
-          } catch {
-            // ignore — pixels will fire with default value
+        if (!verRes.ok) {
+          const verData = await verRes.json().catch(() => ({}));
+          setError(verData.error || "Error al verificar el pago.");
+          setFase("error");
+          return;
+        }
+
+        // ── 2. Obtener info del documento ────────────────────────────────────
+        const docRes = await fetch(`/api/generar-documento?id=${documentoId}`);
+        if (!docRes.ok) {
+          setError("No se pudo obtener la información del documento.");
+          setFase("error");
+          return;
+        }
+        const data: DocInfo = await docRes.json();
+
+        // Pixel events
+        const tipoEscrito = data.tipo_escrito || "";
+        const precios: Record<string, number> = {
+          denuncia_mp: 249, querella_penal: 249,
+          pension_alimenticia: 499, divorcio_voluntario: 499,
+          contestacion_demanda_civil: 899, amparo_indirecto_penal: 899,
+        };
+        const valor = precios[tipoEscrito] ?? 249;
+        if (typeof window !== "undefined" && (window as any).ttq) {
+          (window as any).ttq.track("CompletePayment", {
+            content_type: "product", content_id: documentoId, currency: "MXN", value: valor,
+          });
+        }
+        if (typeof window !== "undefined" && (window as any).fbq) {
+          (window as any).fbq("track", "Purchase", {
+            currency: "MXN", value: valor, content_type: "product", content_ids: [documentoId],
+          });
+        }
+
+        // ── 3. Generar documento si aún no existe ────────────────────────────
+        if (!data.texto_generado) {
+          setFase("generando");
+
+          const genRes = await fetch("/api/generar-documento", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tipoEscrito: data.tipo_escrito,
+              estadoRepublica: data.estado_republica,
+              datosFormulario: data.datos_formulario || {},
+              documentoId,
+            }),
+          });
+
+          if (!genRes.ok) {
+            const genData = await genRes.json().catch(() => ({}));
+            setError(genData.error || "Error al generar el documento.");
+            setFase("error");
+            return;
           }
 
-          const precios: Record<string, number> = {
-            denuncia_mp: 249, querella_penal: 249,
-            pension_alimenticia: 499, divorcio_voluntario: 499,
-            contestacion_demanda_civil: 899, amparo_indirecto_penal: 899,
-          };
-          const valor = precios[tipoEscrito] ?? 249;
-
-          if (typeof window !== "undefined" && (window as any).ttq) {
-            (window as any).ttq.track("CompletePayment", {
-              content_type: "product",
-              content_id: documentoId,
-              currency: "MXN",
-              value: valor,
-            });
-          }
-          if (typeof window !== "undefined" && (window as any).fbq) {
-            (window as any).fbq("track", "Purchase", {
-              currency: "MXN",
-              value: valor,
-              content_type: "product",
-              content_ids: [documentoId],
-            });
+          // Refrescar info para tener texto_generado actualizado
+          const updatedRes = await fetch(`/api/generar-documento?id=${documentoId}`);
+          if (updatedRes.ok) {
+            setDocInfo(await updatedRes.json());
           }
         } else {
-          const data = await res.json();
-          setError(data.error || "Error al verificar el pago.");
+          setDocInfo(data);
         }
-      } catch {
-        setError("Error de conexión al verificar el pago.");
-      }
 
-      setVerificando(false);
+        setFase("listo");
+      } catch {
+        setError("Error de conexión. Por favor recarga la página.");
+        setFase("error");
+      }
     }
-    verificarPago();
+
+    procesar();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [documentoId, sessionId]);
 
-  // After verification, check if document needs form or is ready to download
-  useEffect(() => {
-    if (verificando || !docInfo) return;
-
-    // Si el documento no tiene texto generado aún → ir al formulario (flujo paga-primero)
-    if (!docInfo.texto_generado) {
-      const slug = docInfo.tipo_escrito.replace(/_/g, "-");
-      const estadoParam = encodeURIComponent(docInfo.estado_republica || "");
-      // _municipio fue guardado en datos_formulario al crear el borrador
-      const municipioParam = encodeURIComponent(
-        (docInfo as any).datos_formulario?._municipio || ""
-      );
-      router.replace(
-        `/escribir/${slug}/formulario?documentoId=${documentoId}&estado=${estadoParam}&municipio=${municipioParam}`
-      );
-    }
-    // Si ya tiene texto → mostrar pantalla de descarga (flujo clásico / admin)
-  }, [verificando, docInfo, documentoId, router]);
-
-  if (verificando) {
+  // ── Pantalla: verificando pago ──────────────────────────────────────────────
+  if (fase === "verificando") {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center">
         <div className="animate-pulse">
@@ -136,8 +151,8 @@ function PagoExitoContent() {
     );
   }
 
-  // If redirecting to formulario, show transitional message
-  if (docInfo && !docInfo.texto_generado) {
+  // ── Pantalla: generando documento ──────────────────────────────────────────
+  if (fase === "generando") {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center">
         <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -146,12 +161,56 @@ function PagoExitoContent() {
           </svg>
         </div>
         <h1 className="text-2xl font-bold text-gris-900 mb-2">¡Pago exitoso!</h1>
-        <p className="text-gris-600">Ahora vamos a generar tu documento. Redirigiendo al formulario...</p>
+        <p className="text-gris-600 mb-6">Generando tu documento con inteligencia artificial...</p>
+        <div className="flex justify-center">
+          <div className="flex gap-1">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="w-3 h-3 rounded-full bg-azul-marino animate-bounce"
+                style={{ animationDelay: `${i * 0.15}s` }}
+              />
+            ))}
+          </div>
+        </div>
+        <p className="text-xs text-gris-400 mt-4">Esto puede tomar entre 30 y 60 segundos</p>
       </div>
     );
   }
 
-  // Document already generated — show download links
+  // ── Pantalla: error ────────────────────────────────────────────────────────
+  if (fase === "error") {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+        <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ca8a04" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <h1 className="text-2xl font-bold text-gris-900 mb-2">Pago recibido</h1>
+        <p className="text-gris-600 mb-4">
+          Tu pago fue procesado correctamente, pero hubo un problema al generar el documento.
+        </p>
+        {error && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-6">
+            <p className="text-sm text-yellow-800">{error}</p>
+          </div>
+        )}
+        <p className="text-sm text-gris-500 mb-6">
+          Por favor recarga la página para intentar nuevamente, o contacta soporte con el ID: <code className="text-xs bg-gris-100 px-1 py-0.5 rounded">{documentoId}</code>
+        </p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-6 py-3 rounded-xl bg-azul-marino text-white font-semibold hover:bg-azul-marino/90 transition-colors"
+        >
+          Reintentar
+        </button>
+      </div>
+    );
+  }
+
+  // ── Pantalla: listo — mostrar descarga ─────────────────────────────────────
   return (
     <div className="max-w-lg mx-auto px-4 py-8 md:py-16 text-center">
       <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -161,17 +220,11 @@ function PagoExitoContent() {
       </div>
 
       <h1 className="text-2xl md:text-3xl font-bold text-gris-900 mb-2">
-        {error ? "Pago recibido" : "¡Pago exitoso!"}
+        ¡Tu documento está listo!
       </h1>
       <p className="text-gris-600 mb-8">
-        Tu documento está listo para descargar.
+        Descárgalo en el formato que prefieras.
       </p>
-
-      {error && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-6">
-          <p className="text-sm text-yellow-800">{error} Si el problema persiste, contacta soporte.</p>
-        </div>
-      )}
 
       <div className="space-y-3 mb-8">
         <a

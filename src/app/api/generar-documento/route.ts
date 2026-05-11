@@ -119,8 +119,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Sonnet para documentos complejos; Haiku para el resto
-    const TIPOS_SONNET = ["contestacion_demanda"];
-    const esSonnet = TIPOS_SONNET.includes(tipoEscrito) || tipoEscrito.startsWith("amparo_");
+    // amparo_indirecto_penal (IMSS) usa Haiku 4.5 por velocidad y costo
+    const TIPOS_SONNET = ["contestacion_demanda", "amparo_indirecto_familiar", "amparo_indirecto_laboral"];
+    const esSonnet = TIPOS_SONNET.includes(tipoEscrito);
     const esAmparo = tipoEscrito.startsWith("amparo_");
     const modeloIA = esSonnet ? "claude-sonnet-4-6" : "claude-haiku-4-5-20251001";
     const maxTokens = esAmparo ? 16000 : 12000;
