@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
     const esSonnet = TIPOS_SONNET.includes(tipoEscrito);
     const esAmparo = tipoEscrito.startsWith("amparo_");
     const modeloIA = esSonnet ? "claude-sonnet-4-6" : "claude-haiku-4-5-20251001";
-    const maxTokens = esAmparo ? 16000 : 12000;
+    const maxTokens = esAmparo ? 32000 : 12000;
 
     const message = await anthropic.messages.create({
       model: modeloIA,

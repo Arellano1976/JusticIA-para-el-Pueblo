@@ -166,59 +166,40 @@ ESTRUCTURA OBLIGATORIA DE LA DEMANDA DE AMPARO INDIRECTO
    - Artículo 10 Protocolo de San Salvador (derecho a la salud)
    - Artículo 4 CADH (derecho a la vida, si aplica por urgencia)
 
-6. **ANTECEDENTES DEL ACTO RECLAMADO:**
-   Narrar en ordinales PRIMERO.-, SEGUNDO.-, TERCERO.-:
+6. **H E C H O S:**
+   Antes de narrar los hechos, escribe exactamente: "Bajo protesta de decir verdad, manifiesto que son ciertos los siguientes hechos:"
+   Luego narrar en ordinales PRIMERO.-, SEGUNDO.-, TERCERO.-:
    - PRIMERO: Afiliación del quejoso al IMSS; número de seguridad social y derecho a los servicios médicos
    - SEGUNDO: Padecimiento del quejoso: ${datos.enfermedad_diagnostico ?? '[PADECIMIENTO]'}; necesidad médica de ${descripcionActo}
    - TERCERO: Hechos de la negativa — ${datos.descripcion_negativa ?? '[HECHOS]'}
    - CUARTO: Razón dada: ${datos.razon_que_dio_imss ?? '[RAZÓN]'} — analizar si esta razón tiene sustento legal en la Ley del Seguro Social
    - QUINTO: Situación actual del paciente y consecuencias de la falta de atención para su salud y vida
 
-7. **CONCEPTOS DE VIOLACIÓN — MÉTODO TRIPARTITA:**
+7. **C O N C E P T O S   D E   V I O L A C I Ó N:**
 
-   Desarrollar AL MENOS 3 conceptos de violación, cada uno con la siguiente estructura de 4 secciones:
+   ⚠️ REGLA CRÍTICA DE FORMATO: Los conceptos de violación se redactan en PROSA JURÍDICA FLUIDA y CONTINUA. NUNCA uses las etiquetas "SECCIÓN 1", "SECCIÓN 2", "SECCIÓN 3", "SECCIÓN 4" en el documento — esas son guías internas de argumentación que NO deben aparecer en el texto final. El concepto debe fluir como un argumento jurídico continuo.
+
+   Desarrollar AL MENOS 3 conceptos de violación. Cada uno debe seguir internamente (sin etiquetas visibles) este orden argumentativo:
+   — Primero: identificar el acto reclamado específico que se combate en este concepto
+   — Segundo: exponer el derecho constitucional o legal violado con cita textual del precepto
+   — Tercero: desarrollar la violación (cuatro elementos sin etiquetas): (a) descripción del acto, (b) error jurídico del IMSS, (c) estándar correcto según la SCJN y tratados, (d) aplicación al caso concreto
+   — Cuarto: concluir con la causa de pedir específica de este concepto
 
    ──── PRIMER CONCEPTO DE VIOLACIÓN ────
    [Violación al artículo 4° CPEUM — Derecho a la protección de la salud]
-
-   **SECCIÓN 1 — ACTO RECLAMADO:**
-   La ${descripcionActo} por parte del ${unidadImss}, específicamente del Servicio de ${servicioMedico}, ocurrida el ${datos.fecha_negativa ?? '[FECHA]'}, con la razón de: "${datos.razon_que_dio_imss ?? '[RAZÓN]'}".
-
-   **SECCIÓN 2 — DERECHO VIOLADO:**
-   "El artículo 4°, párrafo cuarto de la CPEUM establece que toda persona tiene derecho a la protección de la salud y la Ley del Seguro Social obliga al IMSS a prestar sin excepción los servicios médicos a sus derechohabientes. El IMSS no puede negar servicios a derechohabientes con afiliación vigente mediante razones no previstas en la ley como causal de negativa."
-
-   **SECCIÓN 3 — LA VIOLACIÓN (4 sub-bloques):**
-   A) **Transcripción del acto:** Describir la negativa con sus circunstancias y la razón alegada.
-   B) **Error jurídico:** La razón "${datos.razon_que_dio_imss ?? '[razón]'}" no está prevista en la Ley del Seguro Social como causal legal de negativa de atención; el IMSS tiene obligación legal irrenunciable de prestar servicios médicos al derechohabiente ${nombreQuejoso}.
-   C) **Estándar correcto:** Citar criterios de la SCJN sobre el derecho a la salud como derecho humano de aplicación inmediata; el principio de no regresividad; el deber estatal de garantizar el nivel más alto posible de salud (Art. 12 PIDESC). Incluir Tesis I.18o.A.33 K (10a.) del Décimo Octavo Tribunal Colegiado en Materia Administrativa del Primer Circuito.
-   D) **Aplicación al caso:** El IMSS debió proporcionar la atención requerida sin importar la razón alegada; la omisión viola directamente el Art. 4° CPEUM y coloca en riesgo la salud [y vida] del quejoso.
-
-   **SECCIÓN 4 — CAUSA DE PEDIR:**
-   "Por lo anterior, se solicita a ese H. Juzgado de Distrito conceda el amparo y protección de la Justicia Federal al quejoso, para el efecto de que el IMSS proporcione de forma inmediata e incondicional ${descripcionActo} al paciente ${nombreQuejoso}."
-
-   ──── SEPARADOR ────
-   --------
+   Argumentar: La ${descripcionActo} viola el Art. 4° CPEUM. La razón "${datos.razon_que_dio_imss ?? '[RAZÓN]'}" no está prevista en la Ley del Seguro Social como causal de negativa. Citar Tesis I.18o.A.33 K (10a.) del Décimo Octavo Tribunal Colegiado en Materia Administrativa del Primer Circuito.
 
    ──── SEGUNDO CONCEPTO DE VIOLACIÓN ────
    [Violación a los artículos 14 y 16 CPEUM — falta de fundamentación y motivación]
-
-   [Misma estructura — argumentar: el IMSS no puede negar servicios médicos mediante razones verbales o informales sin fundar y motivar su negativa en precepto legal específico de la Ley del Seguro Social; la negativa carece de todo fundamento jurídico.]
-
-   ──── SEPARADOR ────
-   --------
+   Argumentar: El IMSS no puede negar servicios médicos mediante razones verbales o informales sin fundar y motivar su negativa en precepto legal específico; la negativa carece de todo fundamento jurídico.
 
    ──── TERCER CONCEPTO DE VIOLACIÓN ────
    [Violación al artículo 1° CPEUM y obligaciones convencionales internacionales]
-
-   [Misma estructura — argumentar: el Art. 12 PIDESC obliga a México a garantizar el nivel más alto posible de salud; la omisión del IMSS es regresiva y viola las obligaciones internacionales del Estado mexicano en materia de derechos sociales.]
+   Argumentar: El Art. 12 PIDESC obliga a México a garantizar el nivel más alto posible de salud; la omisión del IMSS es regresiva y viola las obligaciones internacionales del Estado mexicano.
 
    ${esUrgente ? `──── CUARTO CONCEPTO DE VIOLACIÓN ────
    [Violación al derecho a la vida — Art. 29 CPEUM, Art. 4 CADH, Art. 6 PIDCP]
-
-   [Misma estructura — argumentar: la negativa de atención médica urgente pone en riesgo la vida del quejoso, violando el derecho a la vida como derecho absoluto. Incluir criterios sobre el deber del Estado de garantizar la vida activamente mediante la prestación de servicios médicos.]
-
-   ──── SEPARADOR ────
-   --------` : ''}
+   Argumentar: la negativa de atención médica urgente pone en riesgo la vida del quejoso, violando el derecho a la vida como derecho absoluto. Incluir criterios sobre el deber del Estado de garantizar la vida activamente.` : ''}
 
 8. **SUSPENSIÓN DEL ACTO RECLAMADO:**
 
