@@ -64,7 +64,7 @@ const ESTADOS_CON_FISCALIA_ESPECIALIZADA = new Set([
 // ─── Mapeo de materia del amparo segun tipo de escrito ───────
 
 const MATERIA_AMPARO_POR_TIPO: Record<string, string> = {
-  amparo_indirecto_penal: 'Penal',
+  amparo_indirecto_penal: 'Administrativa', // IMSS = materia administrativa
   amparo_indirecto_familiar: 'Civil',
   amparo_indirecto_civil: 'Civil',
   amparo_indirecto_administrativo: 'Administrativa',
@@ -511,8 +511,28 @@ Genera el escrito juridico completo ahora:`;
 export async function construirPromptConDrive(
   datos: DatosDocumento
 ): Promise<{ prompt: string; tieneContextoDrive: boolean }> {
-  // 1. Metadatos comunes
-  const { tipoEscrito, estadoRepublica } = datos;
+  const { tipoEscrito, estadoRepublica, datosFormulario } = datos;
+
+  // ── Caso especial: Amparo Indirecto IMSS usa prompt especializado ──────────
+  // Este tipo fue reutilizado para "Atención Médica IMSS" (materia administrativa),
+  // NO para amparos penales contra órdenes de aprehensión. Usa su propio prompt.
+  if (tipoEscrito === 'amparo_indirecto_penal') {
+    const { getPromptAmparoIndirectoPenal } = await import('@/config/prompts/amparo-indirecto-penal');
+    const estadoInfoImss = getEstadoById(estadoRepublica);
+    const nombreEstadoImss = estadoInfoImss?.nombre ?? estadoRepublica;
+    const autoridadImss = `Juzgado de Distrito en Materia Administrativa en el Estado de ${nombreEstadoImss}`;
+    const prompt = getPromptAmparoIndirectoPenal(
+      datosFormulario,
+      estadoRepublica,
+      nombreEstadoImss,
+      autoridadImss,
+      false,
+    );
+    return { prompt, tieneContextoDrive: false };
+  }
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // 1. Metadatos comunes (tipoEscrito y estadoRepublica ya están en scope)
   const estadoInfo = getEstadoById(estadoRepublica);
   const nombreEstado = estadoInfo?.nombre ?? estadoRepublica;
   const materia = obtenerMateria(tipoEscrito);
