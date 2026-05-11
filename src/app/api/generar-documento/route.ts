@@ -169,14 +169,10 @@ export async function POST(request: NextRequest) {
         : "Eres un abogado mexicano experto con más de 20 años de experiencia litigando en tribunales mexicanos. Tu única función en esta conversación es generar el documento jurídico formal completo. REGLA ABSOLUTA: tu respuesta debe comenzar directamente con el epígrafe del documento (línea que empieza con 'Quejoso:', 'Expediente:', 'Carpeta de Investigación:', 'Actor:', 'Denunciante:', o directamente con la autoridad destinataria). NUNCA incluyas: resultados de búsquedas web, análisis previos, 'RESULTADO DEL PASO', comentarios sobre lo que encontraste, ni ningún texto introductorio. Ejecuta tus búsquedas en silencio y escribe solo el documento.",
     };
 
-    // Para amparo IMSS: beta de salida extendida sin conflicto (no hay web_search)
-    // Para otros tipos: el SDK maneja el beta de web_search automáticamente
+    // claude-sonnet-4-6 soporta hasta 64 000 tokens de salida de forma nativa
+    // (sin beta header). max_tokens: 32 000 está dentro del límite estándar.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const message = esAmparoIMSS
-      ? await anthropic.messages.create(mensajeParams as any, {
-          headers: { "anthropic-beta": "output-128k-2025-02-19" },
-        })
-      : await anthropic.messages.create(mensajeParams as any);
+    const message = await anthropic.messages.create(mensajeParams as any);
 
     const respuestaTexto = message.content
       .filter((block): block is Anthropic.TextBlock => block.type === "text")
