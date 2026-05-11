@@ -118,9 +118,8 @@ export async function POST(request: NextRequest) {
       console.log(`[API] Sin contexto Drive — usando hasta ${maxBusquedasWeb} búsquedas web`);
     }
 
-    // Sonnet para documentos complejos; Haiku para el resto
-    // amparo_indirecto_penal (IMSS) usa Haiku 4.5 por velocidad y costo
-    const TIPOS_SONNET = ["contestacion_demanda", "amparo_indirecto_familiar", "amparo_indirecto_laboral"];
+    // Sonnet para documentos complejos (amparos y contestaciones); Haiku para el resto
+    const TIPOS_SONNET = ["contestacion_demanda", "amparo_indirecto_penal", "amparo_indirecto_familiar", "amparo_indirecto_laboral"];
     const esSonnet = TIPOS_SONNET.includes(tipoEscrito);
     const esAmparo = tipoEscrito.startsWith("amparo_");
     const modeloIA = esSonnet ? "claude-sonnet-4-6" : "claude-haiku-4-5-20251001";
