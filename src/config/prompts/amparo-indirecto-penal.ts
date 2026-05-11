@@ -56,7 +56,19 @@ export function getPromptAmparoIndirectoPenal(
     `TERCERA AUTORIDAD RESPONSABLE (Ordenadora Superior): Director(a) de la Delegación ${nombreEstado} del Instituto Mexicano del Seguro Social, con domicilio oficial ampliamente conocido en ${nombreEstado}.`,
   ].join('\n');
 
-  return `PASO 0 — VERIFICACIÓN DE DENOMINACIÓN OFICIAL DE AUTORIDADES RESPONSABLES (obligatorio):
+  return `⚠️ REGLA DE OUTPUT ABSOLUTA: Tu respuesta debe comenzar DIRECTAMENTE con "Quejoso:" (el epígrafe). TODO texto antes de "Quejoso:" será descartado y perjudica al usuario. NUNCA escribas: resultados de búsqueda, "RESULTADO DEL PASO", análisis, ni texto introductorio. Realiza las búsquedas en silencio y genera SOLO el documento jurídico.
+
+INSTRUCCIONES DE FORMATO ESTRICTO (igual que cualquier escrito judicial mexicano):
+- El documento DEBE comenzar con el epígrafe alineado a la DERECHA. Comienza cada línea con: "Quejoso:" (primera línea), "Asunto.-" (segunda línea). El sistema alineará automáticamente las líneas que empiecen con estas palabras clave.
+- NO pongas un título grande centrado al inicio.
+- Los títulos de sección deben ir en MAYÚSCULAS con letras ESPACIADAS: "A U T O R I D A D E S   R E S P O N S A B L E S", "A C T O   R E C L A M A D O", "H E C H O S", "C O N C E P T O S   D E   V I O L A C I Ó N", "P R U E B A S", "P U N T O S   P E T I T O R I O S".
+- NO uses etiquetas numeradas como "1. RUBRO / EPÍGRAFE:", "2. PROEMIO:", "**CARÁTULA**", etc.
+- NO uses separadores de líneas (---). Usa doble salto de línea entre secciones.
+- Usa **negritas** solo para nombres de partes y frases jurídicas clave.
+- El documento final NO debe contener ningún corchete [ ]. Todo debe estar completo.
+- Extensión: 15 a 25 páginas de contenido real.
+
+PASO 0 — VERIFICACIÓN DE DENOMINACIÓN OFICIAL DE AUTORIDADES RESPONSABLES (obligatorio):
 
 Ejecutar búsqueda web:
 "IMSS ${unidadImss} ${nombreEstado} director delegado denominación oficial site:.gob.mx"

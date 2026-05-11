@@ -155,7 +155,9 @@ export async function POST(request: NextRequest) {
             : prompt,
         },
       ],
-      system: tieneContextoDrive ? prompt : undefined,
+      system: tieneContextoDrive
+        ? prompt
+        : "Eres un abogado mexicano experto con más de 20 años de experiencia litigando en tribunales mexicanos. Tu única función en esta conversación es generar el documento jurídico formal completo. REGLA ABSOLUTA: tu respuesta debe comenzar directamente con el epígrafe del documento (línea que empieza con 'Quejoso:', 'Expediente:', 'Carpeta de Investigación:', 'Actor:', 'Denunciante:', o directamente con la autoridad destinataria). NUNCA incluyas: resultados de búsquedas web, análisis previos, 'RESULTADO DEL PASO', comentarios sobre lo que encontraste, ni ningún texto introductorio. Ejecuta tus búsquedas en silencio y escribe solo el documento.",
     });
 
     const respuestaTexto = message.content

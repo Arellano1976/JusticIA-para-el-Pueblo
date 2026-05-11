@@ -611,6 +611,11 @@ export function procesarRespuestaIA(respuesta: string): DocumentoGenerado {
     /^Querellante:/m,
     /^Actor:/m,
     /^Quejoso:/m,
+    // Marcadores específicos para amparo indirecto IMSS
+    /^ANTE:\s*(Juzgado|Tribunal)/m,
+    /^C\.\s*JUEZ DE DISTRITO/m,
+    /^H\.\s*JUEZ DE DISTRITO/m,
+    /^JUZGADO DE DISTRITO/m,
   ];
 
   for (const patron of marcadoresInicio) {
