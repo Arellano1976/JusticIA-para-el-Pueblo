@@ -169,16 +169,14 @@ export async function POST(request: NextRequest) {
         : "Eres un abogado mexicano experto con más de 20 años de experiencia litigando en tribunales mexicanos. Tu única función en esta conversación es generar el documento jurídico formal completo. REGLA ABSOLUTA: tu respuesta debe comenzar directamente con el epígrafe del documento (línea que empieza con 'Quejoso:', 'Expediente:', 'Carpeta de Investigación:', 'Actor:', 'Denunciante:', o directamente con la autoridad destinataria). NUNCA incluyas: resultados de búsquedas web, análisis previos, 'RESULTADO DEL PASO', comentarios sobre lo que encontraste, ni ningún texto introductorio. Ejecuta tus búsquedas en silencio y escribe solo el documento.",
     };
 
-    // claude-sonnet-4-6 soporta hasta 64 000 tokens de salida de forma nativa.
-    // El SDK lanza error si timeout >= 600 s (10 min), requiriendo streaming.
-    // Pasando timeout: 290 000 ms (< 10 min) se bypasea esa validación y
-    // la llamada procede de forma sincrónica dentro del maxDuration de Vercel (300 s).
+    // Usar streaming para evitar el error del SDK "Streaming is required for
+    // operations that may take longer than 10 minutes" que se lanza con max_tokens altos.
+    // stream() + finalMessage() colecta la respuesta completa sin timeout del SDK.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const message = await anthropic.messages.create(mensajeParams as any, {
-      timeout: 290_000,
-    });
+    const stream = anthropic.messages.stream(mensajeParams as any);
+    const finalMsg = await stream.finalMessage();
 
-    const respuestaTexto = message.content
+    const respuestaTexto = finalMsg.content
       .filter((block): block is Anthropic.TextBlock => block.type === "text")
       .map((block) => block.text)
       .join("\n\n");
