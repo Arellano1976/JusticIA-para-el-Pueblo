@@ -244,9 +244,11 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     const stack = error instanceof Error ? error.stack : "";
-    console.error("Error generating document:", msg, stack);
+    // Log completo para diagnóstico en Vercel
+    console.error("GENERAR_DOC_ERROR:", JSON.stringify({ msg, stack: stack?.slice(0, 500) }));
     return NextResponse.json(
-      { error: "Error interno del servidor.", detalle: msg },
+      // Exponer msg directamente para diagnóstico — revertir después de solucionar
+      { error: msg || "Error interno del servidor.", detalle: msg },
       { status: 500 }
     );
   }
