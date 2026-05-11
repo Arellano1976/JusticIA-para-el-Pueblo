@@ -126,32 +126,36 @@ export async function POST(request: NextRequest) {
     const esSonnet = TIPOS_SONNET.includes(tipoEscrito);
     const esAmparo = tipoEscrito.startsWith("amparo_");
     const modeloIA = esSonnet ? "claude-sonnet-4-6" : "claude-haiku-4-5-20251001";
-    // Para amparos usamos 32 000 tokens + beta de salida extendida (output-128k).
-    // Sin el beta header, Sonnet 4.6 rechaza >8 192 con error 400.
-    // Con el header, el modelo acepta hasta 128 K tokens de salida.
+    // ── Configuración de tokens y herramientas por tipo ──────────────────────
+    // Para amparo_indirecto_penal (IMSS): el prompt especializado ya contiene
+    // toda la legislación → no necesita web_search. Sin ese tool el SDK no agrega
+    // el header "web-search-2025-03-05", evitando conflicto con "output-128k".
+    // Para todos los demás tipos: web_search habilitado, tokens estándar.
+    const esAmparoIMSS = tipoEscrito === "amparo_indirecto_penal";
     const maxTokens = esAmparo ? 32000 : 8000;
+
+    const webSearchTool = {
+      type: "web_search_20250305" as const,
+      name: "web_search" as const,
+      max_uses: maxBusquedasWeb,
+      allowed_domains: [
+        "sjf2.scjn.gob.mx",
+        "legislacion.scjn.gob.mx",
+        "www.diputados.gob.mx",
+        "vlex.com.mx",
+        "mexico.justia.com",
+        "www.gob.mx",
+        "dof.gob.mx",
+        "congresojal.gob.mx",
+        "legislacion.edomex.gob.mx",
+      ],
+    };
 
     const mensajeParams = {
       model: modeloIA,
       max_tokens: maxTokens,
-      tools: [
-        {
-          type: "web_search_20250305" as const,
-          name: "web_search" as const,
-          max_uses: maxBusquedasWeb,
-          allowed_domains: [
-            "sjf2.scjn.gob.mx",
-            "legislacion.scjn.gob.mx",
-            "www.diputados.gob.mx",
-            "vlex.com.mx",
-            "mexico.justia.com",
-            "www.gob.mx",
-            "dof.gob.mx",
-            "congresojal.gob.mx",
-            "legislacion.edomex.gob.mx",
-          ],
-        },
-      ],
+      // Amparo IMSS no necesita web_search → evita conflicto de betas
+      ...(esAmparoIMSS ? {} : { tools: [webSearchTool] }),
       messages: [
         {
           role: "user" as const,
@@ -165,9 +169,10 @@ export async function POST(request: NextRequest) {
         : "Eres un abogado mexicano experto con más de 20 años de experiencia litigando en tribunales mexicanos. Tu única función en esta conversación es generar el documento jurídico formal completo. REGLA ABSOLUTA: tu respuesta debe comenzar directamente con el epígrafe del documento (línea que empieza con 'Quejoso:', 'Expediente:', 'Carpeta de Investigación:', 'Actor:', 'Denunciante:', o directamente con la autoridad destinataria). NUNCA incluyas: resultados de búsquedas web, análisis previos, 'RESULTADO DEL PASO', comentarios sobre lo que encontraste, ni ningún texto introductorio. Ejecuta tus búsquedas en silencio y escribe solo el documento.",
     };
 
-    // Usar beta de salida extendida para amparos (>8 192 tokens)
+    // Para amparo IMSS: beta de salida extendida sin conflicto (no hay web_search)
+    // Para otros tipos: el SDK maneja el beta de web_search automáticamente
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const message = esAmparo
+    const message = esAmparoIMSS
       ? await anthropic.messages.create(mensajeParams as any, {
           headers: { "anthropic-beta": "output-128k-2025-02-19" },
         })
