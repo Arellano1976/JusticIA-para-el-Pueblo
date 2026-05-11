@@ -112,8 +112,7 @@ function PagoExitoContent() {
 
           if (!genRes.ok) {
             const genData = await genRes.json().catch(() => ({}));
-            // Mostrar mensaje detallado para diagnóstico
-            setError(genData.error || genData.detalle || "Error al generar el documento.");
+            setError(genData.error || "Error al generar el documento.");
             setFase("error");
             return;
           }
