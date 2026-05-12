@@ -173,7 +173,8 @@ function PagoExitoContent() {
             ))}
           </div>
         </div>
-        <p className="text-xs text-gris-400 mt-4">Esto puede tomar entre 30 y 60 segundos</p>
+        <p className="text-xs text-gris-400 mt-4">Esto puede tomar entre 2 y 3 minutos.</p>
+        <p className="text-xs text-gris-500 mt-1 font-medium">Favor de no cerrar esta página.</p>
       </div>
     );
   }

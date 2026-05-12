@@ -87,7 +87,7 @@ export default function EscribirTipoPage() {
     <div className="max-w-2xl mx-auto px-4 py-8 md:py-12">
       <Link
         href="/"
-        className="inline-flex items-center text-sm text-gris-500 hover:text-azul-marino mb-6 transition-colors"
+        className="inline-flex items-center text-sm text-gris-500 hover:text-azul-marino mb-6 transition-colors py-3 -my-3 pr-4"
       >
         &larr; Volver al inicio
       </Link>
@@ -178,11 +178,12 @@ export default function EscribirTipoPage() {
       {/* Sticky CTA — solo móvil, aparece cuando el botón original sale del viewport */}
       <div
         className={`fixed bottom-0 left-0 right-0 z-50 md:hidden bg-azul-marino px-4 py-3 pb-safe transition-transform duration-300 ${
-          botonVisible ? "translate-y-full" : "translate-y-0"
+          botonVisible ? "translate-y-full pointer-events-none" : "translate-y-0"
         }`}
         aria-hidden={botonVisible}
       >
         <button
+          type="button"
           onClick={handleComenzar}
           className="w-full bg-white text-azul-marino font-bold text-base py-3.5 rounded-xl hover:bg-white/90 active:scale-[0.98] transition-all"
         >
