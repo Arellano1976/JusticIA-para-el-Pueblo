@@ -182,6 +182,17 @@ export default function EscribirTipoPage() {
                 <span className="text-green-600 mt-0.5">&#10003;</span>
                 Archivo Word editable + PDF para imprimir
               </li>
+              {tipo === "amparo_indirecto_penal" && (
+                <li className="flex items-start gap-2 text-[18px] text-gris-700">
+                  <span className="text-green-600 mt-0.5">&#10003;</span>
+                  <span>
+                    Atención Médica <strong>INMEDIATA</strong>{" "}
+                    <span className="text-sm font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">
+                      máximo 6 horas — GARANTIZADO
+                    </span>
+                  </span>
+                </li>
+              )}
             </ul>
           </div>
 
