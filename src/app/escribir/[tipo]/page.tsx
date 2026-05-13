@@ -188,7 +188,7 @@ export default function EscribirTipoPage() {
                   <span>
                     Atención Médica <strong>INMEDIATA</strong>{" "}
                     <span className="text-sm font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">
-                      máximo 6 horas — GARANTIZADO
+                      máximo 6 horas — GARANTIZADO*
                     </span>
                   </span>
                 </li>
@@ -218,6 +218,12 @@ export default function EscribirTipoPage() {
               <span>Recibes Word + PDF</span>
             </div>
           </div>
+
+          {tipo === "amparo_indirecto_penal" && (
+            <p className="text-xs text-gris-400 -mt-2">
+              * Tiempo a partir de la Presentación de la Demanda de Amparo en el Juzgado de Distrito.
+            </p>
+          )}
 
           <div ref={selectoresRef} className="border-t border-gris-200 pt-6 space-y-4">
             {/* Selector Estado con shake + ring */}
