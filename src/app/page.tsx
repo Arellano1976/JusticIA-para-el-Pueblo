@@ -18,7 +18,7 @@ export default function HomePage() {
             <span className="text-white"> para el Pueblo</span>
           </h1>
           <p className="text-base md:text-lg text-blue-100 max-w-2xl mx-auto">
-            Genera documentos legales sin abogado — desde $249 MXN, listo para presentar.
+            Genera documentos legales sin abogado — desde $498 MXN, listo para presentar.
           </p>
         </div>
       </section>

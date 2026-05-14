@@ -54,7 +54,7 @@ export default function LPQuerellaPenal() {
             Presenta tu Querella Penal HOY — redactada por IA en 10 minutos
           </h1>
           <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-            Robo, fraude, amenazas, daño en propiedad. La IA redacta tu querella con los artículos correctos del Código Penal de tu estado. Solo $249 MXN.
+            Robo, fraude, amenazas, daño en propiedad. La IA redacta tu querella con los artículos correctos del Código Penal de tu estado. Solo $498 MXN.
           </p>
           <Link
             href="/escribir/querella"
@@ -87,7 +87,7 @@ export default function LPQuerellaPenal() {
             {[
               { numero: "500+", label: "Documentos generados" },
               { numero: "10 min", label: "Tiempo promedio" },
-              { numero: "$249", label: "Precio fijo, sin sorpresas" },
+              { numero: "$498", label: "Precio fijo, sin sorpresas" },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="text-4xl font-bold text-azul-marino mb-1">{stat.numero}</div>
@@ -149,7 +149,7 @@ export default function LPQuerellaPenal() {
               </thead>
               <tbody>
                 {[
-                  ["Precio", "$2,000–$5,000 MXN", "$249 MXN"],
+                  ["Precio", "$2,000–$5,000 MXN", "$498 MXN"],
                   ["Tiempo de espera", "3–7 días", "10 minutos"],
                   ["Disponibilidad", "Lunes a viernes", "24/7 desde tu celular"],
                   ["Identifica denuncia vs querella", "Depende del abogado", "✅ Automático"],
@@ -226,7 +226,7 @@ export default function LPQuerellaPenal() {
                 author: "— Jorge T., Jalisco",
               },
               {
-                text: "Me estafaron y el abogado me pedía $4,000 solo para redactar. Aquí lo hice por $249 y funcionó perfectamente.",
+                text: "Me estafaron y el abogado me pedía $4,000 solo para redactar. Aquí lo hice por $498 y funcionó perfectamente.",
                 author: "— Sandra P., CDMX",
               },
               {
@@ -275,7 +275,7 @@ export default function LPQuerellaPenal() {
       <section className="bg-azul-marino py-16 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-white text-3xl font-bold mb-4">Tu querella lista en 10 minutos</h2>
-          <p className="text-white/70 mb-8">$249 MXN · Pago único · Sin suscripción</p>
+          <p className="text-white/70 mb-8">$498 MXN · Pago único · Sin suscripción</p>
           <Link
             href="/escribir/querella"
             className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white text-azul-marino font-bold text-lg hover:bg-white/90 transition-colors min-h-[56px]"
@@ -288,7 +288,7 @@ export default function LPQuerellaPenal() {
 
       {/* ── Sticky footer mobile ── */}
       <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-azul-marino px-4 py-3 pb-4 flex items-center justify-between gap-4">
-        <span className="text-white text-sm">Querella penal — $249 MXN</span>
+        <span className="text-white text-sm">Querella penal — $498 MXN</span>
         <Link
           href="/escribir/querella"
           className="bg-white text-azul-marino text-sm font-semibold px-4 py-2 rounded-xl flex-shrink-0"

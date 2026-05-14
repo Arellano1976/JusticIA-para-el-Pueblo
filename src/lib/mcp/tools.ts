@@ -251,7 +251,7 @@ export async function callMCPTool(
               name: nombresEscritos[doc.tipo_escrito] || "Documento legal",
               description: "Documento legal completo en formato Word y PDF, sin marca de agua.",
             },
-            unit_amount: doc.precio_cobrado || 24900,
+            unit_amount: doc.precio_cobrado || 49800,
           },
           quantity: 1,
         }],
@@ -265,13 +265,13 @@ export async function callMCPTool(
       await db.from("pagos").insert({
         documento_id,
         usuario_id: userId,
-        monto: doc.precio_cobrado || 24900,
+        monto: doc.precio_cobrado || 49800,
         estado: "pendiente",
         stripe_session: session.id,
       });
 
       return ok(
-        `💳 **Enlace de pago generado**\n\nHaz clic en el siguiente enlace para completar el pago de $${(doc.precio_cobrado || 24900) / 100} MXN:\n\n🔗 ${session.url}\n\n_El enlace expira en 24 horas. Después del pago podrás descargar el documento con \`obtener_enlace_descarga\`._`
+        `💳 **Enlace de pago generado**\n\nHaz clic en el siguiente enlace para completar el pago de $${(doc.precio_cobrado || 49800) / 100} MXN:\n\n🔗 ${session.url}\n\n_El enlace expira en 24 horas. Después del pago podrás descargar el documento con \`obtener_enlace_descarga\`._`
       );
     }
 
@@ -307,7 +307,7 @@ export async function callMCPTool(
         return ok("✅ Este documento ya está pagado. Usa `obtener_enlace_descarga` para descargarlo.");
       }
 
-      const monto = doc.precio_cobrado || 24900;
+      const monto = doc.precio_cobrado || 49800;
 
       // Crear PaymentIntent con la tarjeta guardada
       const paymentIntent = await stripe.paymentIntents.create({

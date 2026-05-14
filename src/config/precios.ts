@@ -11,25 +11,25 @@ export interface PrecioEscrito {
 /** Precio mensual del Plan Mensual en centavos MXN ($499 MXN) — documentos ilimitados */
 export const PLAN_MENSUAL_PRECIO = 49900;
 
-const PRECIO_SIMPLE = 24900; // $249 MXN
-const PRECIO_MEDIO = 49900; // $499 MXN
-const PRECIO_COMPLEJO = 89900; // $899 MXN
+const PRECIO_SIMPLE = 49800; // $498 MXN
+const PRECIO_MEDIO = 99800; // $998 MXN
+const PRECIO_COMPLEJO = 179800; // $1,798 MXN
 
 const PRECIOS: PrecioEscrito[] = [
-  // ── Simples ($249 MXN) ─────────────────────────────────
+  // ── Simples ($498 MXN) ─────────────────────────────────
   { tipoEscrito: 'denuncia_mp', precioCentavos: PRECIO_SIMPLE, nivel: 'simple' },
 
-  // ── Demanda de alimentos ($499 MXN) ───────────────────
+  // ── Demanda de alimentos ($998 MXN) ───────────────────
   { tipoEscrito: 'demanda_alimentos', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
 
-  // ── Medios ($499 MXN) ──────────────────────────────────
+  // ── Medios ($998 MXN) ──────────────────────────────────
   { tipoEscrito: 'divorcio_voluntario', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
   { tipoEscrito: 'contestacion_demanda', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
   { tipoEscrito: 'recurso_apelacion', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
   { tipoEscrito: 'guardia_custodia', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
   { tipoEscrito: 'pension_adulto_mayor', precioCentavos: PRECIO_MEDIO, nivel: 'medio' },
 
-  // ── Complejos ($899 MXN) ───────────────────────────────
+  // ── Complejos ($1,798 MXN) ────────────────────────────
   { tipoEscrito: 'amparo_indirecto_penal', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
   { tipoEscrito: 'amparo_indirecto_familiar', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },
   { tipoEscrito: 'recurso_revision_amparo', precioCentavos: PRECIO_COMPLEJO, nivel: 'complejo' },

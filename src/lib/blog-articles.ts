@@ -11,7 +11,7 @@ export const blogArticles: BlogArticle[] = [
   {
     slug: "pension-alimenticia",
     title: "Cómo hacer una demanda de pensión alimenticia en México sin abogado",
-    metaDescription: "Aprende paso a paso cómo demandar pensión alimenticia en México sin abogado. Rápido, sencillo y desde $499 MXN con JusticIA para el Pueblo.",
+    metaDescription: "Aprende paso a paso cómo demandar pensión alimenticia en México sin abogado. Rápido, sencillo y desde $998 MXN con JusticIA para el Pueblo.",
     keyword: "demanda de pensión alimenticia en México sin abogado",
     publishedAt: "2026-04-28",
     content: `# Cómo hacer una demanda de pensión alimenticia en México sin abogado
@@ -82,7 +82,7 @@ Este es el documento más importante. Debe incluir:
 - Las pruebas que ofreces
 - Tu firma
 
-Redactar este escrito correctamente puede parecer difícil, pero con JusticIA para el Pueblo puedes obtener tu demanda lista y personalizada en minutos por solo **$499 MXN**, sin necesidad de un abogado.
+Redactar este escrito correctamente puede parecer difícil, pero con JusticIA para el Pueblo puedes obtener tu demanda lista y personalizada en minutos por solo **$998 MXN**, sin necesidad de un abogado.
 
 ### Paso 2: Acude al Juzgado Familiar
 
@@ -120,7 +120,7 @@ En la mayoría de los estados no es obligatorio. Puedes comparecer por tu propio
 
 ## Obtén tu demanda lista hoy mismo
 
-No dejes que la falta de dinero o el miedo a los trámites te impidan exigir justicia. Con **JusticIA para el Pueblo** puedes generar tu demanda de pensión alimenticia de forma rápida, sin abogado y por solo **$499 MXN**.
+No dejes que la falta de dinero o el miedo a los trámites te impidan exigir justicia. Con **JusticIA para el Pueblo** puedes generar tu demanda de pensión alimenticia de forma rápida, sin abogado y por solo **$998 MXN**.
 
 El documento es generado por inteligencia artificial, está adaptado a la legislación mexicana y viene listo para presentar ante el juzgado.
 
@@ -131,7 +131,7 @@ El documento es generado por inteligencia artificial, está adaptado a la legisl
   {
     slug: "denuncia-ministerio-publico",
     title: "Cómo denunciar ante el Ministerio Público paso a paso en México",
-    metaDescription: "Guía completa para denunciar ante el Ministerio Público en México. Qué llevar, qué decir y cómo obtener tu denuncia lista desde $249 MXN.",
+    metaDescription: "Guía completa para denunciar ante el Ministerio Público en México. Qué llevar, qué decir y cómo obtener tu denuncia lista desde $498 MXN.",
     keyword: "cómo denunciar ante el Ministerio Público en México",
     publishedAt: "2026-04-28",
     content: `# Cómo denunciar ante el Ministerio Público paso a paso en México
@@ -140,7 +140,7 @@ El documento es generado por inteligencia artificial, está adaptado a la legisl
 
 Denunciar un delito ante el Ministerio Público (MP) es tu derecho y, en muchos casos, tu obligación para que la justicia actúe. Puedes hacerlo sin abogado, sin pagar honorarios y sin conocer el lenguaje jurídico — solo necesitas saber qué pasó, tener tus datos y presentarte. En este artículo te explicamos exactamente cómo hacerlo paso a paso.
 
-Si quieres ir aún más preparado, JusticIA para el Pueblo genera tu escrito de denuncia formal por solo **$249 MXN**, listo para presentar ante cualquier agencia del MP en México.
+Si quieres ir aún más preparado, JusticIA para el Pueblo genera tu escrito de denuncia formal por solo **$498 MXN**, listo para presentar ante cualquier agencia del MP en México.
 
 ---
 
@@ -199,7 +199,7 @@ Tienes dos opciones al llegar al MP:
 - **Dictar tu denuncia en ventanilla**: un agente o secretario tomará nota de lo que dices y lo plasmará en el formato oficial.
 - **Presentar un escrito previo**: llevar un documento redactado con todos los hechos ordenados, lo que agiliza el proceso y reduce errores.
 
-La segunda opción es mucho más recomendable. Un escrito bien redactado evita que el agente omita detalles importantes y te da mayor control sobre lo que queda registrado. Con JusticIA para el Pueblo puedes obtener ese escrito listo por **$249 MXN**.
+La segunda opción es mucho más recomendable. Un escrito bien redactado evita que el agente omita detalles importantes y te da mayor control sobre lo que queda registrado. Con JusticIA para el Pueblo puedes obtener ese escrito listo por **$498 MXN**.
 
 ### Paso 3: Ratifica tu denuncia
 
@@ -248,7 +248,7 @@ La **denuncia** la puede presentar cualquier persona, incluso quien no fue direc
 
 ## Presenta tu denuncia con un escrito profesional
 
-Un escrito bien redactado hace la diferencia entre una investigación que avanza y una carpeta archivada. Con **JusticIA para el Pueblo** generamos tu denuncia formal en minutos, por solo **$249 MXN**, sin abogado, sin citas y desde tu celular.
+Un escrito bien redactado hace la diferencia entre una investigación que avanza y una carpeta archivada. Con **JusticIA para el Pueblo** generamos tu denuncia formal en minutos, por solo **$498 MXN**, sin abogado, sin citas y desde tu celular.
 
 ---
 
@@ -257,7 +257,7 @@ Un escrito bien redactado hace la diferencia entre una investigación que avanza
   {
     slug: "divorcio-voluntario",
     title: "Divorcio voluntario en México: requisitos y cómo tramitarlo sin abogado",
-    metaDescription: "Conoce los requisitos del divorcio voluntario en México y cómo tramitarlo sin abogado. Rápido, económico y desde $499 MXN con IA.",
+    metaDescription: "Conoce los requisitos del divorcio voluntario en México y cómo tramitarlo sin abogado. Rápido, económico y desde $998 MXN con IA.",
     keyword: "divorcio voluntario en México sin abogado",
     publishedAt: "2026-04-28",
     content: `# Divorcio voluntario en México: requisitos y cómo tramitarlo sin abogado
@@ -344,7 +344,7 @@ Quién se queda en la casa mientras se finiquitan los bienes o mientras los hijo
 
 ### Paso 1: Generar el convenio regulador
 
-Este documento debe ser claro, completo y estar correctamente redactado. JusticIA para el Pueblo te genera tu convenio y escrito de divorcio en minutos por **$499 MXN**, adaptado al estado donde vives y a tu situación específica.
+Este documento debe ser claro, completo y estar correctamente redactado. JusticIA para el Pueblo te genera tu convenio y escrito de divorcio en minutos por **$998 MXN**, adaptado al estado donde vives y a tu situación específica.
 
 ### Paso 2: Presentar la solicitud en el juzgado o ante notario
 
@@ -390,7 +390,7 @@ Sí, si no hay hijos menores de edad y ambos están de acuerdo, el divorcio ante
 
 ## Da el primer paso hoy
 
-El divorcio no tiene que ser costoso ni agotador. Si ambos están de acuerdo, puedes resolverlo de forma rápida y económica. Con **JusticIA para el Pueblo** obtienes tu convenio de divorcio y escrito inicial por **$499 MXN**, listo para presentar, sin abogado y desde tu teléfono.
+El divorcio no tiene que ser costoso ni agotador. Si ambos están de acuerdo, puedes resolverlo de forma rápida y económica. Con **JusticIA para el Pueblo** obtienes tu convenio de divorcio y escrito inicial por **$998 MXN**, listo para presentar, sin abogado y desde tu teléfono.
 
 ---
 
@@ -399,7 +399,7 @@ El divorcio no tiene que ser costoso ni agotador. Si ambos están de acuerdo, pu
   {
     slug: "amparo-indirecto",
     title: "Qué es un amparo indirecto y cuándo debes presentarlo en México",
-    metaDescription: "Descubre qué es el amparo indirecto, cuándo procede y cómo presentarlo en México. Obtén tu escrito desde $899 MXN sin abogado.",
+    metaDescription: "Descubre qué es el amparo indirecto, cuándo procede y cómo presentarlo en México. Obtén tu escrito desde $1,798 MXN sin abogado.",
     keyword: "qué es un amparo indirecto en México",
     publishedAt: "2026-04-28",
     content: `# Qué es un amparo indirecto y cuándo debes presentarlo en México
@@ -408,7 +408,7 @@ El divorcio no tiene que ser costoso ni agotador. Si ambos están de acuerdo, pu
 
 El amparo indirecto es una de las herramientas jurídicas más poderosas que existen en México. Te permite defenderte cuando una autoridad — un juez, un funcionario, una dependencia — viola tus derechos fundamentales. Aunque suena complicado, en este artículo te explicamos de manera clara qué es, cuándo puedes usarlo, cómo presentarlo y por qué no necesitas un abogado caro para hacerlo.
 
-Si ya sabes que necesitas un amparo y solo quieres obtener el documento, en **JusticIA para el Pueblo** lo generamos por **$899 MXN**, listo para presentar ante el Juzgado de Distrito.
+Si ya sabes que necesitas un amparo y solo quieres obtener el documento, en **JusticIA para el Pueblo** lo generamos por **$1,798 MXN**, listo para presentar ante el Juzgado de Distrito.
 
 ---
 
@@ -505,7 +505,7 @@ Define con claridad qué te hicieron, quién lo hizo (nombre de la autoridad o d
 
 ### Paso 2: Genera tu escrito de amparo
 
-Con **JusticIA para el Pueblo** puedes generar tu escrito de amparo indirecto por **$899 MXN**, personalizado a tu situación y listo para presentar.
+Con **JusticIA para el Pueblo** puedes generar tu escrito de amparo indirecto por **$1,798 MXN**, personalizado a tu situación y listo para presentar.
 
 ### Paso 3: Preséntalo en el Juzgado de Distrito
 
@@ -529,7 +529,7 @@ La autoridad responsable debe **dejar sin efectos el acto reclamado** y, según 
 
 ## Defiende tus derechos con el amparo
 
-El amparo indirecto es una herramienta poderosa que muchos mexicanos desconocen o creen que solo está al alcance de quienes tienen dinero para un abogado. No es así. Con **JusticIA para el Pueblo** puedes obtener tu escrito de amparo por **$899 MXN**, bien fundamentado y listo para presentar.
+El amparo indirecto es una herramienta poderosa que muchos mexicanos desconocen o creen que solo está al alcance de quienes tienen dinero para un abogado. No es así. Con **JusticIA para el Pueblo** puedes obtener tu escrito de amparo por **$1,798 MXN**, bien fundamentado y listo para presentar.
 
 ---
 
@@ -538,7 +538,7 @@ El amparo indirecto es una herramienta poderosa que muchos mexicanos desconocen 
   {
     slug: "querella-penal",
     title: "Cómo hacer una querella penal en México paso a paso",
-    metaDescription: "Aprende cómo presentar una querella penal en México sin abogado. Qué es, cuándo usarla y cómo obtener tu documento desde $249 MXN.",
+    metaDescription: "Aprende cómo presentar una querella penal en México sin abogado. Qué es, cuándo usarla y cómo obtener tu documento desde $498 MXN.",
     keyword: "cómo hacer una querella penal en México",
     publishedAt: "2026-04-28",
     content: `# Cómo hacer una querella penal en México paso a paso
@@ -547,7 +547,7 @@ El amparo indirecto es una herramienta poderosa que muchos mexicanos desconocen 
 
 Si alguien te robó, te estafó, te amenazó o violó alguno de tus derechos de forma que la ley considera delito, tienes la facultad de presentar una querella penal. A diferencia de la denuncia común, la querella es un acto jurídico formal que solo puede presentar la víctima directa del delito y que activa de manera más directa la persecución penal. En este artículo te explicamos qué es, para qué sirve, cuándo usarla y cómo hacerlo sin gastar en abogados.
 
-Con **JusticIA para el Pueblo** puedes obtener tu escrito de querella por solo **$249 MXN**, listo para presentar ante el Ministerio Público.
+Con **JusticIA para el Pueblo** puedes obtener tu escrito de querella por solo **$498 MXN**, listo para presentar ante el Ministerio Público.
 
 ---
 
@@ -622,7 +622,7 @@ Antes de ir al MP, organiza todo lo que tengas: capturas de pantalla, contratos,
 
 Puedes dictar los hechos directamente en ventanilla, pero es mucho mejor llevar un escrito preparado. Esto garantiza que todo quede registrado correctamente y en el orden adecuado.
 
-Con **JusticIA para el Pueblo** obtienes tu querella redactada en minutos por solo **$249 MXN**.
+Con **JusticIA para el Pueblo** obtienes tu querella redactada en minutos por solo **$498 MXN**.
 
 ### Paso 3: Preséntate en la agencia del MP
 
@@ -661,7 +661,7 @@ Sí, en los delitos perseguibles por querella, la víctima puede retirarla antes
 
 Los delitos prescriben. Si esperas demasiado, el MP podría no poder actuar. Presenta tu querella a tiempo y hazlo bien desde el principio.
 
-Con **JusticIA para el Pueblo** tienes tu escrito listo en minutos, sin abogado y por solo **$249 MXN**.
+Con **JusticIA para el Pueblo** tienes tu escrito listo en minutos, sin abogado y por solo **$498 MXN**.
 
 ---
 
@@ -670,7 +670,7 @@ Con **JusticIA para el Pueblo** tienes tu escrito listo en minutos, sin abogado 
   {
     slug: "contestacion-demanda-civil",
     title: "Cómo contestar una demanda civil sin abogado en México",
-    metaDescription: "Te demandaron y no sabes qué hacer. Aprende cómo contestar una demanda civil en México sin abogado. Documento desde $899 MXN.",
+    metaDescription: "Te demandaron y no sabes qué hacer. Aprende cómo contestar una demanda civil en México sin abogado. Documento desde $1,798 MXN.",
     keyword: "cómo contestar una demanda civil sin abogado en México",
     publishedAt: "2026-04-28",
     content: `# Cómo contestar una demanda civil sin abogado en México
@@ -679,7 +679,7 @@ Con **JusticIA para el Pueblo** tienes tu escrito listo en minutos, sin abogado 
 
 Recibir una demanda civil es estresante. El papel llegó, el plazo corre y sientes que no sabes por dónde empezar. Pero hay buenas noticias: en México puedes contestar una demanda civil sin contratar un abogado, siempre y cuando lo hagas de forma ordenada y dentro del plazo. En este artículo te explicamos exactamente qué debes hacer, qué dice tu contestación y cómo presentarla ante el juzgado.
 
-Si necesitas tu escrito de contestación de demanda civil generado de forma profesional y rápida, **JusticIA para el Pueblo** lo hace por **$899 MXN**, listo para presentar.
+Si necesitas tu escrito de contestación de demanda civil generado de forma profesional y rápida, **JusticIA para el Pueblo** lo hace por **$1,798 MXN**, listo para presentar.
 
 ---
 
@@ -763,7 +763,7 @@ Busca contratos, recibos, mensajes, correos, fotos — todo lo que apoye tu vers
 
 ### Paso 3: Redacta o genera tu contestación
 
-Este es el paso clave. El escrito debe responder punto por punto la demanda y plantear tus excepciones y pruebas. Con **JusticIA para el Pueblo** generas tu contestación de demanda civil por **$899 MXN**, personalizada a tu caso.
+Este es el paso clave. El escrito debe responder punto por punto la demanda y plantear tus excepciones y pruebas. Con **JusticIA para el Pueblo** generas tu contestación de demanda civil por **$1,798 MXN**, personalizada a tu caso.
 
 ### Paso 4: Presenta el escrito en el juzgado
 
@@ -783,7 +783,7 @@ En la mayoría de los estados sí puedes comparecer por tu propio derecho (llama
 
 ## No dejes pasar el plazo
 
-Cada día que pasa sin contestar reduce tus posibilidades de defenderte bien. **JusticIA para el Pueblo** te genera tu contestación de demanda civil en minutos, por **$899 MXN**, sin abogado y desde tu celular.
+Cada día que pasa sin contestar reduce tus posibilidades de defenderte bien. **JusticIA para el Pueblo** te genera tu contestación de demanda civil en minutos, por **$1,798 MXN**, sin abogado y desde tu celular.
 
 ---
 
@@ -792,7 +792,7 @@ Cada día que pasa sin contestar reduce tus posibilidades de defenderte bien. **
   {
     slug: "calculo-pension-alimenticia",
     title: "¿Cuánto corresponde de pensión alimenticia en México? Cálculo y derechos",
-    metaDescription: "Descubre cómo se calcula la pensión alimenticia en México, qué porcentaje corresponde y cuáles son tus derechos. Demanda desde $499 MXN.",
+    metaDescription: "Descubre cómo se calcula la pensión alimenticia en México, qué porcentaje corresponde y cuáles son tus derechos. Demanda desde $998 MXN.",
     keyword: "cuánto corresponde de pensión alimenticia en México",
     publishedAt: "2026-04-28",
     content: `# ¿Cuánto corresponde de pensión alimenticia en México? Cálculo y derechos
@@ -801,7 +801,7 @@ Cada día que pasa sin contestar reduce tus posibilidades de defenderte bien. **
 
 Una de las preguntas más frecuentes cuando se separa una familia es: ¿cuánto dinero le corresponde de pensión al hijo o a la hija? La respuesta no es un número fijo — la ley mexicana no establece un porcentaje único — pero sí hay criterios claros que los jueces aplican para determinarlo. En este artículo te explicamos cómo se calcula, qué factores influyen y cuáles son tus derechos si no estás recibiendo lo que te corresponde.
 
-Si necesitas iniciar una demanda de pensión alimenticia, con **JusticIA para el Pueblo** obtienes tu documento por **$499 MXN**, sin abogado.
+Si necesitas iniciar una demanda de pensión alimenticia, con **JusticIA para el Pueblo** obtienes tu documento por **$998 MXN**, sin abogado.
 
 ---
 
@@ -903,7 +903,7 @@ El juez puede fijar la pensión provisional con base en los ingresos que declare
 
 ## Exige lo que le corresponde a tus hijos
 
-Tus hijos tienen derecho a recibir alimentos suficientes para su desarrollo. Si el otro progenitor no cumple, la ley está de tu lado. Con **JusticIA para el Pueblo** obtienes tu demanda de pensión alimenticia en minutos, por solo **$499 MXN**, sin abogado y desde tu celular.
+Tus hijos tienen derecho a recibir alimentos suficientes para su desarrollo. Si el otro progenitor no cumple, la ley está de tu lado. Con **JusticIA para el Pueblo** obtienes tu demanda de pensión alimenticia en minutos, por solo **$998 MXN**, sin abogado y desde tu celular.
 
 ---
 
@@ -912,7 +912,7 @@ Tus hijos tienen derecho a recibir alimentos suficientes para su desarrollo. Si 
   {
     slug: "ministerio-publico-vs-juzgado",
     title: "Ministerio Público vs Juzgado: ¿dónde debo presentar mi denuncia en México?",
-    metaDescription: "¿Vas al MP o al juzgado? Aprende la diferencia y dónde presentar tu denuncia o demanda en México según tu caso. Documentos desde $249 MXN.",
+    metaDescription: "¿Vas al MP o al juzgado? Aprende la diferencia y dónde presentar tu denuncia o demanda en México según tu caso. Documentos desde $498 MXN.",
     keyword: "diferencia entre Ministerio Público y juzgado en México",
     publishedAt: "2026-04-28",
     content: `# Ministerio Público vs Juzgado: ¿dónde debo presentar mi denuncia en México?
@@ -921,7 +921,7 @@ Tus hijos tienen derecho a recibir alimentos suficientes para su desarrollo. Si 
 
 Una de las dudas más comunes cuando alguien quiere hacer valer sus derechos en México es: ¿voy al Ministerio Público o voy al juzgado? La respuesta depende del tipo de problema que tengas. Son instituciones completamente diferentes con funciones distintas, y acudir al lugar equivocado puede hacerte perder tiempo valioso. En este artículo te explicamos de forma sencilla cuándo vas a cada lugar.
 
-Con **JusticIA para el Pueblo** puedes obtener el documento correcto para el lugar correcto, desde **$249 MXN**, sin necesidad de saber leyes.
+Con **JusticIA para el Pueblo** puedes obtener el documento correcto para el lugar correcto, desde **$498 MXN**, sin necesidad de saber leyes.
 
 ---
 
@@ -1013,7 +1013,7 @@ En la práctica, el 95% de los delitos cotidianos son del fuero común. Ve a la 
 
 ## El documento correcto marca la diferencia
 
-Seas víctima de un delito o estés en un conflicto civil o familiar, el primer paso siempre es presentar el escrito correcto en el lugar correcto. Con **JusticIA para el Pueblo** generamos el documento que necesitas en minutos, por precios desde **$249 MXN**, sin abogado y desde tu teléfono.
+Seas víctima de un delito o estés en un conflicto civil o familiar, el primer paso siempre es presentar el escrito correcto en el lugar correcto. Con **JusticIA para el Pueblo** generamos el documento que necesitas en minutos, por precios desde **$498 MXN**, sin abogado y desde tu teléfono.
 
 ---
 
@@ -1133,7 +1133,7 @@ Si hay condena, un juez determina la pena concreta tomando en cuenta agravantes,
 
 ## La defensa también puede usar herramientas digitales
 
-El sistema acusatorio pone al imputado en una posición activa dentro del proceso. Tienes voz, tienes derechos y tienes herramientas. Si necesitas presentar escritos, impugnar resoluciones o preparar documentos formales, **JusticIA para el Pueblo** te ayuda a generarlos de forma accesible y económica, desde **$249 MXN**.
+El sistema acusatorio pone al imputado en una posición activa dentro del proceso. Tienes voz, tienes derechos y tienes herramientas. Si necesitas presentar escritos, impugnar resoluciones o preparar documentos formales, **JusticIA para el Pueblo** te ayuda a generarlos de forma accesible y económica, desde **$498 MXN**.
 
 ---
 
@@ -1142,7 +1142,7 @@ El sistema acusatorio pone al imputado en una posición activa dentro del proces
   {
     slug: "documentos-legales-ia",
     title: "Documentos legales sin abogado: qué se puede hacer en México con inteligencia artificial",
-    metaDescription: "Descubre qué documentos legales puedes generar con IA en México sin abogado. Pensión, divorcio, amparo y más desde $249 MXN con JusticIA.",
+    metaDescription: "Descubre qué documentos legales puedes generar con IA en México sin abogado. Pensión, divorcio, amparo y más desde $498 MXN con JusticIA.",
     keyword: "documentos legales sin abogado México inteligencia artificial",
     publishedAt: "2026-04-28",
     content: `# Documentos legales sin abogado: qué se puede hacer en México con inteligencia artificial
@@ -1171,22 +1171,22 @@ No necesitas saber leyes. No necesitas conocer términos jurídicos. Solo necesi
 
 ## ¿Qué documentos se pueden generar con IA en México?
 
-### Demanda de pensión alimenticia — $499 MXN
+### Demanda de pensión alimenticia — $998 MXN
 Si el padre o madre de tus hijos no cumple con su obligación de pagar alimentos, puedes iniciar el proceso legal. La IA genera el escrito inicial para presentar ante el Juzgado Familiar, incluyendo los hechos, las prestaciones que reclamas y las pruebas que ofreces.
 
-### Denuncia ante el Ministerio Público — $249 MXN
+### Denuncia ante el Ministerio Público — $498 MXN
 Cuando eres víctima de un delito (robo, fraude, amenazas, lesiones, violencia), necesitas un escrito formal para presentar ante el MP. La IA redacta tu denuncia de forma ordenada, con todos los elementos que el agente del MP necesita para abrir la carpeta de investigación.
 
-### Divorcio voluntario — $499 MXN
+### Divorcio voluntario — $998 MXN
 El convenio de divorcio y el escrito inicial son los documentos clave para tramitar un divorcio por mutuo acuerdo ante juzgado o notaría. La IA los genera tomando en cuenta si hay hijos, bienes y el régimen matrimonial.
 
-### Amparo indirecto — $899 MXN
+### Amparo indirecto — $1,798 MXN
 El amparo es el mecanismo de defensa constitucional más poderoso en México. Si una autoridad violó tus derechos, la IA genera tu demanda de amparo con los conceptos de violación necesarios para que el Juzgado de Distrito lo admita.
 
-### Querella penal — $249 MXN
+### Querella penal — $498 MXN
 Para ciertos delitos (fraude, robo simple, abuso de confianza) la ley exige que la víctima presente una querella formal. La IA genera este documento con todos los elementos requeridos por el sistema penal acusatorio.
 
-### Contestación de demanda civil — $899 MXN
+### Contestación de demanda civil — $1,798 MXN
 Si te demandaron y el plazo para contestar está corriendo, necesitas un escrito que responda punto por punto la demanda, plantee excepciones y ofrezca pruebas. La IA lo genera de forma estructurada y completa.
 
 ---
@@ -1249,7 +1249,7 @@ El proceso es simple:
 1. Entra a la plataforma
 2. Selecciona el documento que necesitas
 3. Responde las preguntas sobre tu caso (son en lenguaje sencillo, no se requieren conocimientos jurídicos)
-4. Paga de forma segura (desde $249 MXN)
+4. Paga de forma segura (desde $498 MXN)
 5. Descarga tu documento en minutos, listo para imprimir y presentar
 
 No necesitas crear una cuenta. No necesitas cita. No necesitas saber leyes. Solo necesitas contarnos tu situación.

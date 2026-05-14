@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 
-const PRECIO_BASE = 249; // $249 MXN
+const PRECIO_BASE = 498; // $498 MXN
 
 export default function PagoPage() {
   const params = useParams();

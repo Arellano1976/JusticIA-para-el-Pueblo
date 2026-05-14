@@ -90,7 +90,7 @@ export default async function ArticlePage({ params }: Props) {
             ¿Listo para generar tu documento legal?
           </h2>
           <p className="text-gris-200 mb-6">
-            Sin abogado, sin citas, sin complicaciones. Desde $249 MXN.
+            Sin abogado, sin citas, sin complicaciones. Desde $498 MXN.
           </p>
           <Link
             href="/"

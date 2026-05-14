@@ -54,7 +54,7 @@ export default function LPAmparoIndirecto() {
             Amparo Indirecto redactado por IA — detén el acto de autoridad HOY
           </h1>
           <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-            Orden de aprehensión, vinculación a proceso, actos inconstitucionales. La IA redacta tu amparo con los conceptos de violación correctos para el Juzgado de Distrito de tu estado. $899 MXN.
+            Orden de aprehensión, vinculación a proceso, actos inconstitucionales. La IA redacta tu amparo con los conceptos de violación correctos para el Juzgado de Distrito de tu estado. $1,798 MXN.
           </p>
           <Link
             href="/escribir/amparo-indirecto-penal"
@@ -87,7 +87,7 @@ export default function LPAmparoIndirecto() {
             {[
               { numero: "500+", label: "Documentos generados" },
               { numero: "10 min", label: "Tiempo promedio" },
-              { numero: "$899", label: "Precio fijo, sin sorpresas" },
+              { numero: "$1,798", label: "Precio fijo, sin sorpresas" },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="text-4xl font-bold text-azul-marino mb-1">{stat.numero}</div>
@@ -149,7 +149,7 @@ export default function LPAmparoIndirecto() {
               </thead>
               <tbody>
                 {[
-                  ["Precio del escrito", "$10,000–$25,000 MXN", "$899 MXN"],
+                  ["Precio del escrito", "$10,000–$25,000 MXN", "$1,798 MXN"],
                   ["Tiempo de entrega", "2–5 días", "Menos de 1 hora"],
                   ["Disponibilidad", "Lunes a viernes", "24/7 desde tu celular"],
                   ["Conceptos de violación", "Depende del abogado", "✅ Redactados por IA"],
@@ -222,7 +222,7 @@ export default function LPAmparoIndirecto() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                text: "Mi hermano tenía una orden de aprehensión. El abogado pedía $20,000. Aquí obtuvimos el amparo por $899 y nos dio tiempo de buscar representación legal.",
+                text: "Mi hermano tenía una orden de aprehensión. El abogado pedía $20,000. Aquí obtuvimos el amparo por $1,798 y nos dio tiempo de buscar representación legal.",
                 author: "— Familia H., Jalisco",
               },
               {
@@ -275,7 +275,7 @@ export default function LPAmparoIndirecto() {
       <section className="bg-azul-marino py-16 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-white text-3xl font-bold mb-4">Tu amparo listo antes de que venza el plazo</h2>
-          <p className="text-white/70 mb-8">$899 MXN · Pago único · Sin suscripción</p>
+          <p className="text-white/70 mb-8">$1,798 MXN · Pago único · Sin suscripción</p>
           <Link
             href="/escribir/amparo-indirecto-penal"
             className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white text-azul-marino font-bold text-lg hover:bg-white/90 transition-colors min-h-[56px]"
@@ -288,7 +288,7 @@ export default function LPAmparoIndirecto() {
 
       {/* ── Sticky footer mobile ── */}
       <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-azul-marino px-4 py-3 pb-4 flex items-center justify-between gap-4">
-        <span className="text-white text-sm">Amparo indirecto — $899 MXN</span>
+        <span className="text-white text-sm">Amparo indirecto — $1,798 MXN</span>
         <Link
           href="/escribir/amparo-indirecto-penal"
           className="bg-white text-azul-marino text-sm font-semibold px-4 py-2 rounded-xl flex-shrink-0"

@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const precioBase = documento.precio_cobrado || 24900;
+    const precioBase = documento.precio_cobrado || 49800;
     let precioFinal = precioBase;
     let codigoPromoData: { id: string; descuento_porcentaje: number } | null = null;
 

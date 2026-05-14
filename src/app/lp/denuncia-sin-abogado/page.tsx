@@ -54,7 +54,7 @@ export default function LPDenunciaSinAbogado() {
             Haz tu denuncia ante el Ministerio Público HOY — sin abogado y desde tu celular
           </h1>
           <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-            En 10 minutos tienes tu denuncia lista, redactada por IA con los artículos correctos de tu estado. Solo $249 MXN.
+            En 10 minutos tienes tu denuncia lista, redactada por IA con los artículos correctos de tu estado. Solo $498 MXN.
           </p>
           <Link
             href="/escribir/denuncia-mp"
@@ -87,7 +87,7 @@ export default function LPDenunciaSinAbogado() {
             {[
               { numero: "500+", label: "Documentos generados" },
               { numero: "10 min", label: "Tiempo promedio" },
-              { numero: "$249", label: "Precio fijo, sin sorpresas" },
+              { numero: "$498", label: "Precio fijo, sin sorpresas" },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="text-4xl font-bold text-azul-marino mb-1">{stat.numero}</div>
@@ -149,7 +149,7 @@ export default function LPDenunciaSinAbogado() {
               </thead>
               <tbody>
                 {[
-                  ["Precio", "$2,000–$5,000 MXN", "$249 MXN"],
+                  ["Precio", "$2,000–$5,000 MXN", "$498 MXN"],
                   ["Tiempo de espera", "3–7 días", "10 minutos"],
                   ["Disponibilidad", "Lunes a viernes", "24/7 desde tu celular"],
                   ["Artículos legales correctos", "Depende del abogado", "✅ Siempre, con IA"],
@@ -226,7 +226,7 @@ export default function LPDenunciaSinAbogado() {
                 author: "— María G., Guadalajara",
               },
               {
-                text: "Ahorramos mucho dinero. El abogado nos pedía $3,500 y aquí costó $249. La denuncia salió mejor.",
+                text: "Ahorramos mucho dinero. El abogado nos pedía $3,500 y aquí costó $498. La denuncia salió mejor.",
                 author: "— Roberto M., CDMX",
               },
               {
@@ -279,7 +279,7 @@ export default function LPDenunciaSinAbogado() {
           <h2 className="text-white text-3xl font-bold mb-4">
             Tu denuncia lista en 10 minutos
           </h2>
-          <p className="text-white/70 mb-8">$249 MXN · Pago único · Sin suscripción</p>
+          <p className="text-white/70 mb-8">$498 MXN · Pago único · Sin suscripción</p>
           <Link
             href="/escribir/denuncia-mp"
             className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white text-azul-marino font-bold text-lg hover:bg-white/90 transition-colors min-h-[56px]"
@@ -294,7 +294,7 @@ export default function LPDenunciaSinAbogado() {
 
       {/* ── SECCIÓN 10 — Sticky footer mobile ── */}
       <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-azul-marino px-4 py-3 pb-4 flex items-center justify-between gap-4">
-        <span className="text-white text-sm">Denuncia ante el MP — $249 MXN</span>
+        <span className="text-white text-sm">Denuncia ante el MP — $498 MXN</span>
         <Link
           href="/escribir/denuncia-mp"
           className="bg-white text-azul-marino text-sm font-semibold px-4 py-2 rounded-xl flex-shrink-0"

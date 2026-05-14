@@ -79,11 +79,11 @@ function PagoExitoContent() {
         // Pixel events
         const tipoEscrito = data.tipo_escrito || "";
         const precios: Record<string, number> = {
-          denuncia_mp: 249, querella_penal: 249,
-          pension_alimenticia: 499, divorcio_voluntario: 499,
-          contestacion_demanda_civil: 899, amparo_indirecto_penal: 899,
+          denuncia_mp: 498, querella_penal: 498,
+          pension_alimenticia: 998, divorcio_voluntario: 998,
+          contestacion_demanda_civil: 1798, amparo_indirecto_penal: 1798,
         };
-        const valor = precios[tipoEscrito] ?? 249;
+        const valor = precios[tipoEscrito] ?? 498;
         if (typeof window !== "undefined" && (window as any).ttq) {
           (window as any).ttq.track("CompletePayment", {
             content_type: "product", content_id: documentoId, currency: "MXN", value: valor,

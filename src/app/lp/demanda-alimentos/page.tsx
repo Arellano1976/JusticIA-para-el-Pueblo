@@ -54,7 +54,7 @@ export default function LPDemandaAlimentos() {
             Demanda de Pensión Alimenticia HOY — lista en 10 minutos desde tu celular
           </h1>
           <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-            La IA redacta tu demanda con el porcentaje legal correcto y los artículos del Código Familiar de tu estado. Tus hijos no pueden esperar. Solo $499 MXN.
+            La IA redacta tu demanda con el porcentaje legal correcto y los artículos del Código Familiar de tu estado. Tus hijos no pueden esperar. Solo $998 MXN.
           </p>
           <Link
             href="/escribir/demanda-alimentos"
@@ -87,7 +87,7 @@ export default function LPDemandaAlimentos() {
             {[
               { numero: "500+", label: "Documentos generados" },
               { numero: "10 min", label: "Tiempo promedio" },
-              { numero: "$499", label: "Precio fijo, sin sorpresas" },
+              { numero: "$998", label: "Precio fijo, sin sorpresas" },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="text-4xl font-bold text-azul-marino mb-1">{stat.numero}</div>
@@ -149,7 +149,7 @@ export default function LPDemandaAlimentos() {
               </thead>
               <tbody>
                 {[
-                  ["Precio", "$3,000–$8,000 MXN", "$499 MXN"],
+                  ["Precio", "$3,000–$8,000 MXN", "$998 MXN"],
                   ["Tiempo de espera", "3–10 días", "10 minutos"],
                   ["Disponibilidad", "Lunes a viernes", "24/7 desde tu celular"],
                   ["Porcentaje legal calculado", "Depende del abogado", "✅ Automático por ley"],
@@ -275,7 +275,7 @@ export default function LPDemandaAlimentos() {
       <section className="bg-azul-marino py-16 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-white text-3xl font-bold mb-4">Tu demanda lista en 10 minutos</h2>
-          <p className="text-white/70 mb-8">$499 MXN · Pago único · Sin suscripción</p>
+          <p className="text-white/70 mb-8">$998 MXN · Pago único · Sin suscripción</p>
           <Link
             href="/escribir/demanda-alimentos"
             className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white text-azul-marino font-bold text-lg hover:bg-white/90 transition-colors min-h-[56px]"
@@ -288,7 +288,7 @@ export default function LPDemandaAlimentos() {
 
       {/* ── Sticky footer mobile ── */}
       <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-azul-marino px-4 py-3 pb-4 flex items-center justify-between gap-4">
-        <span className="text-white text-sm">Pensión alimenticia — $499 MXN</span>
+        <span className="text-white text-sm">Pensión alimenticia — $998 MXN</span>
         <Link
           href="/escribir/demanda-alimentos"
           className="bg-white text-azul-marino text-sm font-semibold px-4 py-2 rounded-xl flex-shrink-0"

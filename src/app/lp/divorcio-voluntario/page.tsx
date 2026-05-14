@@ -54,7 +54,7 @@ export default function LPDivorcioVoluntario() {
             Tramita tu Divorcio Voluntario HOY — el convenio listo en 10 minutos
           </h1>
           <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-            La IA redacta el convenio regulador con todos los acuerdos: hijos, bienes y pensión. Con el formato correcto para el juzgado de tu estado. Solo $499 MXN.
+            La IA redacta el convenio regulador con todos los acuerdos: hijos, bienes y pensión. Con el formato correcto para el juzgado de tu estado. Solo $998 MXN.
           </p>
           <Link
             href="/escribir/divorcio-voluntario"
@@ -84,7 +84,7 @@ export default function LPDivorcioVoluntario() {
             {[
               { numero: "500+", label: "Documentos generados" },
               { numero: "10 min", label: "Tiempo promedio" },
-              { numero: "$499", label: "Precio fijo, sin sorpresas" },
+              { numero: "$998", label: "Precio fijo, sin sorpresas" },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="text-4xl font-bold text-azul-marino mb-1">{stat.numero}</div>
@@ -146,7 +146,7 @@ export default function LPDivorcioVoluntario() {
               </thead>
               <tbody>
                 {[
-                  ["Precio", "$5,000–$15,000 MXN", "$499 MXN"],
+                  ["Precio", "$5,000–$15,000 MXN", "$998 MXN"],
                   ["Tiempo de espera", "1–3 semanas", "10 minutos"],
                   ["Disponibilidad", "Lunes a viernes", "24/7 desde tu celular"],
                   ["Convenio con hijos y bienes", "Depende del abogado", "✅ Incluido en el formulario"],
@@ -219,7 +219,7 @@ export default function LPDivorcioVoluntario() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                text: "El abogado nos pedía $12,000 entre los dos. Aquí lo hicimos en 20 minutos por $499 y el juez lo aprobó sin problema.",
+                text: "El abogado nos pedía $12,000 entre los dos. Aquí lo hicimos en 20 minutos por $998 y el juez lo aprobó sin problema.",
                 author: "— Carlos y Sofía, Jalisco",
               },
               {
@@ -272,7 +272,7 @@ export default function LPDivorcioVoluntario() {
       <section className="bg-azul-marino py-16 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-white text-3xl font-bold mb-4">Tu convenio de divorcio en 10 minutos</h2>
-          <p className="text-white/70 mb-8">$499 MXN · Pago único · Sin suscripción</p>
+          <p className="text-white/70 mb-8">$998 MXN · Pago único · Sin suscripción</p>
           <Link
             href="/escribir/divorcio-voluntario"
             className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white text-azul-marino font-bold text-lg hover:bg-white/90 transition-colors min-h-[56px]"
@@ -285,7 +285,7 @@ export default function LPDivorcioVoluntario() {
 
       {/* ── Sticky footer mobile ── */}
       <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-azul-marino px-4 py-3 pb-4 flex items-center justify-between gap-4">
-        <span className="text-white text-sm">Divorcio voluntario — $499 MXN</span>
+        <span className="text-white text-sm">Divorcio voluntario — $998 MXN</span>
         <Link
           href="/escribir/divorcio-voluntario"
           className="bg-white text-azul-marino text-sm font-semibold px-4 py-2 rounded-xl flex-shrink-0"
