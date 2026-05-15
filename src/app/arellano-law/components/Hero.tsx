@@ -103,7 +103,7 @@ export function Hero() {
               <p className="al-hero-subtitle">
                 Documentos legales, generados por Inteligencia Artificial y Aceptados por todas las Autoridades.
               </p>
-              <p className="al-hero-subtitle" style={{ marginTop: '8px', fontSize: '0.95em', opacity: 0.85 }}>
+              <p className="al-hero-subtitle" style={{ marginTop: '12px', fontSize: '1.25em', color: 'var(--dorado-sello)', textDecoration: 'underline', textUnderlineOffset: '4px', fontWeight: 600 }}>
                 Abogados Especialistas a un Click de distancia, listos para resolver tu asunto.
               </p>
 
