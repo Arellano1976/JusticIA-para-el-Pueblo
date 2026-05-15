@@ -27,14 +27,14 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: 'Arellano Law Firm · Firma Legal | En colaboración con JusticIA para el Pueblo',
   description:
-    'Firma Legal con +25 años de experiencia en toda la República Mexicana, encabezada por el Mtro. Arturo Arellano Guzmán. Documentos legales con IA respaldados por abogados reales. Pensiones, divorcios, denuncias, amparos desde $249 MXN.',
+    'Firma Legal con +25 años de experiencia en toda la República Mexicana, encabezada por el Mtro. Arturo Arellano Guzmán. Documentos legales con IA respaldados por abogados reales. Pensiones, divorcios, denuncias, amparos desde $498 MXN.',
   alternates: {
     canonical: 'https://www.justiciaparaelpueblo.com/arellano-law',
   },
   openGraph: {
     title: 'Arellano Law Firm · El bufete del pueblo',
     description:
-      'Mtro. Arturo Arellano Guzmán · +25 años litigando en toda la República. Documentos legales desde $249 MXN.',
+      'Mtro. Arturo Arellano Guzmán · +25 años litigando en toda la República. Documentos legales desde $498 MXN.',
     url: 'https://www.justiciaparaelpueblo.com/arellano-law',
     type: 'website',
     locale: 'es_MX',
@@ -64,7 +64,7 @@ const jsonLd = {
   areaServed: 'MX',
   telephone: '+523311018309',
   url: 'https://www.justiciaparaelpueblo.com/arellano-law',
-  priceRange: '$249 - $899 MXN',
+  priceRange: '$498 - $1,798 MXN',
   founder: {
     '@type': 'Person',
     name: 'Arturo Arellano Guzmán',

@@ -23,7 +23,7 @@ interface CompareRow {
 const ROWS: CompareRow[] = [
   {
     feature: 'Costo',
-    arellano: 'Desde $249 MXN',
+    arellano: 'Desde $498 MXN',
     diy: 'Gratis… o muy caro',
     otro: '$5,000–$30,000 MXN',
     arellanoGood: true,
