@@ -19,6 +19,10 @@ const Servicios = dynamic(
   () => import('./components/Servicios').then(m => ({ default: m.Servicios })),
   { ssr: false }
 );
+const PracticaLegal = dynamic(
+  () => import('./components/PracticaLegal').then(m => ({ default: m.PracticaLegal })),
+  { ssr: false }
+);
 const Comparativo = dynamic(
   () => import('./components/Comparativo').then(m => ({ default: m.Comparativo })),
   { ssr: false }
@@ -35,6 +39,7 @@ export default function ArellanoLawPage() {
       <Nav />
       <Hero />
       <Abogado />
+      <PracticaLegal />
       <Servicios />
       <Comparativo />
       <Footer />

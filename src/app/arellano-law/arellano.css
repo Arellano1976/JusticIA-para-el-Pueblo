@@ -709,3 +709,235 @@
   .al-cta-primary { padding: 18px 36px; font-size: 14px; gap: 12px; }
   .al-cta-primary svg { width: 18px; height: 18px; }
 }
+
+/* ── Práctica Legal / Experiencia en Juicio ──────────────────── */
+.al-practica-legal {
+  background: var(--negro-suave, #1a1a1a);
+  padding: 80px 24px;
+  position: relative;
+}
+.al-practica-header { text-align: center; margin-bottom: 48px; }
+.al-practica-eyebrow {
+  display: inline-block;
+  color: var(--dorado-sello, #d4af37);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.al-practica-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 700;
+  color: var(--blanco-papel, #f5f0e8);
+  margin: 0 0 16px 0;
+}
+.al-practica-subtitle {
+  color: var(--gris-perla, #a0a0a0);
+  max-width: 600px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Carrusel */
+.al-practica-carousel {
+  max-width: 800px;
+  margin: 0 auto;
+}
+.al-practica-video {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: var(--negro-toga, #0d0d0d);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+.al-practica-iframe { width: 100%; height: 100%; border: none; }
+.al-practica-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+}
+.al-practica-play {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.al-practica-play-label {
+  color: var(--gris-perla, #a0a0a0);
+  font-size: 14px;
+}
+
+/* Badges */
+.al-practica-badge {
+  position: absolute;
+  top: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+.al-practica-badge--resultado {
+  left: 16px;
+  background: rgba(22, 163, 74, 0.9);
+  color: white;
+}
+.al-practica-badge--materia {
+  right: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  backdrop-filter: blur(4px);
+}
+
+/* Info del caso */
+.al-practica-info { padding: 24px 0; }
+.al-practica-caso-titulo {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--blanco-papel, #f5f0e8);
+  margin: 0 0 8px 0;
+}
+.al-practica-caso-titulo span {
+  color: var(--dorado-sello, #d4af37);
+  font-style: italic;
+  font-family: var(--font-serif);
+}
+.al-practica-caso-desc {
+  color: var(--gris-perla, #a0a0a0);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Controles */
+.al-practica-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+.al-practica-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: transparent;
+  color: var(--dorado-sello, #d4af37);
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.al-practica-arrow:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: var(--dorado-sello);
+}
+.al-practica-dots { display: flex; gap: 8px; }
+.al-practica-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.al-practica-dot--active {
+  background: var(--dorado-sello, #d4af37);
+  transform: scale(1.2);
+}
+.al-practica-counter {
+  text-align: center;
+  color: var(--gris-perla, #a0a0a0);
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* Mini-grid */
+.al-practica-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 32px;
+}
+@media (max-width: 640px) {
+  .al-practica-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.al-practica-thumb {
+  background: var(--negro-toga, #0d0d0d);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.al-practica-thumb:hover { border-color: rgba(212, 175, 55, 0.4); }
+.al-practica-thumb--active {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: var(--dorado-sello, #d4af37);
+}
+.al-practica-thumb-materia {
+  display: block;
+  font-size: 10px;
+  color: var(--dorado-sello, #d4af37);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.al-practica-thumb-resultado {
+  display: block;
+  font-size: 12px;
+  color: var(--blanco-papel, #f5f0e8);
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* Upload CTA */
+.al-practica-upload {
+  margin-top: 48px;
+  border: 2px dashed rgba(212, 175, 55, 0.25);
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+}
+.al-practica-upload-title {
+  color: var(--blanco-papel, #f5f0e8);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+.al-practica-upload-desc {
+  color: var(--gris-perla, #a0a0a0);
+  font-size: 14px;
+  margin: 0 0 16px 0;
+}
+.al-practica-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--dorado-sello, #d4af37);
+  color: var(--negro-toga, #0d0d0d);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.al-practica-upload-btn:hover { opacity: 0.9; transform: translateY(-1px); }
