@@ -712,7 +712,7 @@
 
 /* ── Práctica Legal / Experiencia en Juicio ──────────────────── */
 .al-practica-legal {
-  background: var(--negro-suave, #1a1a1a);
+  background: var(--negro-toga, #0d0d0d);
   padding: 80px 24px;
   position: relative;
 }
