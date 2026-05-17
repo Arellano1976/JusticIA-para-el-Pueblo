@@ -155,21 +155,6 @@ export function PracticaLegal() {
           ))}
         </div>
 
-        {/* CTA para subir videos */}
-        <div className="al-practica-upload">
-          <p className="al-practica-upload-title">🎬 ¿Tienes videos de audiencias ganadas?</p>
-          <p className="al-practica-upload-desc">
-            Sube tus videos para que los clientes vean tu experiencia real en tribunales.
-          </p>
-          <a
-            href="https://wa.me/523311018309?text=Quiero%20subir%20videos%20de%20audiencias%20a%20mi%20página"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="al-practica-upload-btn"
-          >
-            Enviar videos por WhatsApp
-          </a>
-        </div>
       </div>
     </section>
   );
