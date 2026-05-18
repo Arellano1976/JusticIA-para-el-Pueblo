@@ -21,7 +21,7 @@ const casosGanados = [
     resultado: "Auto de NO Vinculación a Proceso",
     descripcion:
       "Auto de No Vinculación a Proceso por el hecho que la ley señala como delito de Peculado.",
-    videoUrl: "",
+    videoUrl: "https://www.youtube.com/embed/mZrS13LzRIs",
   },
   {
     id: "caso-3",
@@ -35,13 +35,13 @@ const casosGanados = [
   },
   {
     id: "caso-4",
-    titulo: "Auto de Vinculación a Proceso revocado por la Sala",
+    titulo: "Amparo vs IMSS — Atención Médica INMEDIATA",
     ubicacion: "Jalisco",
-    materia: "Penal",
-    resultado: "Resolución Revocada",
+    materia: "Amparo",
+    resultado: "Atención Médica Inmediata",
     descripcion:
-      "Auto de Vinculación a Proceso REVOCADO por la Sala.",
-    videoUrl: "",
+      "Amparo contra el IMSS para obligar a la institución a brindar atención médica inmediata al paciente.",
+    videoUrl: "https://www.youtube.com/embed/rU6uhdUUnsU",
   },
   {
     id: "caso-5",
@@ -51,7 +51,7 @@ const casosGanados = [
     resultado: "Sentencia Favorable",
     descripcion:
       "Sentencia condenatoria favorable al cliente en donde se obliga a realizarle el pago de la reparación del daño por más de $3,000,000.00 (tres millones de pesos).",
-    videoUrl: "",
+    videoUrl: "https://www.youtube.com/embed/okvZAxZJKgM",
   },
 ];
 
