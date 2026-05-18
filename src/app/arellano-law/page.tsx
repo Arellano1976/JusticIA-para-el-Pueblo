@@ -38,8 +38,8 @@ export default function ArellanoLawPage() {
       <UrgencyBar />
       <Nav />
       <Hero />
-      <Abogado />
       <PracticaLegal />
+      <Abogado />
       <Servicios />
       <Comparativo />
       <Footer />
