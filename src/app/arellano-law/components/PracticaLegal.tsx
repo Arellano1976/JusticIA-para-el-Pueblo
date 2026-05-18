@@ -11,7 +11,7 @@ const casosGanados = [
     resultado: "Amparo concedido",
     descripcion:
       "Amparo para obligar al Ministerio Público que judicializara por el hecho que la ley señala como delito de Tortura por Funcionarios Públicos de Tonalá.",
-    videoUrl: "",
+    videoUrl: "https://www.youtube.com/embed/lWG57xpDDZc",
   },
   {
     id: "caso-2",
