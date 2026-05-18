@@ -31,7 +31,7 @@ const casosGanados = [
     resultado: "Sentencia Absolutoria",
     descripcion:
       "Sentencia Absolutoria por el hecho que la ley señala como delito de Homicidio Calificado, obteniendo la inmediata libertad del cliente.",
-    videoUrl: "",
+    videoUrl: "https://www.youtube.com/embed/pED8ucfd22A",
   },
   {
     id: "caso-4",
