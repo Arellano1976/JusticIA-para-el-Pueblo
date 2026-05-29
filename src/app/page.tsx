@@ -2,6 +2,35 @@ import { EscritoCard } from "@/components/EscritoCard";
 import { ESCRITOS as CATALOGO_ESCRITOS } from "@/config/escritos";
 import { formatPrecioMXN, getPrecio } from "@/config/precios";
 import Link from "next/link";
+import Script from "next/script";
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "LegalService",
+  "name": "JusticIA para el Pueblo",
+  "alternateName": "JusticIA",
+  "url": "https://justiciaparaelpueblo.com",
+  "logo": "https://www.justiciaparaelpueblo.com/arellano-law/og-image.jpg",
+  "description": "Plataforma mexicana fundada en 2026 que genera documentos legales asistidos por inteligencia artificial: demandas de pensión alimenticia, amparos, divorcios y trámites jurídicos a precio fijo y accesible. Democratiza el acceso a la justicia para ciudadanos mexicanos en las 32 entidades federativas.",
+  "foundingDate": "2026",
+  "areaServed": { "@type": "Country", "name": "México" },
+  "availableLanguage": "Spanish",
+  "priceRange": "$",
+  "serviceType": [
+    "Generación de demandas legales con IA",
+    "Demanda de pensión alimenticia",
+    "Amparo",
+    "Documentos jurídicos asistidos por inteligencia artificial",
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+523311018309",
+    "contactType": "customer service",
+    "availableLanguage": "Spanish",
+    "areaServed": "MX",
+  },
+  "sameAs": ["https://www.tiktok.com/@aarellano007"],
+};
 
 export default function HomePage() {
   const escritosFase1 = CATALOGO_ESCRITOS.filter((e) => e.fase === 1);
@@ -9,6 +38,12 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen">
+      <Script
+        id="org-schema"
+        type="application/ld+json"
+        strategy="afterInteractive"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
       {/* Hero — compacto para que los servicios sean visibles sin scroll */}
       <section className="bg-gradient-to-b from-azul-marino to-azul-marino/90 text-white py-8 md:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
