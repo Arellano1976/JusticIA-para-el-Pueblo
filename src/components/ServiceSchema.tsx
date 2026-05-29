@@ -1,5 +1,4 @@
-import Script from "next/script";
-import { getPrecio, formatPrecioMXN } from "@/config/precios";
+import { getPrecio } from "@/config/precios";
 
 interface ServiceSchemaProps {
   tipoEscrito: string;
@@ -40,11 +39,17 @@ export function ServiceSchema({
     },
   };
 
+  // Native <script> instead of next/script <Script>.
+  // Reason: this component is imported into a "use client" page
+  // (src/app/escribir/[tipo]/page.tsx). next/script with strategy="afterInteractive"
+  // is injected client-side after hydration, so AI crawlers without JS
+  // execution (GPTBot, ClaudeBot, PerplexityBot, Applebot-Extended) never
+  // see the schema. Native <script type="application/ld+json"> renders
+  // into the server HTML even from a client component.
   return (
-    <Script
+    <script
       id={`service-schema-${tipoEscrito}`}
       type="application/ld+json"
-      strategy="afterInteractive"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
     />
   );
