@@ -9,6 +9,7 @@ import { VideoExplicativo } from "@/components/VideoExplicativo";
 import { ESCRITOS as CATALOGO_ESCRITOS } from "@/config/escritos";
 import { formatPrecioMXN, getPrecio } from "@/config/precios";
 import { BannerPromoMayo, usePromoMayo } from "@/components/BannerPromoMayo";
+import { ServiceSchema } from "@/components/ServiceSchema";
 import Link from "next/link";
 
 export default function EscribirTipoPage() {
@@ -133,8 +134,31 @@ export default function EscribirTipoPage() {
     animation: "shake-selector 0.45s ease-in-out",
   };
 
+  const serviceSchemaMap: Record<string, { nombre: string; descripcion: string; serviceType: string }> = {
+    demanda_alimentos: {
+      nombre: "Demanda de Pensión Alimenticia",
+      descripcion: "Genera tu demanda de pensión alimenticia en México asistida por inteligencia artificial y validada por abogado titulado. Documento listo para presentar ante el juez de lo familiar.",
+      serviceType: "Derecho Familiar",
+    },
+    amparo_indirecto_penal: {
+      nombre: "Generación de Amparo",
+      descripcion: "Redacta tu demanda de amparo en México asistido por inteligencia artificial y revisado por abogado titulado. Cobertura nacional para amparo indirecto y directo.",
+      serviceType: "Derecho Constitucional / Amparo",
+    },
+  };
+  const schemaInfo = serviceSchemaMap[tipo];
+
   return (
     <>
+      {schemaInfo && (
+        <ServiceSchema
+          tipoEscrito={tipo}
+          nombre={schemaInfo.nombre}
+          descripcion={schemaInfo.descripcion}
+          serviceType={schemaInfo.serviceType}
+          ruta={`/escribir/${(params.tipo as string)}`}
+        />
+      )}
       {/* Keyframes — shake selector + pulse WhatsApp */}
       <style>{`
         @keyframes shake-selector {

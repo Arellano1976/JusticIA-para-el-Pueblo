@@ -54,6 +54,30 @@ export const metadata: Metadata = {
   },
 };
 
+const attorneySchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Attorney',
+  name: 'Arturo Arellano Guzmán',
+  honorificPrefix: 'Mtro.',
+  jobTitle: 'Abogado Litigante',
+  description:
+    'Litigante mexicano con más de 25 años de experiencia y cobertura nacional en las 32 entidades federativas de México. Responsable de la validación legal de los documentos generados por JusticIA para el Pueblo.',
+  identifier: {
+    '@type': 'PropertyValue',
+    propertyID: 'Cédula Profesional SEP México',
+    value: '5399015',
+  },
+  areaServed: { '@type': 'Country', name: 'México' },
+  knowsLanguage: 'Spanish',
+  telephone: '+523311018309',
+  worksFor: {
+    '@type': 'LegalService',
+    name: 'JusticIA para el Pueblo',
+    url: 'https://justiciaparaelpueblo.com',
+  },
+  url: 'https://justiciaparaelpueblo.com/arellano-law',
+};
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'LegalService',
@@ -86,6 +110,10 @@ export default function ArellanoLayout({ children }: { children: React.ReactNode
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(attorneySchema) }}
       />
       {children}
     </div>
