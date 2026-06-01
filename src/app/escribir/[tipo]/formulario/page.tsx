@@ -12,6 +12,7 @@ import { formularioContestacionDemanda } from "@/config/formularios/contestacion
 import { formularioAmparoIndirectoPenal } from "@/config/formularios/amparo-indirecto-penal";
 import { formularioAmparoIndirectoFamiliar } from "@/config/formularios/amparo-indirecto-familiar";
 import { formularioAmparoIndirectoLaboral } from "@/config/formularios/amparo-indirecto-laboral";
+import { formularioGuardaCustodia } from "@/config/formularios/guarda-custodia";
 import { UploadDemanda } from "@/components/UploadDemanda";
 import { ProgresoGeneracion } from "@/components/ProgresoGeneracion";
 import { getJuzgadoPenal } from "@/config/juzgados-penales";
@@ -28,6 +29,7 @@ const formulariosMap: Record<string, CampoFormulario[]> = {
   amparo_indirecto_penal: formularioAmparoIndirectoPenal,
   amparo_indirecto_familiar: formularioAmparoIndirectoFamiliar,
   amparo_indirecto_laboral: formularioAmparoIndirectoLaboral,
+  guardia_custodia: formularioGuardaCustodia,
 };
 
 function FormularioContent() {
