@@ -1,0 +1,14 @@
+{
+  "name": "JusticIA para el Pueblo",
+  "short_name": "JusticIA",
+  "description": "Genera documentos legales correctos sin necesidad de abogado. Demandas, denuncias, amparos y más, desde tu celular.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1B3A6B",
+  "theme_color": "#1B3A6B",
+  "lang": "es-MX",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -57,12 +57,13 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://js.stripe.com",
+              // Analítica permitida: GTM, Clarity, TikTok Pixel, Meta Pixel
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://js.stripe.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://analytics.tiktok.com https://connect.facebook.net",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: https://img.youtube.com https://i.ytimg.com",
+              "img-src 'self' data: https://img.youtube.com https://i.ytimg.com https://www.googletagmanager.com https://www.google-analytics.com https://www.facebook.com https://analytics.tiktok.com",
               "font-src 'self'",
-              "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com https://hooks.stripe.com",
-              `connect-src 'self' ${APP_ORIGIN} https://xcwkzxflubnfhobskldj.supabase.co https://api.anthropic.com https://api.stripe.com https://api.resend.com`,
+              "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com https://hooks.stripe.com https://www.googletagmanager.com",
+              `connect-src 'self' ${APP_ORIGIN} https://xcwkzxflubnfhobskldj.supabase.co https://api.anthropic.com https://api.stripe.com https://api.resend.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.clarity.ms https://analytics.tiktok.com https://*.facebook.com`,
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'",

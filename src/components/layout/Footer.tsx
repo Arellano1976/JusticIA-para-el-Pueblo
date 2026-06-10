@@ -77,6 +77,22 @@ export function Footer() {
                   Revisión por Abogado
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/about"
+                  className="text-sm text-gris-400 hover:text-white transition-colors"
+                >
+                  Quiénes somos
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/blog"
+                  className="text-sm text-gris-400 hover:text-white transition-colors"
+                >
+                  Blog legal gratuito
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

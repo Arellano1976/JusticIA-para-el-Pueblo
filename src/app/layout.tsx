@@ -10,6 +10,7 @@ import SessionGuard from "@/components/SessionGuard";
 
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.justiciaparaelpueblo.com"),
   title: "JusticIA para el Pueblo — Tu justicia en tus manos",
   description:
     "Genera documentos legales correctos sin necesidad de abogado. Demandas, denuncias, amparos y más, desde tu celular.",
@@ -21,12 +22,38 @@ export const metadata: Metadata = {
     "amparo",
     "justicia ciudadana",
   ],
+  alternates: { canonical: "/" },
+  manifest: "/manifest.json",
+  icons: {
+    apple: "/apple-touch-icon.png",
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+  },
   openGraph: {
     title: "JusticIA para el Pueblo",
     description:
       "Del pueblo y para el pueblo — tu justicia en tus manos. Genera documentos legales correctos respondiendo preguntas sencillas.",
+    url: "https://www.justiciaparaelpueblo.com",
+    siteName: "JusticIA para el Pueblo",
     locale: "es_MX",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "JusticIA para el Pueblo — Documentos legales con IA validados por abogado titulado",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "JusticIA para el Pueblo — Tu justicia en tus manos",
+    description:
+      "Genera documentos legales correctos sin necesidad de abogado. Demandas, denuncias, amparos y más, desde tu celular.",
+    images: ["/og-image.png"],
   },
 };
 

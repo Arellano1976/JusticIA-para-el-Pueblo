@@ -12,13 +12,33 @@ export async function generateStaticParams() {
   return blogArticles.map((article) => ({ slug: article.slug }));
 }
 
+const BASE_URL = "https://www.justiciaparaelpueblo.com";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticleBySlug(slug);
   if (!article) return {};
+  const url = `${BASE_URL}/blog/${article.slug}`;
   return {
     title: `${article.title} | JusticIA para el Pueblo`,
     description: article.metaDescription,
+    alternates: { canonical: url },
+    openGraph: {
+      title: article.title,
+      description: article.metaDescription,
+      url,
+      type: "article",
+      locale: "es_MX",
+      siteName: "JusticIA para el Pueblo",
+      publishedTime: article.publishedAt,
+      authors: ["Mtro. Arturo Arellano Guzmán"],
+      images: [{ url: `${BASE_URL}/og-image.png`, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.metaDescription,
+    },
   };
 }
 
@@ -37,8 +57,63 @@ export default async function ArticlePage({ params }: Props) {
     { year: "numeric", month: "long", day: "numeric" }
   );
 
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.metaDescription,
+    datePublished: article.publishedAt,
+    dateModified: article.publishedAt,
+    inLanguage: "es-MX",
+    mainEntityOfPage: `${BASE_URL}/blog/${article.slug}`,
+    image: `${BASE_URL}/og-image.png`,
+    author: {
+      "@type": "Person",
+      name: "Arturo Arellano Guzmán",
+      honorificPrefix: "Mtro.",
+      url: `${BASE_URL}/arellano-law`,
+      identifier: {
+        "@type": "PropertyValue",
+        propertyID: "Cédula Profesional SEP México",
+        value: "5399015",
+      },
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "JusticIA para el Pueblo",
+      url: BASE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${BASE_URL}/og-image.png`,
+      },
+    },
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: BASE_URL },
+      { "@type": "ListItem", position: 2, name: "Blog", item: `${BASE_URL}/blog` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: article.title,
+        item: `${BASE_URL}/blog/${article.slug}`,
+      },
+    ],
+  };
+
   return (
     <main className="min-h-screen bg-gris-50 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <div className="max-w-3xl mx-auto px-4">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm text-gris-500 mb-8">

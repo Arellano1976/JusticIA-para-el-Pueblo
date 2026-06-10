@@ -216,6 +216,43 @@ const contenidoEducativo: Record<string, ContenidoEducativo> = {
   },
 };
 
+const BASE_URL = "https://www.justiciaparaelpueblo.com";
+
+/** Pre-renderiza estáticamente todas las páginas educativas con contenido */
+export function generateStaticParams() {
+  return Object.keys(contenidoEducativo).map((id) => ({
+    tipo: id.replace(/_/g, "-"),
+  }));
+}
+
+export async function generateMetadata({ params }: PageProps) {
+  const { tipo } = await params;
+  const tipoId = tipo.replace(/-/g, "_");
+  const escrito = CATALOGO_ESCRITOS.find((e) => e.id === tipoId);
+  const contenido = contenidoEducativo[tipoId];
+  if (!escrito || !contenido) return {};
+
+  const title = `${escrito.nombre}: qué es, cuándo y dónde tramitarlo | JusticIA para el Pueblo`;
+  const description = contenido.quees.slice(0, 155).replace(/\s+\S*$/, "") + "…";
+  const url = `${BASE_URL}/aprende/${tipo}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "article",
+      locale: "es_MX",
+      siteName: "JusticIA para el Pueblo",
+      images: [{ url: `${BASE_URL}/og-image.png`, width: 1200, height: 630 }],
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
 export default async function AprendeTipoPage({ params }: PageProps) {
   const { tipo } = await params;
   const tipoId = tipo.replace(/-/g, "_");
@@ -229,8 +266,39 @@ export default async function AprendeTipoPage({ params }: PageProps) {
   const precioRaw = getPrecio(escrito.id);
   const precio = precioRaw > 0 ? formatPrecioMXN(precioRaw) : null;
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: `¿Qué es ${escrito.nombre.toLowerCase()}?`,
+        acceptedAnswer: { "@type": "Answer", text: contenido.quees },
+      },
+      {
+        "@type": "Question",
+        name: "¿Cuándo se utiliza?",
+        acceptedAnswer: { "@type": "Answer", text: contenido.cuando },
+      },
+      {
+        "@type": "Question",
+        name: "¿Dónde se presenta?",
+        acceptedAnswer: { "@type": "Answer", text: contenido.donde },
+      },
+      {
+        "@type": "Question",
+        name: "¿Qué documentos necesito?",
+        acceptedAnswer: { "@type": "Answer", text: contenido.necesitas.join("; ") },
+      },
+    ],
+  };
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 md:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
       <Link
         href="/aprende"
         className="inline-flex items-center text-sm text-gris-500 hover:text-azul-marino mb-6 transition-colors"
