@@ -69,7 +69,7 @@ const attorneySchema = {
   },
   areaServed: { '@type': 'Country', name: 'México' },
   knowsLanguage: 'Spanish',
-  telephone: '+523311018309',
+  telephone: '+523332703381',
   worksFor: {
     '@type': 'LegalService',
     name: 'JusticIA para el Pueblo',
@@ -86,7 +86,7 @@ const jsonLd = {
   description:
     'Firma Legal con más de 25 años de experiencia, encabezada por el Mtro. Arturo Arellano Guzmán. Cobertura en toda la República Mexicana.',
   areaServed: 'MX',
-  telephone: '+523311018309',
+  telephone: '+523332703381',
   url: 'https://www.justiciaparaelpueblo.com/arellano-law',
   priceRange: '$498 - $1,798 MXN',
   founder: {

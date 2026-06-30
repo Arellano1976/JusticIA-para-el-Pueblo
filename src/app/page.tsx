@@ -24,7 +24,7 @@ const organizationSchema = {
   ],
   "contactPoint": {
     "@type": "ContactPoint",
-    "telephone": "+523311018309",
+    "telephone": "+523332703381",
     "contactType": "customer service",
     "availableLanguage": "Spanish",
     "areaServed": "MX",

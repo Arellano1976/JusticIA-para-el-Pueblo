@@ -179,7 +179,7 @@ export default function EscribirTipoClient() {
       {/* Botón flotante WhatsApp — solo amparo IMSS, esquina superior derecha */}
       {tipo === "amparo_indirecto_penal" && (
         <a
-          href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "523311018309"}?text=${encodeURIComponent("Hola, necesito ayuda con un Amparo contra el IMSS por negativa de atención médica. ¿Me pueden orientar?")}`}
+          href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "523332703381"}?text=${encodeURIComponent("Hola, necesito ayuda con un Amparo contra el IMSS por negativa de atención médica. ¿Me pueden orientar?")}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Contactar por WhatsApp"

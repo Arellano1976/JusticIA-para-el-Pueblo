@@ -43,7 +43,7 @@ const organizationSchema = {
       areaServed: { "@type": "Country", name: "México" },
       contactPoint: {
         "@type": "ContactPoint",
-        telephone: "+523311018309",
+        telephone: "+523332703381",
         contactType: "customer service",
         availableLanguage: "Spanish",
       },
@@ -148,7 +148,7 @@ export default function AboutPage() {
               5399015
             </li>
             <li>Sitio oficial: www.justiciaparaelpueblo.com</li>
-            <li>Contacto: WhatsApp +52 33 1101 8309</li>
+            <li>Contacto: WhatsApp +52 33 3270 3381</li>
           </ul>
 
           <div className="pt-6">

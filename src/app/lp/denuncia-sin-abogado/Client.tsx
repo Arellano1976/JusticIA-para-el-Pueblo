@@ -14,12 +14,12 @@ export default function LPClient() {
       <div className="sticky top-0 z-40 bg-white shadow-sm px-4 py-3 flex justify-between items-center">
         <span className="font-bold text-azul-marino text-sm">JusticIA para el Pueblo</span>
         <a
-          href="https://wa.me/523311018309"
+          href="https://wa.me/523332703381"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 bg-green-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-green-700 transition-colors"
         >
-          📲 WhatsApp: 33 1101 8309
+          📲 WhatsApp: 33 3270 3381
         </a>
       </div>
 

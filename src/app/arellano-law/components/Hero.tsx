@@ -5,7 +5,7 @@ import { CompassLogo } from './CompassLogo';
 import { track } from '@/lib/track';
 
 const HOME_URL = 'https://www.justiciaparaelpueblo.com/';
-const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '523311018309';
+const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '523332703381';
 const WA_MESSAGE = encodeURIComponent(
   'Hola Mtro. Arellano, vi su página y me gustaría obtener asesoría legal. ¿Podría ayudarme?'
 );

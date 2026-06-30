@@ -1,5 +1,5 @@
 const HOME_URL = 'https://www.justiciaparaelpueblo.com/';
-const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '523311018309';
+const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '523332703381';
 const TIKTOK_URL = process.env.NEXT_PUBLIC_TIKTOK_URL ?? 'https://www.tiktok.com/@aarellano007';
 const CURRENT_YEAR = new Date().getFullYear();
 
