@@ -6,5 +6,11 @@
     "src/app/api/descargar/[documentoId]/route.ts": {
       "maxDuration": 60
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/keep-alive",
+      "schedule": "0 9 * * *"
+    }
+  ]
 }
