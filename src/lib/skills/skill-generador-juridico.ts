@@ -64,7 +64,7 @@ const ESTADOS_CON_FISCALIA_ESPECIALIZADA = new Set([
 // ─── Mapeo de materia del amparo segun tipo de escrito ───────
 
 const MATERIA_AMPARO_POR_TIPO: Record<string, string> = {
-  amparo_indirecto_penal: 'Penal',
+  amparo_indirecto_penal: 'Administrativa', // IMSS = materia administrativa
   amparo_indirecto_familiar: 'Civil',
   amparo_indirecto_civil: 'Civil',
   amparo_indirecto_administrativo: 'Administrativa',
@@ -189,6 +189,29 @@ function getFundamentosLegales(tipo: string, estado: string): string[] {
       'Articulos 103 y 107 de la Constitucion Politica de los Estados Unidos Mexicanos',
       'Articulos 1, 107 y 108 de la Ley de Amparo',
       'Ley Federal del Trabajo',
+    ],
+    guardia_custodia: [
+      'Articulo 4o de la Constitucion (interes superior de la infancia)',
+      `Codigo Familiar o Civil del Estado de ${nombreEstado}`,
+      'Convencion sobre los Derechos del Nino',
+    ],
+    pension_adulto_mayor: [
+      `Codigo Familiar o Civil del Estado de ${nombreEstado}`,
+      'Ley de los Derechos de las Personas Adultas Mayores',
+      'Articulo 4o de la Constitucion Politica de los Estados Unidos Mexicanos',
+    ],
+    recurso_apelacion: [
+      `Codigo de Procedimientos Civiles del Estado de ${nombreEstado}`,
+      `Codigo Civil del Estado de ${nombreEstado}`,
+    ],
+    recurso_revision_amparo: [
+      'Articulos 81, 82, 83, 84, 86 y 88 de la Ley de Amparo',
+      'Articulos 103 y 107 de la Constitucion Politica de los Estados Unidos Mexicanos',
+      'Ley Organica del Poder Judicial de la Federacion',
+    ],
+    queja: [
+      'Articulos 97, 98, 99, 100 y 101 de la Ley de Amparo',
+      'Articulos 103 y 107 de la Constitucion Politica de los Estados Unidos Mexicanos',
     ],
   };
 
@@ -511,8 +534,28 @@ Genera el escrito juridico completo ahora:`;
 export async function construirPromptConDrive(
   datos: DatosDocumento
 ): Promise<{ prompt: string; tieneContextoDrive: boolean }> {
-  // 1. Metadatos comunes
-  const { tipoEscrito, estadoRepublica } = datos;
+  const { tipoEscrito, estadoRepublica, datosFormulario } = datos;
+
+  // ── Caso especial: Amparo Indirecto IMSS usa prompt especializado ──────────
+  // Este tipo fue reutilizado para "Atención Médica IMSS" (materia administrativa),
+  // NO para amparos penales contra órdenes de aprehensión. Usa su propio prompt.
+  if (tipoEscrito === 'amparo_indirecto_penal') {
+    const { getPromptAmparoIndirectoPenal } = await import('@/config/prompts/amparo-indirecto-penal');
+    const estadoInfoImss = getEstadoById(estadoRepublica);
+    const nombreEstadoImss = estadoInfoImss?.nombre ?? estadoRepublica;
+    const autoridadImss = `Juzgado de Distrito en Materia Administrativa en el Estado de ${nombreEstadoImss}`;
+    const prompt = getPromptAmparoIndirectoPenal(
+      datosFormulario,
+      estadoRepublica,
+      nombreEstadoImss,
+      autoridadImss,
+      false,
+    );
+    return { prompt, tieneContextoDrive: false };
+  }
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // 1. Metadatos comunes (tipoEscrito y estadoRepublica ya están en scope)
   const estadoInfo = getEstadoById(estadoRepublica);
   const nombreEstado = estadoInfo?.nombre ?? estadoRepublica;
   const materia = obtenerMateria(tipoEscrito);
@@ -591,6 +634,11 @@ export function procesarRespuestaIA(respuesta: string): DocumentoGenerado {
     /^Querellante:/m,
     /^Actor:/m,
     /^Quejoso:/m,
+    // Marcadores específicos para amparo indirecto IMSS
+    /^ANTE:\s*(Juzgado|Tribunal)/m,
+    /^C\.\s*JUEZ DE DISTRITO/m,
+    /^H\.\s*JUEZ DE DISTRITO/m,
+    /^JUZGADO DE DISTRITO/m,
   ];
 
   for (const patron of marcadoresInicio) {
@@ -675,7 +723,10 @@ function obtenerMateria(tipoEscrito: string): string {
     contestacion_demanda: 'civil',
     amparo_indirecto_penal: 'amparo',
     amparo_indirecto_familiar: 'amparo',
+    amparo_indirecto_laboral: 'amparo',
     recurso_revision_amparo: 'amparo',
+    queja: 'amparo',
+    recurso_apelacion: 'civil',
   };
 
   return materias[tipoEscrito] ?? 'civil';
@@ -853,14 +904,25 @@ ESTRUCTURA DE LA CONTESTACION:
 - FUNDAMENTACION: Cita articulos del CPC del estado para el plazo y forma de contestacion, excepciones procesales admisibles y cargas del demandado. Cita articulos del CC del estado para defensas de fondo. VERIFICA que cada articulo exista y corresponda al tema especifico. NO mezcles legislacion de diferentes estados.`;
     }
 
-    case 'amparo_indirecto_penal':
+    case 'amparo_indirecto_penal': {
+      const defensor = datos?.datosFormulario?.nombre_defensor ?? '';
+      const quejoso = datos?.datosFormulario?.nombre_quejoso ?? '';
+      const esMismoPromovente = !defensor || defensor.toLowerCase().includes(quejoso.split(' ')[0].toLowerCase());
+      const promovente = defensor || quejoso;
       return `INSTRUCCIONES ADICIONALES PARA DEMANDA DE AMPARO INDIRECTO PENAL (ORDEN DE APREHENSION):
+
+IMPORTANTE SOBRE EL PROMOVENTE:
+- El campo "Nombre Defensor" dice: "${promovente}"
+- El campo "Nombre Quejoso" dice: "${quejoso}"
+- Usa "${promovente}" como la persona que suscribe y presenta el escrito (el que dice "comparezco").
+- ${esMismoPromovente ? 'El promovente ES el mismo quejoso (comparece por propio derecho).' : `El promovente es el DEFENSOR PARTICULAR del quejoso "${quejoso}". Usa la fórmula: "${promovente}, en mi carácter de defensor particular del quejoso ${quejoso}..."`}
+- NUNCA uses el correo electrónico para inferir nombres. Usa SOLO los campos "nombre_defensor" y "nombre_quejoso".
 
 ESTRUCTURA OBLIGATORIA DEL ESCRITO (SIN INDICE):
 El escrito NO debe llevar indice ni tabla de contenido. La estructura es:
 1. Epigrafe (arriba a la derecha)
 2. Autoridad a quien se dirige (Juez de Distrito)
-3. Proemio con datos del quejoso
+3. Proemio con datos del promovente (defensor o quejoso según lo indicado arriba)
 4. AUTORIDADES RESPONSABLES (todas las que el usuario proporciono, numeradas)
 5. ACTO RECLAMADO: Siempre es "La Privacion Ilegal de la Libertad a traves de la Orden de Aprehension girada en contra del quejoso"
 6. PRECEPTOS CONSTITUCIONALES VIOLADOS (articulos 1, 14, 16, 19, 20 de la CPEUM)
@@ -893,6 +955,7 @@ Genera MINIMO 3 conceptos de violacion, por ejemplo:
 SUSPENSION DEL ACTO RECLAMADO:
 - Solicita la suspension de plano y de oficio por tratarse de actos que importan peligro de privacion de la vida y ataques a la libertad personal fuera de procedimiento judicial (art. 126 de la Ley de Amparo).
 - Fundamenta en los articulos 125, 126, 128, 129, 130, 131, 138 y 139 de la Ley de Amparo.`;
+    }
 
     case 'amparo_indirecto_familiar':
       return `INSTRUCCIONES ADICIONALES PARA DEMANDA DE AMPARO INDIRECTO FAMILIAR:
@@ -903,6 +966,80 @@ SUSPENSION DEL ACTO RECLAMADO:
 - Senala los derechos humanos y garantias constitucionales violados.
 - Menciona jurisprudencia y tesis aplicables si es pertinente.`;
 
+    case 'amparo_indirecto_laboral':
+      return `INSTRUCCIONES ADICIONALES PARA DEMANDA DE AMPARO INDIRECTO LABORAL:
+- Identifica con precision el acto reclamado (laudo, resolucion, acto de autoridad laboral).
+- Senala como autoridad responsable al Tribunal Laboral, Junta de Conciliacion y Arbitraje, o autoridad administrativa que emitio el acto.
+- Desarrolla los conceptos de violacion fundamentando en los articulos 1, 5, 14, 16, 17 y 123 de la CPEUM.
+- Cita la Ley Federal del Trabajo y la Ley de Amparo en los articulos aplicables.
+- Solicita la suspension del acto reclamado (art. 125-131 de la Ley de Amparo).
+- Incluye los hechos en orden cronologico bajo protesta de decir verdad.
+- Genera minimo 3 conceptos de violacion amplios y fundamentados con jurisprudencia laboral.
+- Menciona el principio de suplencia de la queja deficiente a favor del trabajador (art. 79 fraccion V Ley de Amparo).`;
+
+    case 'guardia_custodia':
+      return `INSTRUCCIONES ADICIONALES PARA GUARDA Y CUSTODIA:
+- Fundamenta en el interes superior de las infancias como principio rector (art. 4 CPEUM, Convencion sobre los Derechos del Nino).
+- TERMINOLOGIA: Usa "infancias" en lugar de "menores de edad" o "menores" en todo el documento.
+- Describe la situacion actual de convivencia y las razones por las que se solicita la guarda y custodia.
+- Solicita un regimen de convivencia para el progenitor que no tendra la custodia.
+- Incluye la solicitud de pension alimenticia si corresponde.
+- Cita los articulos del Codigo Familiar o Civil del estado que regulan la guarda y custodia.
+- Solicita las medidas provisionales que procedan (guarda provisional, prohibicion de salida del pais, etc.).
+- Menciona la obligacion del juez de escuchar a las infancias en atencion a su edad y grado de madurez.`;
+
+    case 'pension_adulto_mayor':
+      return `INSTRUCCIONES ADICIONALES PARA PENSION ALIMENTICIA DE ADULTO MAYOR:
+- Fundamenta en el derecho de los adultos mayores a recibir alimentos de sus descendientes.
+- Cita los articulos del Codigo Familiar o Civil del estado que establecen la obligacion alimentaria reciproca (ascendientes-descendientes).
+- Describe las necesidades del acreedor alimentario (adulto mayor) y la imposibilidad de allegarse alimentos por si mismo.
+- Senala las posibilidades economicas de los obligados alimentarios (hijos).
+- Solicita pension provisional desde la admision de la demanda.
+- Menciona la Ley de los Derechos de las Personas Adultas Mayores si es aplicable en el estado.
+- Incluye la solicitud de descuento via nomina si los obligados son asalariados.
+- BUSQUEDAS WEB: Busca los articulos especificos del estado que regulen la obligacion alimentaria entre ascendientes y descendientes.`;
+
+    case 'recurso_apelacion':
+      return `INSTRUCCIONES ADICIONALES PARA RECURSO DE APELACION:
+- Identifica con precision la resolucion que se apela (sentencia definitiva, auto, interlocutoria).
+- Senala la fecha de notificacion y que el recurso se interpone dentro del plazo legal.
+- Desarrolla los agravios de forma clara y concreta, senalando:
+  1. La parte de la sentencia que se impugna.
+  2. El precepto legal violado o inexactamente aplicado.
+  3. Los motivos por los que se estima que hubo la violacion.
+  4. El nexo entre la violacion y el sentido del fallo.
+- Cada agravio debe ser autonomo y suficiente por si mismo.
+- Cita jurisprudencia y tesis aplicables para reforzar los agravios.
+- Fundamenta en los articulos del CPC del estado que regulan el recurso de apelacion (procedencia, plazo, tramitacion).
+- Solicita la revocacion o modificacion de la sentencia apelada y precisa el sentido que debe tener la nueva resolucion.
+- REGLA: NUNCA inventes numeros de articulo. Si no encuentras el exacto, busca con web_search.`;
+
+    case 'recurso_revision_amparo':
+      return `INSTRUCCIONES ADICIONALES PARA RECURSO DE REVISION EN AMPARO:
+- Identifica con precision la sentencia de amparo que se recurre (juzgado, numero de expediente, fecha).
+- Fundamenta la procedencia del recurso en los articulos 81, 82, 83, 84, 86 y 88 de la Ley de Amparo.
+- Desarrolla los agravios de forma amplia y fundada, senalando:
+  1. La parte de la sentencia de amparo que se combate.
+  2. Los preceptos legales violados o inexactamente aplicados por el juez de distrito.
+  3. Los razonamientos logico-juridicos que demuestren la violacion.
+- Cita jurisprudencia de la SCJN y Tribunales Colegiados de Circuito.
+- Solicita la revocacion de la sentencia y que se conceda el amparo y proteccion de la justicia federal.
+- Menciona si existe cuestion de constitucionalidad subsistente que haga competente a la SCJN o a un Tribunal Colegiado.
+- Incluye la peticion de que se deje insubsistente la sentencia recurrida.`;
+
+    case 'queja':
+      return `INSTRUCCIONES ADICIONALES PARA RECURSO DE QUEJA:
+- Identifica el acto o resolucion materia de la queja (auto, proveido, actuacion del juez de distrito).
+- Senala la fraccion del articulo 97 de la Ley de Amparo que fundamenta la procedencia de la queja.
+- Desarrolla los agravios de forma clara y precisa, senalando:
+  1. La resolucion o actuacion que se combate.
+  2. Los preceptos legales violados.
+  3. Los razonamientos que demuestren la ilegalidad del acto.
+- Fundamenta en los articulos 97, 98, 99, 100 y 101 de la Ley de Amparo.
+- Menciona el plazo en que se interpone (5 dias para la mayoria de los supuestos).
+- Solicita que se declare fundada la queja y se revoque o modifique la resolucion combatida.
+- Cita jurisprudencia y tesis aplicables del Poder Judicial de la Federacion.`;
+
     default:
       return `Genera un escrito juridico completo, formal y profesional que cumpla con todos los requisitos procesales de la legislacion mexicana vigente.`;
   }
@@ -911,7 +1048,7 @@ SUSPENSION DEL ACTO RECLAMADO:
 function extraerAutoridad(texto: string): string {
   // Buscar patrones comunes de encabezamiento de autoridad
   const patrones = [
-    /(?:C\.|CIUDADANO|H\.)\s*(JUEZ[^\n.;]*)/i,
+    /(?:C\.|CIUDADANO|H\.)?\s*(JUEZ[^\n.;]*)/i,
     /(?:C\.|CIUDADANO)\s*(AGENTE DEL MINISTERIO[^\n.;]*)/i,
     /(?:C\.|CIUDADANO)\s*(FISCAL[^\n.;]*)/i,
     /(?:C\.|CIUDADANO)\s*(MAGISTRAD[OA][^\n.;]*)/i,

@@ -12,9 +12,15 @@ import { formularioContestacionDemanda } from "@/config/formularios/contestacion
 import { formularioAmparoIndirectoPenal } from "@/config/formularios/amparo-indirecto-penal";
 import { formularioAmparoIndirectoFamiliar } from "@/config/formularios/amparo-indirecto-familiar";
 import { formularioAmparoIndirectoLaboral } from "@/config/formularios/amparo-indirecto-laboral";
+import { formularioGuardaCustodia } from "@/config/formularios/guarda-custodia";
+import { formularioPensionAdultoMayor } from "@/config/formularios/pension-adulto-mayor";
+import { formularioRecursoApelacion } from "@/config/formularios/recurso-apelacion";
+import { formularioRecursoRevisionAmparo } from "@/config/formularios/recurso-revision-amparo";
+import { formularioRecursoQueja } from "@/config/formularios/recurso-queja";
 import { UploadDemanda } from "@/components/UploadDemanda";
 import { ProgresoGeneracion } from "@/components/ProgresoGeneracion";
 import { getJuzgadoPenal } from "@/config/juzgados-penales";
+import { IMSS_HOSPITALES_POR_ESTADO, SERVICIOS_MEDICOS_IMSS } from "@/config/imss-unidades";
 import type { CampoFormulario } from "@/types/formulario";
 import Link from "next/link";
 
@@ -27,6 +33,11 @@ const formulariosMap: Record<string, CampoFormulario[]> = {
   amparo_indirecto_penal: formularioAmparoIndirectoPenal,
   amparo_indirecto_familiar: formularioAmparoIndirectoFamiliar,
   amparo_indirecto_laboral: formularioAmparoIndirectoLaboral,
+  guardia_custodia: formularioGuardaCustodia,
+  pension_adulto_mayor: formularioPensionAdultoMayor,
+  recurso_apelacion: formularioRecursoApelacion,
+  recurso_revision_amparo: formularioRecursoRevisionAmparo,
+  queja: formularioRecursoQueja,
 };
 
 function FormularioContent() {
@@ -35,50 +46,39 @@ function FormularioContent() {
   const router = useRouter();
   const tipo = (params.tipo as string).replace(/-/g, "_");
   const estado = searchParams.get("estado") || "";
-  const documentoId = searchParams.get("documentoId") || "";
+  const municipio = searchParams.get("municipio") || "";
   const [cargando, setCargando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState("");
   const [modoUpload, setModoUpload] = useState(tipo === "contestacion_demanda");
-  const [datosPreCargados, setDatosPreCargados] = useState<Record<string, string> | null>(null);
-  const [verificandoPago, setVerificandoPago] = useState(!!documentoId);
-  const [pagado, setPagado] = useState(!documentoId); // If no documentoId, skip payment check
+  const [esAdmin, setEsAdmin] = useState(false);
 
-  // Verify payment if documentoId is present (pay-first flow)
+  // Detectar si el usuario es administrador para usar flujo directo (sin pago)
   useEffect(() => {
-    if (!documentoId) return;
-    async function checkPayment() {
-      try {
-        const res = await fetch(`/api/generar-documento?id=${documentoId}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.estado === "pagado" || data.estado === "descargado") {
-            setPagado(true);
-          } else if (data.estado === "pendiente_pago") {
-            router.replace(`/pago/${documentoId}`);
-            return;
-          }
-        }
-      } catch {
-        // If we can't verify, allow access (fallback)
-        setPagado(true);
-      }
-      setVerificandoPago(false);
-    }
-    checkPayment();
-  }, [documentoId, router]);
+    fetch("/api/auth/me")
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => {
+        if (data?.usuario?.esAdmin) setEsAdmin(true);
+      })
+      .catch(() => {/* ignorar errores de red */});
+  }, []);
 
   let campos = formulariosMap[tipo];
 
-  // For amparo indirecto penal, inject dynamic juzgado info based on state
+  // Para amparo IMSS: inyectar hospitales del estado y lista de servicios médicos
   if (tipo === "amparo_indirecto_penal" && campos && estado) {
-    const juzgado = getJuzgadoPenal(estado);
+    const hospitalesDelEstado = IMSS_HOSPITALES_POR_ESTADO[estado] ?? [];
+    const opcionesHospitales = [
+      ...hospitalesDelEstado.map((h) => ({ valor: h, etiqueta: h })),
+      { valor: "otra_unidad", etiqueta: "Otra unidad (escríbela en el siguiente campo)" },
+    ];
+    const opcionesServicios = SERVICIOS_MEDICOS_IMSS.map((s) => ({ valor: s, etiqueta: s }));
+
     campos = campos.map((campo) => {
-      if (campo.id === "autoridades_responsables") {
-        return {
-          ...campo,
-          textoAyuda: `Según la Ley Orgánica del Poder Judicial de tu estado, la denominación correcta es: "${juzgado.denominacion}". Escribe las autoridades responsables, una por línea (hasta 50). Incluye al juez que giró la orden y al Ministerio Público que la solicitó.`,
-          placeholder: `Ejemplo:\n1. ${juzgado.ejemplo}\n2. Agente del Ministerio Público adscrito a la Fiscalía del Estado.\n3. Director del Centro de Reinserción Social.`,
-        };
+      if (campo.id === "unidad_imss") {
+        return { ...campo, opciones: opcionesHospitales };
+      }
+      if (campo.id === "servicio_medico") {
+        return { ...campo, opciones: opcionesServicios };
       }
       return campo;
     });
@@ -105,54 +105,69 @@ function FormularioContent() {
     setErrorGeneral("");
 
     try {
-      const response = await fetch("/api/generar-documento", {
+      const datosConMunicipio = municipio ? { _municipio: municipio, ...datos } : datos;
+
+      // ── Flujo administrador: generar directamente sin pago ─────────────────
+      if (esAdmin) {
+        const genRes = await fetch("/api/generar-documento", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tipoEscrito: tipo,
+            estadoRepublica: estado,
+            datosFormulario: datosConMunicipio,
+          }),
+        });
+
+        if (genRes.status === 401) {
+          const currentPath = window.location.pathname + window.location.search;
+          router.push(`/auth/login?redirect=${encodeURIComponent(currentPath)}`);
+          return;
+        }
+
+        if (!genRes.ok) {
+          const errorData = await genRes.json().catch(() => ({}));
+          throw new Error(errorData.error || "Error al generar el documento");
+        }
+
+        const { documentoId: nuevoDocumentoId } = await genRes.json();
+        router.push(`/vista-previa/${nuevoDocumentoId}`);
+        return;
+      }
+
+      // ── Flujo normal: crear borrador → redirigir a pago ────────────────────
+      const crearRes = await fetch("/api/crear-documento", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tipoEscrito: tipo,
           estadoRepublica: estado,
+          municipio: municipio,
           datosFormulario: datos,
-          ...(documentoId ? { documentoId } : {}),
         }),
       });
 
-      if (response.status === 401) {
+      if (crearRes.status === 401) {
         const currentPath = window.location.pathname + window.location.search;
         router.push(`/auth/login?redirect=${encodeURIComponent(currentPath)}`);
         return;
       }
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "Error al generar el documento");
+      if (!crearRes.ok) {
+        const errorData = await crearRes.json().catch(() => ({}));
+        throw new Error(errorData.error || "Error al preparar tu documento");
       }
 
-      const result = await response.json();
+      const { documentoId: nuevoDocumentoId } = await crearRes.json();
 
-      // If this was a paid document (pay-first flow), go to download page
-      if (documentoId && pagado) {
-        router.push(`/pago/exito?documento_id=${result.documentoId || documentoId}&session_id=prepaid`);
-      } else {
-        router.push(`/vista-previa/${result.documentoId}`);
-      }
-    } catch {
+      // Redirigir a pago — tras el pago, /pago/exito redirige aquí con ?documentoId=
+      router.push(`/pago/${nuevoDocumentoId}`);
+    } catch (err) {
       setErrorGeneral(
-        "Hubo un problema al generar tu documento. Por favor intenta de nuevo."
+        err instanceof Error ? err.message : "Hubo un problema. Por favor intenta de nuevo."
       );
       setCargando(false);
     }
-  }
-
-  if (verificandoPago) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <div className="animate-pulse">
-          <div className="h-6 bg-gris-200 rounded w-48 mx-auto mb-4" />
-          <div className="h-4 bg-gris-100 rounded w-64 mx-auto" />
-        </div>
-        <p className="text-gris-500 mt-4">Verificando tu pago...</p>
-      </div>
-    );
   }
 
   return (
