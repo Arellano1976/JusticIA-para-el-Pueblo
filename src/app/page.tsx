@@ -1,8 +1,16 @@
 import { EscritoCard } from "@/components/EscritoCard";
 import { ESCRITOS as CATALOGO_ESCRITOS } from "@/config/escritos";
-import { formatPrecioMXN, getPrecio } from "@/config/precios";
+import {
+  formatPrecioMXN,
+  getPrecio,
+  isPromoActiva,
+  PROMO_CODIGO,
+} from "@/config/precios";
 import Link from "next/link";
 import Script from "next/script";
+
+// Revalida cada hora para que la promoción se active/desactive sola por fecha
+export const revalidate = 3600;
 
 const organizationSchema = {
   "@context": "https://schema.org",
@@ -35,6 +43,7 @@ const organizationSchema = {
 export default function HomePage() {
   const escritosFase1 = CATALOGO_ESCRITOS.filter((e) => e.fase === 1);
   const escritosFase2 = CATALOGO_ESCRITOS.filter((e) => e.fase === 2);
+  const promoActiva = isPromoActiva();
 
   return (
     <div className="min-h-screen">
@@ -52,9 +61,22 @@ export default function HomePage() {
             <span className="text-rojo-patrio">IA</span>
             <span className="text-white"> para el Pueblo</span>
           </h1>
-          <p className="text-base md:text-lg text-blue-100 max-w-2xl mx-auto">
-            Genera documentos legales sin abogado — desde $498 MXN, listo para presentar.
-          </p>
+          {promoActiva ? (
+            <p className="text-base md:text-lg text-blue-100 max-w-2xl mx-auto">
+              Genera documentos legales sin abogado —{" "}
+              <span className="line-through text-blue-100/50">
+                desde $498 MXN
+              </span>{" "}
+              <span className="font-bold text-white">
+                Gratis con el código {PROMO_CODIGO}
+              </span>
+              , listo para presentar.
+            </p>
+          ) : (
+            <p className="text-base md:text-lg text-blue-100 max-w-2xl mx-auto">
+              Genera documentos legales sin abogado — desde $498 MXN, listo para presentar.
+            </p>
+          )}
         </div>
       </section>
 
@@ -80,6 +102,7 @@ export default function HomePage() {
                   icono={escrito.icono}
                   precio={precio > 0 ? formatPrecioMXN(precio) : ""}
                   disponible={escrito.disponible}
+                  promoActiva={promoActiva}
                 />
               );
             })}
@@ -102,6 +125,7 @@ export default function HomePage() {
                       icono={escrito.icono}
                       precio={precio > 0 ? formatPrecioMXN(precio) : ""}
                       disponible={escrito.disponible}
+                      promoActiva={promoActiva}
                     />
                   );
                 })}
@@ -179,11 +203,25 @@ export default function HomePage() {
               <h2 className="text-2xl md:text-3xl font-bold text-gris-900 mb-3">
                 Revisión por Abogado
               </h2>
-              <p className="text-gris-600 mb-4">
-                ¿Quieres que un abogado humano, con cédula profesional, revise tu
-                documento antes de presentarlo? Por solo <strong>$30 MXN por
-                página</strong>, un especialista verifica que todo esté correcto.
-              </p>
+              {promoActiva ? (
+                <p className="text-gris-600 mb-4">
+                  ¿Quieres que un abogado humano, con cédula profesional, revise tu
+                  documento antes de presentarlo?{" "}
+                  <span className="line-through text-gris-600/50">
+                    $30 MXN por página
+                  </span>{" "}
+                  <strong className="text-rojo-patrio">
+                    Gratis con el código {PROMO_CODIGO}
+                  </strong>
+                  : un especialista verifica que todo esté correcto.
+                </p>
+              ) : (
+                <p className="text-gris-600 mb-4">
+                  ¿Quieres que un abogado humano, con cédula profesional, revise tu
+                  documento antes de presentarlo? Por solo <strong>$30 MXN por
+                  página</strong>, un especialista verifica que todo esté correcto.
+                </p>
+              )}
               <ul className="space-y-2 mb-6">
                 <li className="flex items-center gap-2 text-sm text-gris-700">
                   <span className="text-dorado">&#10003;</span>
@@ -207,8 +245,27 @@ export default function HomePage() {
             </div>
             <div className="text-center">
               <div className="text-6xl mb-2">&#128101;</div>
-              <div className="text-3xl font-bold text-azul-marino">$30</div>
-              <div className="text-sm text-gris-500">MXN / página</div>
+              {promoActiva ? (
+                <>
+                  <div className="text-3xl font-bold text-azul-marino/50 line-through">
+                    $30
+                  </div>
+                  <div className="text-sm text-gris-500/60 line-through">
+                    MXN / página
+                  </div>
+                  <div className="text-xl font-bold text-rojo-patrio mt-1">
+                    Gratis
+                  </div>
+                  <div className="text-xs text-gris-600">
+                    con el código {PROMO_CODIGO}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-3xl font-bold text-azul-marino">$30</div>
+                  <div className="text-sm text-gris-500">MXN / página</div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -220,10 +277,23 @@ export default function HomePage() {
           <h2 className="text-2xl md:text-3xl font-bold mb-4">
             ¿Eres abogado(a)?
           </h2>
-          <p className="text-blue-100 mb-8 max-w-xl mx-auto">
-            Por solo $499 MXN al mes con documentos ilimitados. Incluye tu logo
-            en cada documento, soporte prioritario y accede al historial completo.
-          </p>
+          {promoActiva ? (
+            <p className="text-blue-100 mb-8 max-w-xl mx-auto">
+              <span className="line-through text-blue-100/50">
+                $499 MXN al mes
+              </span>{" "}
+              <span className="font-bold text-dorado">
+                Gratis con el código {PROMO_CODIGO}
+              </span>{" "}
+              con documentos ilimitados. Incluye tu logo en cada documento,
+              soporte prioritario y accede al historial completo.
+            </p>
+          ) : (
+            <p className="text-blue-100 mb-8 max-w-xl mx-auto">
+              Por solo $499 MXN al mes con documentos ilimitados. Incluye tu logo
+              en cada documento, soporte prioritario y accede al historial completo.
+            </p>
+          )}
           <Link
             href="/abogados"
             className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-dorado text-azul-marino font-semibold text-lg hover:bg-dorado/90 transition-colors min-h-[56px]"

@@ -43,6 +43,22 @@ export { PRECIOS };
 // Precio de revisión por abogado en centavos MXN ($30 MXN por página)
 export const PRECIO_REVISION_ABOGADO_POR_PAGINA = 3000;
 
+// ── Promoción Agosto–Septiembre 2026 ──────────────────────
+/** Código promocional vigente durante la promoción */
+export const PROMO_CODIGO = 'PRUEBA';
+
+/** Inicio y fin de la promoción (horario de la Ciudad de México, UTC-6) */
+export const PROMO_INICIO = new Date('2026-08-01T00:00:00-06:00');
+export const PROMO_FIN = new Date('2026-09-30T23:59:59-06:00');
+
+/**
+ * Indica si la promoción "Gratis con el código PRUEBA" está vigente.
+ * Al terminar septiembre de 2026, la página vuelve sola a los precios normales.
+ */
+export function isPromoActiva(fecha: Date = new Date()): boolean {
+  return fecha >= PROMO_INICIO && fecha <= PROMO_FIN;
+}
+
 /**
  * Obtiene el precio en centavos MXN para un tipo de escrito.
  * Retorna 0 si el tipo de escrito no tiene precio definido (próximamente).

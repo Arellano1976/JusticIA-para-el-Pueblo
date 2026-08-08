@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { PROMO_CODIGO } from "@/config/precios";
 
 interface EscritoCardProps {
   id: string;
@@ -9,6 +10,8 @@ interface EscritoCardProps {
   icono: string;
   precio: string;
   disponible: boolean;
+  /** Si la promoción está vigente: precio tachado + "Gratis con el código PRUEBA" */
+  promoActiva?: boolean;
 }
 
 export function EscritoCard({
@@ -18,6 +21,7 @@ export function EscritoCard({
   icono,
   precio,
   disponible,
+  promoActiva = false,
 }: EscritoCardProps) {
   const slug = id.replace(/_/g, "-");
 
@@ -31,7 +35,21 @@ export function EscritoCard({
         <h3 className="text-lg font-semibold text-gris-700 mb-1">{nombre}</h3>
         <p className="text-sm text-gris-500 mb-4">{descripcion}</p>
         {precio && precio !== "$0 MXN" && (
-          <div className="text-sm font-medium text-gris-400">{precio}</div>
+          promoActiva ? (
+            <div>
+              <div className="text-sm font-medium text-gris-400/60 line-through">
+                {precio}
+              </div>
+              <div className="text-sm font-bold text-gris-500">
+                Gratis{" "}
+                <span className="font-medium">
+                  con el código {PROMO_CODIGO}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="text-sm font-medium text-gris-400">{precio}</div>
+          )
         )}
       </Card>
     );
@@ -45,9 +63,23 @@ export function EscritoCard({
           {nombre}
         </h3>
         <p className="text-sm text-gris-600 mb-4">{descripcion}</p>
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-bold text-azul-marino">{precio}</span>
-          <span className="text-sm font-medium text-rojo-patrio">
+        <div className="flex items-end justify-between gap-2">
+          {promoActiva ? (
+            <div>
+              <span className="text-sm font-bold text-azul-marino/50 line-through">
+                {precio}
+              </span>
+              <div className="text-sm font-bold text-rojo-patrio">
+                Gratis{" "}
+                <span className="font-medium text-gris-700">
+                  con el código {PROMO_CODIGO}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <span className="text-sm font-bold text-azul-marino">{precio}</span>
+          )}
+          <span className="text-sm font-medium text-rojo-patrio shrink-0">
             Empezar &rarr;
           </span>
         </div>
